@@ -237,12 +237,34 @@ export const projects: ProjectMeta[] = [
     stack: ["Swift", "SwiftUI / AppKit", "macOS 14+", "Xcode", "Tests XCTest"],
     category: "desktop",
     cover: {
-      src: "/images/projects/notch.svg",
-      alt: "Portada ilustrada de NOTCH",
-      caption: "Portada ilustrada — captura de la app pendiente de añadir",
-      kind: "illustration",
+      src: "/images/projects/notch/panel-agentes.jpg",
+      alt: "Panel de agentes en vivo de NOTCH desplegado desde el notch del Mac",
+      caption:
+        "Panel de agentes en vivo desplegado desde el notch — captura real en el Mac del autor",
+      kind: "screenshot",
     },
-    gallery: [],
+    gallery: [
+      {
+        src: "/images/projects/notch/panel-servidores.jpg",
+        alt: "Pestaña de servidores activos con puertos abiertos y procesos",
+        caption:
+          "Pestaña Servidores: puertos a la escucha con proceso, PID y título web",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/notch/panel-shelf.jpg",
+        alt: "Shelf del notch para soltar archivos y enviarlos por AirDrop o comprimirlos",
+        caption: "Shelf: zona para soltar archivos (AirDrop, ZIP, JPG, PDF)",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/notch/notch-compacto.jpg",
+        alt: "Notch compacto de NOTCH integrado en la muesca del Mac mostrando el tiempo",
+        caption:
+          "Estado compacto: el panel vive integrado en la muesca del Mac",
+        kind: "screenshot",
+      },
+    ],
     versions: [
       {
         label: "v1.1 – v1.2",
@@ -269,6 +291,7 @@ export const projects: ProjectMeta[] = [
           "Paleta ⌘K, atajos globales, snooze y App Intents",
           "El clima sigue la ubicación real del Mac (v1.5.1); sesión de rendimiento CPU/latencia (v1.5.2)",
         ],
+        images: ["/images/projects/notch/panel-servidores.jpg"],
       },
       {
         label: "v1.6",
@@ -306,6 +329,10 @@ export const projects: ProjectMeta[] = [
           "Agentes 'con calma' + estado necesita-respuesta (v1.8.5); scroll amortiguado que no cierra con el ratón quieto (v1.8.6)",
         ],
         stackDelta: "Release actual: v1.8.6",
+        images: [
+          "/images/projects/notch/panel-agentes.jpg",
+          "/images/projects/notch/panel-shelf.jpg",
+        ],
       },
     ],
     lessons: [
