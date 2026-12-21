@@ -73,6 +73,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
       "json-to-ts",
       "json-yaml",
       "json-csv",
+      "schema-diagram",
     ],
   },
   {

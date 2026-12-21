@@ -729,6 +729,7 @@ export type ToolId =
   | "color-tool"
   | "password"
   | "sql-builder"
+  | "schema-diagram"
   | "json-to-ts"
   | "html-entity"
   | "lorem-ipsum"
@@ -996,7 +997,25 @@ const TOOL_ICON_MAP: Record<ToolId, React.ComponentType<ToolIconProps>> = {
   "password-analyzer": IconPasswordAnalyzer,
   "wifi-qr": IconWifiQr,
   "background-remover": IconBackgroundRemover,
+  "schema-diagram": IconSchemaDiagram,
 };
+
+export function IconSchemaDiagram({ className = "w-5 h-5" }: ToolIconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <rect height="7" rx="1.5" width="9" x="2.5" y="2.5" />
+      <rect height="7" rx="1.5" width="9" x="12.5" y="14.5" />
+      <path d="M7 9.5v5M7 14.5h5.5M17 14.5v-1" strokeLinecap="round" />
+      <path d="M15.5 9.5h-4M11.5 11.5v3" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function getToolIcon(
   id: string,

@@ -154,6 +154,7 @@ import DiffCheckerContent from "@/components/blog/tools/DiffCheckerContent";
 
 // SQL Builder
 import SQLBuilderContent from "@/components/blog/tools/SQLBuilderContent";
+import SchemaDiagramContent from "@/components/blog/tools/SchemaDiagramContent";
 
 // New tools
 import MarkdownPreviewContent from "@/components/blog/tools/MarkdownPreviewContent";
@@ -292,6 +293,7 @@ const contentMap: Record<
   "pdf-editor": { es: PdfEditorContent, en: PdfEditorContent },
   "pdf-to-excel": { es: PdfToExcelContent, en: PdfToExcelContent },
   "sql-builder": { es: SQLBuilderContent, en: SQLBuilderContent },
+  "schema-diagram": { es: SchemaDiagramContent, en: SchemaDiagramContent },
   "markdown-preview": {
     es: MarkdownPreviewContent,
     en: MarkdownPreviewContent,
