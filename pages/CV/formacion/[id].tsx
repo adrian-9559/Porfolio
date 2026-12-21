@@ -8,6 +8,7 @@ import {
   EducationData,
 } from "@/lib/education/data";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 
 interface Props {
   edu: EducationData;
@@ -377,7 +378,10 @@ export default function FormacionPage({ edu }: Props) {
             <ScrollReveal key={col.title} delay={i * 80}>
               <div className="p-5 rounded-2xl bg-white dark:bg-[#111116] border border-black/8 dark:border-white/8 space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">{col.icon}</span>
+                  <EmojiIcon
+                    className="h-5 w-5 text-[var(--text-secondary)]"
+                    icon={col.icon}
+                  />
                   <h3 className="text-sm font-bold text-[#1d1d1f] dark:text-white">
                     {col.title}
                   </h3>

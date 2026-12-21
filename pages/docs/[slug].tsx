@@ -15,6 +15,7 @@ import {
   type ContentMeta,
 } from "@/lib/blog/registry";
 import { getContentComponent } from "@/lib/blog/componentMap";
+import { getDocLogos, techLogo, TECH_LABELS } from "@/lib/blog/docLogos";
 import { LEVELS } from "@/lib/blog/taxonomy";
 import {
   TaxonomyMetaStrip,
@@ -121,6 +122,7 @@ export default function DocPage({
   const currentPosition = ownerGuide
     ? guideSteps.findIndex((s) => s.slug === meta.slug) + 1
     : 0;
+  const logos = getDocLogos(meta);
 
   return (
     <DocsLayout
@@ -193,35 +195,56 @@ export default function DocPage({
           <div className="min-w-0 flex-1">
             {/* Cabecera */}
             <header className="mb-8">
-              <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--color-brand-from)] via-[var(--color-brand-via)] to-[var(--color-brand-to)] p-6 md:p-8">
-                <div
-                  aria-hidden="true"
-                  className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white/10 blur-2xl"
-                />
-                {ownerGuide && currentPosition > 0 && (
-                  <span className="mb-4 inline-block rounded-full bg-black/25 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white backdrop-blur-sm">
-                    {t("docs.lesson")} {currentPosition} / {guideSteps.length}
-                  </span>
-                )}
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={`h-2.5 w-2.5 rounded-full ${meta.categoryColor}`}
-                  />
-                  <span className="text-xs font-bold uppercase tracking-wider text-white">
-                    {meta.category}
-                    {meta.level ? ` · ${levelLabel(meta.level, t)}` : ""}
-                  </span>
+              <div className="mb-6 flex flex-col gap-6 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-8 lg:flex-row lg:items-center">
+                <div className="min-w-0 flex-1">
+                  {ownerGuide && currentPosition > 0 && (
+                    <span className="mb-4 inline-block rounded-full bg-[var(--accent-light)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">
+                      {t("docs.lesson")} {currentPosition} / {guideSteps.length}
+                    </span>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 rounded-full ${meta.categoryColor}`}
+                    />
+                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                      {meta.category}
+                      {meta.level ? ` · ${levelLabel(meta.level, t)}` : ""}
+                    </span>
+                  </div>
+                  <h1
+                    className="mt-3 text-3xl font-black leading-tight text-[var(--text-primary)] md:text-4xl"
+                    style={{ letterSpacing: "-0.04em" }}
+                  >
+                    {meta.title}
+                  </h1>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] md:text-base">
+                    {meta.description}
+                  </p>
                 </div>
-                <h1
-                  className="mt-3 text-3xl font-black leading-tight text-white md:text-4xl"
-                  style={{ letterSpacing: "-0.04em" }}
-                >
-                  {meta.title}
-                </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/85 md:text-base">
-                  {meta.description}
-                </p>
+
+                {logos.length > 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="grid shrink-0 grid-cols-3 gap-2 self-center sm:grid-cols-4 lg:grid-cols-3"
+                  >
+                    {logos.map((tech, i) => (
+                      <span
+                        key={tech}
+                        className="guide-logo-float flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
+                        style={{ animationDelay: `${i * 0.35}s` }}
+                        title={TECH_LABELS[tech] ?? tech}
+                      >
+                        <img
+                          alt=""
+                          className="max-h-full max-w-full object-contain"
+                          loading="lazy"
+                          src={techLogo(tech)}
+                        />
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--text-muted)]">

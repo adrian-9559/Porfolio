@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import EmojiIcon from "@/components/ui/EmojiIcon";
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type App = "web" | "mobile" | "api";
@@ -657,7 +659,9 @@ function Section({
   return (
     <div>
       <h3 className="flex items-center gap-1.5 text-[11px] font-bold text-[#6b7280] dark:text-[#9ca3af] uppercase tracking-widest mb-2.5">
-        <span>{icon}</span>
+        <span>
+          <EmojiIcon icon={icon} />
+        </span>
         {title}
       </h3>
       {children}
@@ -697,11 +701,11 @@ function Modal({ node, onClose }: { node: FlowNode; onClose: () => void }) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl shadow-inner">
-                {node.icon}
+                <EmojiIcon icon={node.icon} />
               </div>
               <div>
                 <span className="inline-block text-white/60 text-[10px] font-bold uppercase tracking-widest mb-0.5">
-                  {zone.icon} {zone.label}
+                  <EmojiIcon icon={zone.icon} /> {zone.label}
                 </span>
                 <h2 className="text-lg font-bold text-white leading-snug">
                   {node.title}
@@ -893,7 +897,9 @@ function NodeCard({ node, onClick }: { node: FlowNode; onClick: () => void }) {
       onClick={onClick}
     >
       <div className="flex items-center gap-2.5">
-        <span className="text-xl leading-none shrink-0">{node.icon}</span>
+        <span className="text-xl leading-none shrink-0">
+          <EmojiIcon icon={node.icon} />
+        </span>
         <div className="min-w-0 flex-1">
           <p className={`text-[13px] font-semibold leading-snug ${zone.text}`}>
             {node.title}
@@ -937,7 +943,9 @@ function ZoneColumn({
         className={`rounded-xl px-3.5 py-2.5 bg-gradient-to-br ${zone.gradient} shadow-md`}
       >
         <div className="flex items-center gap-2">
-          <span className="text-lg leading-none">{zone.icon}</span>
+          <span className="text-lg leading-none">
+            <EmojiIcon icon={zone.icon} />
+          </span>
           <div>
             <p className="text-white font-bold text-xs tracking-wide leading-tight">
               {zone.label.toUpperCase()}
@@ -1005,7 +1013,9 @@ function InfraRow({
       <div
         className={`flex items-center gap-3 px-5 py-3 bg-gradient-to-r ${zone.gradient}`}
       >
-        <span className="text-base">{zone.icon}</span>
+        <span className="text-base">
+          <EmojiIcon icon={zone.icon} />
+        </span>
         <p className="text-white text-xs font-bold uppercase tracking-widest">
           {label}
         </p>
@@ -1032,7 +1042,9 @@ function InfraRow({
             onClick={() => onSelect(n)}
           >
             <div className="flex items-start justify-between mb-2">
-              <span className="text-2xl leading-none">{n.icon}</span>
+              <span className="text-2xl leading-none">
+                <EmojiIcon icon={n.icon} />
+              </span>
               <svg
                 className={`w-3.5 h-3.5 opacity-0 group-hover:opacity-60 transition-opacity mt-0.5 ${zone.text}`}
                 fill="none"
@@ -1065,7 +1077,7 @@ function ComingSoon({ label, icon }: { label: string; icon: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 gap-4">
       <div className="w-20 h-20 rounded-3xl bg-black/[0.04] dark:bg-white/[0.04] flex items-center justify-center text-4xl">
-        {icon}
+        <EmojiIcon icon={icon} />
       </div>
       <div className="text-center">
         <p className="text-base font-semibold text-[#1d1d1f] dark:text-white">
@@ -1125,7 +1137,7 @@ export function AppFlowDiagram() {
               `}
               onClick={() => setActiveApp(app.id)}
             >
-              {app.icon} {app.label}
+              <EmojiIcon icon={app.icon} /> {app.label}
               {!app.ready && (
                 <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
                   SOON
@@ -1192,7 +1204,9 @@ export function AppFlowDiagram() {
                   key={tab.label}
                   className="rounded-xl border border-black/8 dark:border-white/8 bg-white dark:bg-[#18181b] p-3.5 flex items-start gap-3"
                 >
-                  <span className="text-xl shrink-0">{tab.icon}</span>
+                  <span className="text-xl shrink-0">
+                    <EmojiIcon icon={tab.icon} />
+                  </span>
                   <div>
                     <p className="text-xs font-semibold text-[#1d1d1f] dark:text-white">
                       {tab.label}
@@ -1275,7 +1289,7 @@ export function AppFlowDiagram() {
                   key={zid}
                   className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${z.text} ${z.bg} ${z.border}`}
                 >
-                  {z.icon} {z.label}
+                  <EmojiIcon icon={z.icon} /> {z.label}
                 </span>
               );
             })}

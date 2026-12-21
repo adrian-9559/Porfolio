@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import EmojiIcon from "@/components/ui/EmojiIcon";
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface Column {
@@ -2968,10 +2970,16 @@ export function DatabaseDiagram() {
                     >
                       <td className="px-3 py-2 font-mono font-semibold text-[#1d1d1f] dark:text-white whitespace-nowrap">
                         {col.isPK && (
-                          <span className="mr-1 text-amber-500">🔑</span>
+                          <EmojiIcon
+                            className="mr-1 inline h-4 w-4 text-amber-500"
+                            icon="🔑"
+                          />
                         )}
                         {col.isFK && !col.isPK && (
-                          <span className="mr-1 text-blue-500">🔗</span>
+                          <EmojiIcon
+                            className="mr-1 inline h-4 w-4 text-blue-500"
+                            icon="🔗"
+                          />
                         )}
                         {col.name}
                       </td>

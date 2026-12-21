@@ -225,7 +225,7 @@ function toSvg(tables: Table[], positions: Record<string, Pos>): string {
       const y = pos.y + HEADER_H + idx * ROW_H;
 
       parts.push(
-        `<text x="${pos.x + 14}" y="${y + 20}" font-family="monospace" font-size="13" fill="#27272a">${esc(c.pk ? "🔑 " : "")}${esc(c.name)} <tspan fill="#a1a1aa">${esc(c.type)}</tspan></text>`,
+        `<text x="${pos.x + 14}" y="${y + 20}" font-family="monospace" font-size="13" fill="#27272a">${esc(c.pk ? "PK " : "")}${esc(c.name)} <tspan fill="#a1a1aa">${esc(c.type)}</tspan></text>`,
       );
     });
   });
@@ -753,7 +753,21 @@ export default function SchemaDiagramContent() {
       {/* Barra de acciones */}
       <div className="flex flex-wrap items-center gap-2">
         <label className={`${btnClass} cursor-pointer`}>
-          📥 Importar .sql/.json
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m17 8-5-5-5 5" />
+            <path d="M12 3v12" />
+          </svg>{" "}
+          Importar .sql/.json
           <input
             accept=".sql,.json,text/plain"
             className="hidden"
@@ -771,13 +785,60 @@ export default function SchemaDiagramContent() {
           type="button"
           onClick={() => download("esquema.sql", sql, "text/sql")}
         >
-          ⬇ SQL
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>{" "}
+          SQL
         </button>
         <button className={btnClass} type="button" onClick={copySql}>
-          {copied ? "✓ ¡Copiado!" : "⧉ Copiar SQL"}
+          {copied ? (
+            "✓ ¡Copiado!"
+          ) : (
+            <>
+              <svg
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <rect height="14" rx="2" width="14" x="8" y="8" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>{" "}
+              Copiar SQL
+            </>
+          )}
         </button>
         <button className={btnClass} type="button" onClick={exportJson}>
-          ⬇ JSON
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>{" "}
+          JSON
         </button>
         <button
           className={btnClass}
@@ -786,7 +847,21 @@ export default function SchemaDiagramContent() {
             download("diagrama.svg", toSvg(tables, positions), "image/svg+xml")
           }
         >
-          ⬇ SVG
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>{" "}
+          SVG
         </button>
         <span
           aria-hidden="true"
@@ -827,7 +902,27 @@ export default function SchemaDiagramContent() {
           type="button"
           onClick={clearAll}
         >
-          {confirmClear ? "¿Borrar todo? Pulsa otra vez" : "🗑 Vaciar"}
+          {confirmClear ? (
+            "¿Borrar todo? Pulsa otra vez"
+          ) : (
+            <>
+              <svg
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>{" "}
+              Vaciar
+            </>
+          )}
         </button>
         <span className="ml-auto text-xs font-medium text-[var(--text-muted)]">
           {tables.length} tablas · {columnCount} columnas · {relationCount}{" "}
@@ -1142,7 +1237,15 @@ export default function SchemaDiagramContent() {
                           aria-hidden="true"
                           className="w-4 text-center text-[11px]"
                         >
-                          {c.pk ? "🔑" : c.fkTableId ? "🔗" : ""}
+                          {c.pk ? (
+                            <span className="rounded bg-amber-400 px-1 py-0.5 text-[8px] font-black leading-none text-amber-950">
+                              PK
+                            </span>
+                          ) : c.fkTableId ? (
+                            <span className="rounded bg-[var(--accent-light)] px-1 py-0.5 text-[8px] font-black leading-none text-[var(--accent)]">
+                              FK
+                            </span>
+                          ) : null}
                         </span>
                         <span className="truncate font-semibold">{c.name}</span>
                         <span className="ml-auto flex-shrink-0 text-[var(--text-muted)]">
@@ -1191,7 +1294,7 @@ export default function SchemaDiagramContent() {
       <p className="text-xs leading-relaxed text-[var(--text-muted)]">
         Arrastra las tablas para ordenar el diagrama; arrastra el fondo para
         desplazar la vista. El selector «FK» de cada columna crea la relación
-        con la columna elegida (🔗). Al importar un .sql se interpretan los
+        con la columna elegida (FK). Al importar un .sql se interpretan los
         CREATE TABLE, PRIMARY KEY y REFERENCES; al exportar, las claves foráneas
         van como ALTER TABLE para que el SQL funcione independientemente del
         orden de las tablas.

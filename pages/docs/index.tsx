@@ -12,6 +12,7 @@ import {
 } from "@/lib/blog/registry";
 import { LEVELS } from "@/lib/blog/taxonomy";
 import GuideCover from "@/components/docs/GuideCover";
+import EmojiIcon from "@/components/ui/EmojiIcon";
 import { IconSearch, IconClock, IconBook } from "@/components/blog/shared";
 import { useT } from "@/hooks/useT";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -339,9 +340,10 @@ export default function DocsIndexPage() {
                 className="group flex items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 no-underline transition-all hover:shadow-md dark:border-indigo-800/50 dark:bg-indigo-950/30"
                 href="/docs/esquema"
               >
-                <span aria-hidden="true" className="text-xl">
-                  🗄️
-                </span>
+                <EmojiIcon
+                  className="h-6 w-6 shrink-0 text-indigo-600 dark:text-indigo-400"
+                  icon="🗄️"
+                />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-indigo-700 dark:text-indigo-300">
                     {t("docs.schemaTitle")}
@@ -355,9 +357,10 @@ export default function DocsIndexPage() {
                 className="group flex items-center gap-3 rounded-2xl border border-[var(--border-hover)] bg-[var(--accent-light)] p-4 no-underline transition-all hover:shadow-md"
                 href="/projects"
               >
-                <span aria-hidden="true" className="text-xl">
-                  🚀
-                </span>
+                <EmojiIcon
+                  className="h-6 w-6 shrink-0 text-[var(--accent)]"
+                  icon="🚀"
+                />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-[var(--accent)]">
                     {t("docs.projectsTitle")}
