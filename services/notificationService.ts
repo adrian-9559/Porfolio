@@ -51,6 +51,9 @@ export const contactService = {
     name: string;
     email: string;
     message: string;
+    subject?: string;
+    /** Honeypot anti-spam: debe venir siempre vacío desde clientes honestos */
+    website?: string;
   }): Promise<void> {
     await apiFetch("/api/contact", {
       method: "POST",
