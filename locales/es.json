@@ -3079,6 +3079,7 @@
 		"sortRelevant": "Más relevantes",
 		"sortAz": "Nombre (A-Z)",
 		"sortGroup": "Por grupo",
+		"sectionsWord": "apartados",
 		"resultsFor": "{count} resultados para \"{query}\"",
 		"noResultsHint": "Prueba con otra palabra: el buscador entiende acentos y busca también en las etiquetas.",
 		"relatedTitle": "Herramientas relacionadas",

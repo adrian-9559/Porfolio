@@ -14,17 +14,110 @@ import { TOOL_GROUPS } from "@/lib/blog/toolGroups";
 
 const allTools = getContentByType("tool");
 
-// Grupo de cada herramienta (mapa slug -> índice de grupo, para ordenar y contar)
-const GROUP_INDEX = new Map<string, number>();
-
-TOOL_GROUPS.forEach((group, idx) => {
-  group.toolIds.forEach((slug) => GROUP_INDEX.set(slug, idx));
-});
-
-const GROUP_COUNTS = TOOL_GROUPS.map(
-  (group) =>
-    allTools.filter((tool) => group.toolIds.includes(tool.slug)).length,
-);
+const GROUP_ICONS: Record<string, React.ReactNode> = {
+  colores: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="4" />
+    </svg>
+  ),
+  texto: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M4 7V4h16v3M9 20h6M12 4v16" />
+    </svg>
+  ),
+  datos: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <ellipse cx="12" cy="5" rx="9" ry="3" />
+      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+    </svg>
+  ),
+  documentos: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+    </svg>
+  ),
+  generadores: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+    </svg>
+  ),
+  sql: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M4 7h16M4 12h16M4 17h10" />
+    </svg>
+  ),
+  utilidades: (
+    <svg
+      aria-hidden="true"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      viewBox="0 0 24 24"
+    >
+      <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+    </svg>
+  ),
+};
 
 /** Busca sin acentos ni mayúsculas: "contrasena" encuentra "Contraseñas". */
 function normalize(value: string): string {
@@ -42,17 +135,16 @@ function searchScore(tool: ContentMeta, q: string): number {
   return 0;
 }
 
-type SortMode = "relevant" | "az" | "group";
+type SortMode = "relevant" | "az";
 
 export default function ToolsPage() {
   const { t } = useT();
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [sort, setSort] = useState<SortMode>("relevant");
   const searchRef = useRef<HTMLInputElement>(null);
 
-  // Deep links: /tools?q=json /tools?grupo=texto (y compat: ?cat=)
+  // Deep links: /tools?q=json · /tools?grupo=texto (salta al apartado)
   useEffect(() => {
     if (!router.isReady) return;
     const q = typeof router.query.q === "string" ? router.query.q : "";
@@ -64,8 +156,14 @@ export default function ToolsPage() {
           : "";
 
     if (q) setSearch(q);
-    if (grupo && TOOL_GROUPS.some((g) => g.id === grupo))
-      setSelectedGroup(grupo);
+    if (grupo && TOOL_GROUPS.some((g) => g.id === grupo)) {
+      // Espera a que el apartado exista en el DOM antes de saltar
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`grupo-${grupo}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }, [router.isReady]);
 
   // Atajo "/": enfoca el buscador (como en GitHub)
@@ -88,47 +186,34 @@ export default function ToolsPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const filtered = useMemo(() => {
+  /** Herramientas agrupadas por apartado, cada grupo ordenado según el modo. */
+  const sections = useMemo(() => {
     const q = normalize(search);
-    const withIndex = allTools
-      .map((tool, idx) => ({ tool, idx, score: searchScore(tool, q) }))
-      .filter(({ tool, score }) => {
-        const matchGroup =
-          !selectedGroup ||
-          TOOL_GROUPS.some(
-            (g) => g.id === selectedGroup && g.toolIds.includes(tool.slug),
-          );
 
-        return matchGroup && (!q || score > 0);
-      });
+    return TOOL_GROUPS.map((group) => {
+      const tools = allTools
+        .filter((tool) => group.toolIds.includes(tool.slug))
+        .map((tool, idx) => ({ tool, idx, score: searchScore(tool, q) }))
+        .filter(({ score }) => !q || score > 0);
 
-    if (sort === "az") {
-      withIndex.sort((a, b) => a.tool.title.localeCompare(b.tool.title, "es"));
-    } else if (sort === "group") {
-      withIndex.sort(
-        (a, b) =>
-          (GROUP_INDEX.get(a.tool.slug) ?? 99) -
-            (GROUP_INDEX.get(b.tool.slug) ?? 99) ||
-          a.tool.title.localeCompare(b.tool.title, "es"),
-      );
-    } else {
-      // Relevancia: puntuación de búsqueda, destacadas primero, fecha reciente
-      withIndex.sort(
-        (a, b) =>
-          b.score - a.score ||
-          Number(b.tool.featured ?? false) - Number(a.tool.featured ?? false) ||
-          a.idx - b.idx,
-      );
-    }
+      if (sort === "az") {
+        tools.sort((a, b) => a.tool.title.localeCompare(b.tool.title, "es"));
+      } else {
+        tools.sort(
+          (a, b) =>
+            b.score - a.score ||
+            Number(b.tool.featured ?? false) -
+              Number(a.tool.featured ?? false) ||
+            a.idx - b.idx,
+        );
+      }
 
-    return withIndex.map(({ tool }) => tool);
-  }, [search, selectedGroup, sort]);
+      return { group, tools: tools.map(({ tool }) => tool) };
+    }).filter(({ tools }) => tools.length > 0);
+  }, [search, sort]);
 
-  const hasActiveFilters = Boolean(search || selectedGroup);
-  const clearFilters = () => {
-    setSearch("");
-    setSelectedGroup(null);
-  };
+  const totalResults = sections.reduce((sum, s) => sum + s.tools.length, 0);
+  const hasActiveFilters = Boolean(search);
 
   return (
     <DefaultLayout>
@@ -143,7 +228,7 @@ export default function ToolsPage() {
         <meta content={t("tools.pageDesc")} property="og:description" />
       </Head>
 
-      <div className="mx-auto max-w-6xl space-y-10">
+      <div className="mx-auto max-w-6xl space-y-10" id="tools-top">
         {/* Cabecera + buscador */}
         <ScrollReveal>
           <div className="space-y-4 text-center">
@@ -206,34 +291,26 @@ export default function ToolsPage() {
           </div>
         </ScrollReveal>
 
-        {/* Filtros por grupo + orden */}
+        {/* Índice de apartados (anclas) + orden */}
         <ScrollReveal delay={120}>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+            <nav
               aria-label={t("tools.categoryFilter")}
               className="flex flex-wrap gap-2"
-              role="tablist"
             >
-              <button
-                aria-pressed={!selectedGroup}
-                className={`ds-tab whitespace-nowrap ${!selectedGroup ? "ds-tab-active" : ""}`}
-                type="button"
-                onClick={() => setSelectedGroup(null)}
-              >
+              <a className="ds-tab whitespace-nowrap" href="#tools-top">
                 {t("tools.allGroups")} · {allTools.length}
-              </button>
-              {TOOL_GROUPS.map((group, idx) => (
-                <button
+              </a>
+              {sections.map(({ group, tools }) => (
+                <a
                   key={group.id}
-                  aria-pressed={selectedGroup === group.id}
-                  className={`ds-tab whitespace-nowrap ${selectedGroup === group.id ? "ds-tab-active" : ""}`}
-                  type="button"
-                  onClick={() => setSelectedGroup(group.id)}
+                  className="ds-tab whitespace-nowrap"
+                  href={`#grupo-${group.id}`}
                 >
-                  {t(group.titleKey)} · {GROUP_COUNTS[idx]}
-                </button>
+                  {t(group.titleKey)} · {tools.length}
+                </a>
               ))}
-            </div>
+            </nav>
 
             <div className="relative flex-shrink-0 lg:ml-auto">
               <select
@@ -244,7 +321,6 @@ export default function ToolsPage() {
               >
                 <option value="relevant">{t("tools.sortRelevant")}</option>
                 <option value="az">{t("tools.sortAz")}</option>
-                <option value="group">{t("tools.sortGroup")}</option>
               </select>
               <svg
                 aria-hidden="true"
@@ -268,22 +344,22 @@ export default function ToolsPage() {
         <div aria-live="polite" className="flex flex-wrap items-center gap-3">
           <p className="text-sm font-medium text-[var(--text-secondary)]">
             {search
-              ? t("tools.resultsFor", { count: filtered.length, query: search })
-              : `${filtered.length} ${t("tools.toolsCount")}`}
+              ? t("tools.resultsFor", { count: totalResults, query: search })
+              : `${totalResults} ${t("tools.toolsCount")} · ${sections.length} ${t("tools.sectionsWord")}`}
           </p>
           {hasActiveFilters && (
             <button
               className="text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
               type="button"
-              onClick={clearFilters}
+              onClick={() => setSearch("")}
             >
               {t("tools.clearFilters")} ✕
             </button>
           )}
         </div>
 
-        {/* Rejilla uniforme */}
-        {filtered.length === 0 ? (
+        {/* Apartados */}
+        {sections.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[var(--border-default)] px-6 py-16 text-center">
             <p className="text-base font-bold text-[var(--text-primary)]">
               {t("tools.noResults", { search })}
@@ -294,15 +370,49 @@ export default function ToolsPage() {
             <button
               className="ds-btn-primary mt-6"
               type="button"
-              onClick={clearFilters}
+              onClick={() => setSearch("")}
             >
               {t("tools.clearFilters")}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
+          <div className="space-y-14">
+            {sections.map(({ group, tools }) => (
+              <section
+                key={group.id}
+                aria-label={t(group.titleKey)}
+                className="scroll-mt-28"
+                id={`grupo-${group.id}`}
+              >
+                <header className="mb-5 flex items-start gap-4">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${group.bg} ${group.text}`}
+                  >
+                    {GROUP_ICONS[group.id] ?? GROUP_ICONS.utilidades}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2
+                      className="text-xl font-black text-[var(--text-primary)]"
+                      style={{ letterSpacing: "-0.02em" }}
+                    >
+                      {t(group.titleKey)}
+                    </h2>
+                    <p className="mt-0.5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {t(group.descriptionKey)}
+                    </p>
+                  </div>
+                  <span className="ds-badge ds-badge-accent flex-shrink-0">
+                    {tools.length} {t("tools.toolsCount")}
+                  </span>
+                </header>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {tools.map((tool) => (
+                    <ToolCard key={tool.slug} tool={tool} />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}
