@@ -11,14 +11,18 @@ interface GuideCoverProps {
 }
 
 /**
- * Portada dinámica de una ruta: logo flotante con anillo punteado giratorio,
- * inclinación 3D que sigue al ratón y barrido de brillo al hover.
- * Sin librerías: CSS + pointer events. Con prefers-reduced-motion no
- * hay flotación ni tilt (ver globals.css y el guard de abajo).
+ * Portada dinámica de una ruta: fondo oscuro con franjas diagonales en
+ * movimiento, logo en diagonal alterna sobre medallón claro, doble anillo
+ * contrarrotante, flotación marcada, tilt 3D que sigue al ratón y barrido
+ * de brillo al hover. Sin librerías: CSS + pointer events. Con
+ * prefers-reduced-motion no hay flotación ni tilt.
  */
 export default function GuideCover({ slug, title, index }: GuideCoverProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
+  const hash = [...slug].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const angle = hash % 2 === 0 ? -8 : 7;
+  const floatDelay = `${(((index ?? hash) % 5) * 0.5).toFixed(2)}s`;
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = ref.current;
@@ -35,7 +39,7 @@ export default function GuideCover({ slug, title, index }: GuideCoverProps) {
   return (
     <div
       ref={ref}
-      className="guide-cover-dots relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-[var(--border-default)] bg-[var(--bg-surface)]"
+      className="guide-cover-dots guide-cover-stripes relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-[var(--border-default)] bg-[#12162e]"
       style={{ perspective: "640px" }}
       onMouseLeave={() => setTilt({ x: 0, y: 0, active: false })}
       onMouseMove={handleMove}
@@ -55,27 +59,37 @@ export default function GuideCover({ slug, title, index }: GuideCoverProps) {
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Anillo punteado giratorio tras el logo */}
-        <span
-          aria-hidden="true"
-          className="guide-ring absolute h-24 w-24 rounded-full border-2 border-dashed border-[var(--accent)]/35"
-        />
-        {/* Halo suave */}
-        <span
-          aria-hidden="true"
-          className="absolute h-20 w-20 rounded-full bg-[var(--accent)]/10 blur-xl transition-all duration-300 group-hover:bg-[var(--accent)]/20"
-        />
-        <img
-          alt={`Logo de ${title}`}
-          className="guide-logo-float relative h-16 w-16 object-contain drop-shadow-sm"
-          loading="lazy"
-          src={guideLogo(slug)}
-          style={{ animationDelay: `${((index ?? 0) % 5) * 0.55}s` }}
-        />
+        <div
+          className="relative flex items-center justify-center"
+          style={{ transform: `rotate(${angle}deg)` }}
+        >
+          {/* Anillo exterior contrarrotante */}
+          <span
+            aria-hidden="true"
+            className="guide-ring-rev absolute h-28 w-28 rounded-full border border-white/15"
+          />
+          {/* Anillo punteado giratorio */}
+          <span
+            aria-hidden="true"
+            className="guide-ring absolute h-24 w-24 rounded-full border-2 border-dashed border-[var(--color-brand-via)]/70"
+          />
+          {/* Medallón claro: garantiza contraste de cualquier logo sobre el fondo oscuro */}
+          <span
+            aria-hidden="true"
+            className="absolute h-[4.5rem] w-[4.5rem] rounded-full bg-white shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
+          />
+          <img
+            alt={`Logo de ${title}`}
+            className="guide-logo-float relative z-10 h-14 w-14 object-contain"
+            loading="lazy"
+            src={guideLogo(slug)}
+            style={{ animationDelay: floatDelay }}
+          />
+        </div>
       </div>
 
       {typeof index === "number" && (
-        <span className="absolute right-3 top-2 text-[10px] font-black tracking-widest text-[var(--text-muted)]">
+        <span className="absolute right-3 top-2 text-[10px] font-black tracking-widest text-white/50">
           {String(index + 1).padStart(2, "0")}
         </span>
       )}
