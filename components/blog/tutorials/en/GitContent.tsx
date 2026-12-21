@@ -1296,7 +1296,7 @@ export default function GitContent() {
   return (
     <div className="flex gap-8">
       {/* Sidebar navegación */}
-      <aside className="hidden lg:block w-52 shrink-0">
+      <aside className="hidden lg:block w-52 shrink-0 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm">
         <nav className="sticky top-6 flex flex-col gap-0.5">
           {SECTIONS.map((s) => (
             <button

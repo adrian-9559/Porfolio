@@ -364,7 +364,7 @@ export default function DocPage({
               {tocItems.length > 1 && (
                 <aside
                   aria-label={t("docs.onThisPage")}
-                  className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 overflow-y-auto pb-4 xl:block"
+                  className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 overflow-y-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm xl:block"
                 >
                   <p className="mb-3 px-3 text-[11px] font-black uppercase tracking-widest text-[var(--text-muted)]">
                     {t("docs.onThisPage")}

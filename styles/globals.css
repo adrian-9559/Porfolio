@@ -2269,3 +2269,13 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* Índices internos de los tutoriales: tarjeta anclada en vez de
+   elementos sueltos flotando junto al contenido */
+.doc-prose aside {
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 1rem;
+  padding: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
