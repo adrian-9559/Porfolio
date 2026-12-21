@@ -237,10 +237,10 @@ export const projects: ProjectMeta[] = [
     stack: ["Swift", "SwiftUI / AppKit", "macOS 14+", "Xcode", "Tests XCTest"],
     category: "desktop",
     cover: {
-      src: "/images/projects/notch/panel-agentes.jpg",
-      alt: "Panel de agentes en vivo de NOTCH desplegado desde el notch del Mac",
+      src: "/images/projects/notch/panel-tiempo.jpg",
+      alt: "Panel del Clima de NOTCH desplegado desde el notch con la previsión de Madrid",
       caption:
-        "Panel de agentes en vivo desplegado desde el notch — captura real en el Mac del autor",
+        "Primera página del panel: el Clima desplegado desde el notch — captura real en el Mac del autor",
       kind: "screenshot",
     },
     gallery: [
