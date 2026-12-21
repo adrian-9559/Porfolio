@@ -137,11 +137,22 @@ function searchScore(tool: ContentMeta, q: string): number {
 
 type SortMode = "relevant" | "az";
 
+const GROUP_DOTS: Record<string, string> = {
+  colores: "bg-fuchsia-500",
+  texto: "bg-indigo-500",
+  datos: "bg-cyan-500",
+  documentos: "bg-red-500",
+  generadores: "bg-amber-500",
+  sql: "bg-blue-500",
+  utilidades: "bg-teal-500",
+};
+
 export default function ToolsPage() {
   const { t } = useT();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortMode>("relevant");
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Deep links: /tools?q=json · /tools?grupo=texto (salta al apartado)
@@ -211,6 +222,44 @@ export default function ToolsPage() {
       return { group, tools: tools.map(({ tool }) => tool) };
     }).filter(({ tools }) => tools.length > 0);
   }, [search, sort]);
+
+  // Scrollspy: marca el chip del apartado que está en pantalla
+  const sectionIds = sections.map((s) => s.group.id).join(",");
+
+  useEffect(() => {
+    if (!sectionIds) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveGroup(entry.target.id.replace("grupo-", ""));
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -65% 0px" },
+    );
+
+    sectionIds.split(",").forEach((id) => {
+      const el = document.getElementById(`grupo-${id}`);
+
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [sectionIds]);
+
+  const pillClass = (isActive: boolean) =>
+    `inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
+      isActive
+        ? "border-transparent bg-[var(--accent)] text-white shadow-sm"
+        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+    }`;
+  const countClass = (isActive: boolean) =>
+    `rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+      isActive
+        ? "bg-white/25 text-white"
+        : "border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+    }`;
 
   const totalResults = sections.reduce((sum, s) => sum + s.tools.length, 0);
   const hasActiveFilters = Boolean(search);
@@ -291,31 +340,48 @@ export default function ToolsPage() {
           </div>
         </ScrollReveal>
 
-        {/* Índice de apartados (anclas) + orden */}
-        <ScrollReveal delay={120}>
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+        {/* Índice de apartados (anclas) + orden, en panel fijo al hacer scroll */}
+        <div className="sticky top-[4.5rem] z-30 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]/90 p-2.5 shadow-sm backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-2">
             <nav
               aria-label={t("tools.categoryFilter")}
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap items-center gap-1.5"
             >
-              <a className="ds-tab whitespace-nowrap" href="#tools-top">
-                {t("tools.allGroups")} · {allTools.length}
+              <a
+                aria-current={!activeGroup}
+                className={pillClass(!activeGroup)}
+                href="#tools-top"
+              >
+                {t("tools.allGroups")}
+                <span className={countClass(!activeGroup)}>
+                  {allTools.length}
+                </span>
               </a>
-              {sections.map(({ group, tools }) => (
-                <a
-                  key={group.id}
-                  className="ds-tab whitespace-nowrap"
-                  href={`#grupo-${group.id}`}
-                >
-                  {t(group.titleKey)} · {tools.length}
-                </a>
-              ))}
+              {sections.map(({ group, tools }) => {
+                const isActive = activeGroup === group.id;
+
+                return (
+                  <a
+                    key={group.id}
+                    aria-current={isActive || undefined}
+                    className={pillClass(isActive)}
+                    href={`#grupo-${group.id}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 rounded-full ${GROUP_DOTS[group.id] ?? "bg-neutral-400"}`}
+                    />
+                    {t(group.titleKey)}
+                    <span className={countClass(isActive)}>{tools.length}</span>
+                  </a>
+                );
+              })}
             </nav>
 
-            <div className="relative flex-shrink-0 lg:ml-auto">
+            <div className="relative ml-auto flex-shrink-0">
               <select
                 aria-label={t("tools.sortLabel")}
-                className="w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] py-2.5 pl-4 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm transition-all hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25 lg:w-auto [color-scheme:light_dark]"
+                className="w-full appearance-none rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] py-2 pl-4 pr-9 text-sm font-semibold text-[var(--text-primary)] transition-all hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25 lg:w-auto [color-scheme:light_dark]"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortMode)}
               >
@@ -338,7 +404,7 @@ export default function ToolsPage() {
               </svg>
             </div>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Contador de resultados */}
         <div aria-live="polite" className="flex flex-wrap items-center gap-3">
@@ -381,7 +447,7 @@ export default function ToolsPage() {
               <section
                 key={group.id}
                 aria-label={t(group.titleKey)}
-                className="scroll-mt-28"
+                className="scroll-mt-44"
                 id={`grupo-${group.id}`}
               >
                 <header className="mb-5 flex items-start gap-4">

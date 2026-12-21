@@ -18,7 +18,7 @@ export default function DefaultLayout({ children, seo }: DefaultLayoutProps) {
 
   return (
     <div
-      className="relative flex flex-col min-h-screen overflow-x-hidden"
+      className="relative flex flex-col min-h-screen overflow-x-clip"
       style={{ backgroundColor: "var(--bg-primary)" }}
     >
       <Head {...seo} />
