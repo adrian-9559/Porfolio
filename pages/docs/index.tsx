@@ -10,7 +10,7 @@ import {
   type ContentMeta,
 } from "@/lib/blog/registry";
 import { LEVELS } from "@/lib/blog/taxonomy";
-import { guideLogo } from "@/lib/blog/guideLogos";
+import GuideCover from "@/components/docs/GuideCover";
 import { IconSearch, IconClock, IconBook } from "@/components/blog/shared";
 import { useT } from "@/hooks/useT";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -48,14 +48,7 @@ function GuideCard({
   return (
     <Link className="group block no-underline" href={`/docs/guias/${slug}`}>
       <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:shadow-lg">
-        <div className="flex aspect-[16/7] items-center justify-center border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-5">
-          <img
-            alt={`Logo de ${title}`}
-            className="h-16 w-16 object-contain transition-transform duration-300 group-hover:scale-110"
-            loading="lazy"
-            src={guideLogo(slug)}
-          />
-        </div>
+        <GuideCover slug={slug} title={title} />
         <div className="flex flex-1 flex-col p-4">
           <h3 className="mb-1 text-sm font-bold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
             {title}

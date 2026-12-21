@@ -2157,3 +2157,38 @@
     animation: none;
   }
 }
+
+/* ── Portadas de ruta dinámicas (GuideCover) ─────────────────────────────── */
+@keyframes guideFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes guideSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.guide-logo-float {
+  animation: guideFloat 4s ease-in-out infinite;
+}
+
+.guide-ring {
+  animation: guideSpin 16s linear infinite;
+}
+
+/* Al hover la tarjeta va más rápido: el anillo acelera */
+.group:hover .guide-ring {
+  animation-duration: 5s;
+}
+
+.guide-cover-dots {
+  background-image: radial-gradient(circle, var(--border-hover) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
