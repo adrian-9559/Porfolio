@@ -391,7 +391,7 @@ export const projects: ProjectMeta[] = [
         label: "0.1.2",
         date: "29 jun 2026",
         platform: "iOS · .ipa 11 MB",
-        asset: "/images/projects/partimos/icon-ios.png",
+        asset: "/images/projects/partimos/icon-android.webp",
         title: "Primer build iOS",
         motivation:
           "Primer artefacto instalable para probar Partimos en un iPhone real: validar el núcleo (grupos, gastos y saldos) con usuarios de verdad antes de pulir la tienda.",
@@ -424,7 +424,7 @@ export const projects: ProjectMeta[] = [
         label: "0.1.5",
         date: "29 jun 2026",
         platform: "iOS · .ipa 11 MB — latest",
-        asset: "/images/projects/partimos/icon-ios.png",
+        asset: "/images/projects/partimos/icon-android.webp",
         title: "iOS actualizada + canal latest",
         motivation:
           "Iteración con el dispositivo en la mano: la build vigente pasa a distribuirse por el canal «latest» para tener siempre la versión actual sin reconstruir.",
