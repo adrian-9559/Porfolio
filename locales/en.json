@@ -2507,6 +2507,8 @@
 		"searchLabel": "Search the documentation",
 		"searchPlaceholder": "Search guides and documents…",
 		"levelLabel": "Filter by level",
+		"collectionsTitle": "Collections",
+		"levelSection": "Level",
 		"resultsWord": "results",
 		"schemaTitle": "Database schema",
 		"schemaDesc": "Full portfolio schema with an interactive diagram: tables, columns, types and FK relations.",

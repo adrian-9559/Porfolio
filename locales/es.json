@@ -2510,6 +2510,8 @@
 		"searchLabel": "Buscar en la documentación",
 		"searchPlaceholder": "Buscar guías y documentos…",
 		"levelLabel": "Filtrar por nivel",
+		"collectionsTitle": "Colecciones",
+		"levelSection": "Nivel",
 		"resultsWord": "resultados",
 		"schemaTitle": "Esquema de base de datos",
 		"schemaDesc": "Esquema completo del portfolio con diagrama interactivo: tablas, columnas, tipos y relaciones FK.",
