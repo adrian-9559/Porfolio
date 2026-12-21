@@ -16,7 +16,7 @@ export default function ToolsPreview() {
   const featured = [
     ...all.filter((tool) => tool.featured),
     ...all.filter((tool) => !tool.featured),
-  ].slice(0, 6);
+  ].slice(0, 8);
 
   return (
     <section className="relative w-full" id="tools-preview">
@@ -39,7 +39,7 @@ export default function ToolsPreview() {
           </div>
         </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {featured.map((tool, idx) => (
             <ScrollReveal
               key={tool.slug}

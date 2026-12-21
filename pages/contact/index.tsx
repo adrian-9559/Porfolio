@@ -112,8 +112,11 @@ export default function ContactPage() {
 
   return (
     <DefaultLayout>
-      <Seo title="Contacto" description="Contacta con Adrián Escribano: email, LinkedIn, GitHub e Instagram. ¿Hablamos de tu próximo proyecto?" />
-      <div className="max-w-5xl mx-auto">
+      <Seo
+        description="Contacta con Adrián Escribano: email, LinkedIn, GitHub e Instagram. ¿Hablamos de tu próximo proyecto?"
+        title="Contacto"
+      />
+      <div>
         <div className="space-y-16">
           {/* Header */}
           <ScrollReveal>

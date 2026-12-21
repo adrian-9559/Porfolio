@@ -36,7 +36,7 @@ export default function ProjectCasePage({
         title={`${project.title} — ${t("sections.projects.badge")}`}
       />
 
-      <article className="mx-auto max-w-4xl space-y-12">
+      <article className="space-y-12">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"

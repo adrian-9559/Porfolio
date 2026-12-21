@@ -150,7 +150,7 @@ export default function DocsIndexPage() {
 
   return (
     <DocsLayout>
-      <div className="mx-auto max-w-6xl space-y-12">
+      <div className="space-y-12">
         <ScrollReveal>
           <header className="mx-auto max-w-2xl space-y-4 text-center">
             <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-light)] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--accent)]">
@@ -267,7 +267,7 @@ export default function DocsIndexPage() {
             >
               {t("docs.guidesTitle")}
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {guides.map((guide, idx) => (
                 <ScrollReveal key={guide.slug} delay={(idx % 3) * 70}>
                   <GuideCard
@@ -292,7 +292,7 @@ export default function DocsIndexPage() {
             >
               {t("docs.docsTitle")}
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {docs.map((doc, idx) => (
                 <ScrollReveal key={doc.slug} delay={(idx % 3) * 70}>
                   <DocCard doc={doc} seed={idx} />

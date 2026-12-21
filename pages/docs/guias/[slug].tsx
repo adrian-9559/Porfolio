@@ -73,7 +73,7 @@ export default function GuidePage({ guide, curriculum, totalMinutes }: Props) {
         />
       </Head>
 
-      <div className="mx-auto max-w-4xl">
+      <div>
         <nav
           aria-label="Breadcrumb"
           className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]"

@@ -78,7 +78,7 @@ export default function ToolPage({
         <meta content={meta.description} property="og:description" />
       </Head>
 
-      <div className="max-w-5xl mx-auto">
+      <div>
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-[var(--text-muted)] mb-6">
           <Link

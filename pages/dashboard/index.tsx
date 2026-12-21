@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
   return (
     <DefaultLayout>
-      <div className="max-w-7xl mx-auto">
+      <div>
         {/* Header */}
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>

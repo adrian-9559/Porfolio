@@ -14,6 +14,7 @@ interface DefaultLayoutProps {
 }
 
 export default function DefaultLayout({ children, seo }: DefaultLayoutProps) {
+  const containerClass = "max-w-[1600px]";
   const { t } = useT();
 
   return (
@@ -26,14 +27,14 @@ export default function DefaultLayout({ children, seo }: DefaultLayoutProps) {
       <CookieConsent />
       <Navbar />
       <main className="flex-grow">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 py-8 md:py-12">
+        <div className={`${containerClass} mx-auto px-5 sm:px-6 py-8 md:py-12`}>
           {children}
         </div>
       </main>
 
       {/* Footer */}
       <footer className="mt-auto border-t border-[var(--border-default)]">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 py-12">
+        <div className={`${containerClass} mx-auto px-5 sm:px-6 py-12`}>
           {/* Top section: 4 columns */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
             {/* Brand */}

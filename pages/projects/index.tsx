@@ -8,8 +8,11 @@ export default function ProjectsPage() {
 
   return (
     <DefaultLayout>
-      <Seo title="Proyectos" description="Explora los proyectos de Adrián Escribano: apps web Full Stack con React, Next.js, Supabase y más." />
-<div className="max-w-5xl mx-auto">
+      <Seo
+        description="Explora los proyectos de Adrián Escribano: apps web Full Stack con React, Next.js, Supabase y más."
+        title="Proyectos"
+      />
+      <div>
         <Projects />
       </div>
     </DefaultLayout>

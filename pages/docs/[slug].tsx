@@ -157,7 +157,7 @@ export default function DocPage({
       </Head>
       <ReadingProgress />
 
-      <div className="mx-auto max-w-6xl">
+      <div>
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"

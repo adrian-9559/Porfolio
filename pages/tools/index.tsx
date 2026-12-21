@@ -257,7 +257,7 @@ export default function ToolsPage() {
         <meta content={t("tools.pageDesc")} property="og:description" />
       </Head>
 
-      <div className="mx-auto max-w-6xl" id="tools-top">
+      <div id="tools-top">
         {/* Cabecera */}
         <ScrollReveal>
           <div className="mb-10 space-y-4 text-center">
@@ -540,7 +540,7 @@ export default function ToolsPage() {
                       </span>
                     </header>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                       {tools.map((tool) => (
                         <ToolCard key={tool.slug} tool={tool} />
                       ))}
