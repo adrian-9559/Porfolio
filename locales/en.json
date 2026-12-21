@@ -3069,6 +3069,7 @@
 		"sortRelevant": "Most relevant",
 		"sortAz": "Name (A-Z)",
 		"sortGroup": "By group",
+		"groupsTitle": "Sections",
 		"sectionsWord": "sections",
 		"resultsFor": "{count} results for \"{query}\"",
 		"noResultsHint": "Try another word: search ignores accents and also matches tags.",
