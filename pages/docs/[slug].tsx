@@ -354,9 +354,21 @@ export default function DocPage({
               </nav>
             )}
 
-            <div className="grid gap-4 lg:grid-cols-2 [&>*]:mb-0">
-              <PrerequisitesBlock meta={meta} />
-              <ObjectivesBlock meta={meta} />
+            <section aria-label={t("docs.beforeStart")} className="mb-2">
+              <h2 className="mb-4 text-sm font-black uppercase tracking-widest text-[var(--text-muted)]">
+                {t("docs.beforeStart")}
+              </h2>
+              <div className="grid gap-6 lg:grid-cols-2 [&>*]:mb-0">
+                <PrerequisitesBlock meta={meta} />
+                <ObjectivesBlock meta={meta} />
+              </div>
+            </section>
+
+            {/* Separador entre requisitos previos y el contenido del recurso */}
+            <div aria-hidden="true" className="my-10 flex items-center gap-4">
+              <span className="h-px flex-1 bg-[var(--border-default)]" />
+              <span className="h-2 w-2 rotate-45 bg-[var(--accent)]" />
+              <span className="h-px flex-1 bg-[var(--border-default)]" />
             </div>
 
             {/* Contenido largo */}
