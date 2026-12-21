@@ -3,6 +3,7 @@ import type { GetStaticPaths, GetStaticProps } from "next";
 
 import Head from "next/head";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 import DocsLayout from "@/layouts/docs";
 import {
@@ -65,6 +66,65 @@ export default function DocPage({
     ? guideSteps.findIndex((s) => s.slug === meta.slug) + 1
     : 0;
   const logos = getDocLogos(meta);
+  const articleRef = useRef<HTMLElement>(null);
+  const [tocItems, setTocItems] = useState<
+    { id: string; label: string; level: number }[]
+  >([]);
+  const [activeHeading, setActiveHeading] = useState("");
+  const [textScale, setTextScale] = useState(100);
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem("docs-text-scale"));
+
+    if ([100, 112, 125].includes(saved)) setTextScale(saved);
+  }, []);
+
+  const changeScale = (value: number) => {
+    setTextScale(value);
+    localStorage.setItem("docs-text-scale", String(value));
+  };
+
+  // Índice «En esta página»: se genera desde los títulos reales del tutorial
+  useEffect(() => {
+    const root = articleRef.current;
+
+    if (!root) return;
+    const heads = [...root.querySelectorAll("h2, h3")];
+    const items = heads
+      .map((h, i) => {
+        const label = h.textContent?.trim() ?? "";
+
+        if (!h.id) {
+          h.id =
+            `sec-${i}-` +
+            label
+              .toLowerCase()
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "")
+              .slice(0, 40);
+        }
+
+        return { id: h.id, label, level: h.tagName === "H2" ? 2 : 3 };
+      })
+      .filter((item) => item.label);
+
+    setTocItems(items);
+    if (!items.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveHeading(entry.target.id);
+        });
+      },
+      { rootMargin: "-15% 0px -75% 0px" },
+    );
+
+    heads.forEach((h) => observer.observe(h));
+
+    return () => observer.disconnect();
+  }, [meta.slug, locale]);
 
   return (
     <DocsLayout
@@ -213,6 +273,32 @@ export default function DocPage({
                     <span aria-hidden="true">·</span>
                     <span>{formatDate(meta.publishedAt)}</span>
                     <TaxonomyMetaStrip meta={meta} />
+                    <span
+                      aria-label={t("docs.onThisPage")}
+                      className="inline-flex items-center gap-1"
+                      role="group"
+                    >
+                      <button
+                        aria-label={t("docs.fontDecrease")}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-black text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-40"
+                        disabled={textScale === 100}
+                        type="button"
+                        onClick={() => changeScale(100)}
+                      >
+                        A−
+                      </button>
+                      <button
+                        aria-label={t("docs.fontIncrease")}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-sm font-black text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-40"
+                        disabled={textScale === 125}
+                        type="button"
+                        onClick={() =>
+                          changeScale(textScale === 100 ? 112 : 125)
+                        }
+                      >
+                        A+
+                      </button>
+                    </span>
                   </div>
 
                   {meta.tags && meta.tags.length > 0 && (
@@ -274,15 +360,53 @@ export default function DocPage({
             </div>
 
             {/* Contenido largo */}
-            <article className="mb-10 [&_.max-w-2xl]:max-w-none [&_.max-w-3xl]:max-w-none [&_.max-w-4xl]:max-w-none">
-              {Component ? (
-                <Component />
-              ) : (
-                <div className="py-12 text-center text-[var(--text-secondary)]">
-                  {t("blog.contentUnavailable")}
-                </div>
+            <div className="flex items-start gap-10">
+              {tocItems.length > 1 && (
+                <aside
+                  aria-label={t("docs.onThisPage")}
+                  className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-60 shrink-0 overflow-y-auto pb-4 xl:block"
+                >
+                  <p className="mb-3 px-3 text-[11px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                    {t("docs.onThisPage")}
+                  </p>
+                  <nav className="space-y-1">
+                    {tocItems.map((item) => (
+                      <a
+                        key={item.id}
+                        aria-current={
+                          activeHeading === item.id ? "true" : undefined
+                        }
+                        className={`block rounded-lg px-3 py-1.5 text-sm leading-snug transition-colors ${
+                          item.level === 3 ? "pl-6" : ""
+                        } ${
+                          activeHeading === item.id
+                            ? "bg-[var(--accent-light)] font-bold text-[var(--accent)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                        }`}
+                        href={`#${item.id}`}
+                      >
+                        {item.label}
+                      </a>
+                    ))}
+                  </nav>
+                </aside>
               )}
-            </article>
+              <div className="mx-auto w-full min-w-0 max-w-[60rem]">
+                <article
+                  ref={articleRef}
+                  className="doc-prose mb-10"
+                  style={{ fontSize: `${textScale}%` }}
+                >
+                  {Component ? (
+                    <Component />
+                  ) : (
+                    <div className="py-12 text-center text-[var(--text-secondary)]">
+                      {t("blog.contentUnavailable")}
+                    </div>
+                  )}
+                </article>
+              </div>
+            </div>
 
             <RelatedContentBlock meta={meta} />
 
