@@ -173,10 +173,6 @@ export default function ContactForm() {
   if (status === "success") {
     return (
       <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-8 shadow-sm sm:p-10">
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1 bg-[var(--accent)]"
-        />
         <div
           className="flex flex-col items-center space-y-4 py-6 text-center"
           role="status"
@@ -228,11 +224,6 @@ export default function ContactForm() {
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm sm:p-8">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1 bg-[var(--accent)]"
-      />
-
       <div className="mb-7 flex items-start gap-4">
         <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-light)]">
           <svg

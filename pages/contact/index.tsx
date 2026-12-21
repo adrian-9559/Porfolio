@@ -151,9 +151,6 @@ export default function ContactPage() {
                       method.href.startsWith("http") ? "_blank" : undefined
                     }
                   >
-                    <div
-                      className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${method.gradient} opacity-80`}
-                    />
                     <div className="relative flex items-start gap-4">
                       <div
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${method.gradient} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}
