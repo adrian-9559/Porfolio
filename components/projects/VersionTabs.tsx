@@ -86,7 +86,9 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
       <div
         key={`${version.label}-${active}`}
         aria-labelledby={tabId}
-        className="grid items-start gap-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-8 lg:grid-cols-[280px_1fr]"
+        className={`rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-8 ${
+          version.asset ? "grid items-start gap-8 lg:grid-cols-[280px_1fr]" : ""
+        }`}
         id={panelId}
         role="tabpanel"
       >
