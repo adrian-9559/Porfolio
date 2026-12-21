@@ -73,34 +73,34 @@ export default function DefaultLayout({ children, seo }: DefaultLayoutProps) {
               </ul>
             </div>
 
-            {/* Campus */}
+            {/* Documentación */}
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-4">
-                {t("footer.campusTitle")}
+                {t("footer.docsTitle")}
               </h4>
               <ul className="space-y-2.5">
                 <li>
                   <a
                     className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors no-underline"
-                    href="/campus"
+                    href="/docs"
                   >
-                    {t("nav.campus")}
+                    {t("nav.docs")}
                   </a>
                 </li>
                 <li>
                   <a
                     className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors no-underline"
-                    href="/campus/cursos"
+                    href="/docs/esquema"
                   >
-                    {t("nav.blogGuides")}
+                    {t("footer.schema")}
                   </a>
                 </li>
                 <li>
                   <a
                     className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors no-underline"
-                    href="/campus/tutoriales"
+                    href="/projects"
                   >
-                    {t("footer.tutorials")}
+                    {t("nav.projects")}
                   </a>
                 </li>
               </ul>

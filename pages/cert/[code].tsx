@@ -43,7 +43,7 @@ export default function CertPage({ certificate, error }: CertPageProps) {
               <p className="text-sm text-[var(--text-secondary)] mb-6">{error}</p>
               <Link
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-[var(--accent)] text-white hover:opacity-90 transition-opacity no-underline"
-                href="/campus"
+                href="/docs"
               >
                 Volver a Campus
               </Link>

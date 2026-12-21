@@ -48,50 +48,28 @@ function resolvePageMetaKeys(pathname: string): MetaKeys {
       descKey: "meta.settings.desc",
     },
     "/docs": { titleKey: "meta.docs.title", descKey: "meta.docs.desc" },
-    "/docs/database": {
+    "/docs/esquema": {
       titleKey: "meta.docsDatabase.title",
       descKey: "meta.docsDatabase.desc",
     },
-    "/blog": { titleKey: "meta.blog.title", descKey: "meta.blog.desc" },
-    "/blog/articulos": {
-      titleKey: "meta.blogArticles.title",
-      descKey: "meta.blogArticles.desc",
-    },
-    "/campus": {
-      titleKey: "meta.campus.title",
-      descKey: "meta.campus.desc",
-    },
-    "/blog/herramientas": {
-      titleKey: "meta.blogTools.title",
-      descKey: "meta.blogTools.desc",
-    },
-    "/campus/cursos": {
-      titleKey: "meta.campusGuides.title",
-      descKey: "meta.campusGuides.desc",
-    },
+    "/tools": { titleKey: "meta.blogTools.title", descKey: "meta.blogTools.desc" },
   };
 
   if (exact[p]) return exact[p];
 
-  if (p.startsWith("/blog/articulos/"))
-    return {
-      titleKey: "meta.blogArticleSlug.title",
-      descKey: "meta.blogArticleSlug.desc",
-      params: { description: siteConfig.description },
-    };
-  if (p.startsWith("/campus/cursos/"))
+  if (p.startsWith("/docs/guias/"))
     return {
       titleKey: "meta.campusGuideSlug.title",
       descKey: "meta.campusGuideSlug.desc",
       params: { description: siteConfig.description },
     };
-  if (p.startsWith("/campus/tutoriales/"))
+  if (p.startsWith("/docs/"))
     return {
-      titleKey: "meta.campusTutorialSlug.title",
-      descKey: "meta.campusTutorialSlug.desc",
+      titleKey: "meta.blogArticleSlug.title",
+      descKey: "meta.blogArticleSlug.desc",
       params: { description: siteConfig.description },
     };
-  if (p.startsWith("/blog/herramientas/"))
+  if (p.startsWith("/tools/"))
     return {
       titleKey: "meta.blogToolSlug.title",
       descKey: "meta.blogToolSlug.desc",

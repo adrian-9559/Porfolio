@@ -27,8 +27,25 @@ export default function Hero() {
   const mouseRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const glowRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    setReducedMotion(media.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+
+    media.addEventListener("change", onChange);
+
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setDisplayed(TITLES[0]);
+
+      return;
+    }
     const current = TITLES[titleIdx];
     let timeout: ReturnType<typeof setTimeout>;
 
@@ -50,7 +67,7 @@ export default function Hero() {
     }
 
     return () => clearTimeout(timeout);
-  }, [displayed, isDeleting, titleIdx]);
+  }, [displayed, isDeleting, titleIdx, reducedMotion]);
 
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => {
@@ -94,15 +111,17 @@ export default function Hero() {
         className="fixed inset-0 -z-10 pointer-events-none transition-all duration-300"
       />
 
-      {/* 3D Background */}
-      <div
-        className="absolute inset-0 -z-10"
-        style={{ transform: `translateY(${parallaxSlow}px)` }}
-      >
-        <Suspense fallback={null}>
-          <HeroScene />
-        </Suspense>
-      </div>
+      {/* 3D Background (desactivado con movimiento reducido) */}
+      {!reducedMotion && (
+        <div
+          className="absolute inset-0 -z-10"
+          style={{ transform: `translateY(${parallaxSlow}px)` }}
+        >
+          <Suspense fallback={null}>
+            <HeroScene />
+          </Suspense>
+        </div>
+      )}
 
       {/* Content */}
       <div className="flex flex-col items-center text-center space-y-8">

@@ -202,8 +202,8 @@ const quickActionsDef = (t: (k: string) => string) => [
     ),
   },
   {
-    label: t("profile.blogBtn"),
-    href: "/blog",
+    label: t("nav.docs"),
+    href: "/docs",
     icon: (
       <svg
         className="w-4 h-4"
@@ -561,7 +561,7 @@ export default function PerfilPage() {
               <ScrollReveal delay={0}>
                 <ContentGroup
                   gradient="from-amber-500 to-orange-500"
-                  href="/blog/articulos"
+                  href="/docs"
                   items={articles}
                   title={t("profile.statArticles")}
                 />
@@ -569,7 +569,7 @@ export default function PerfilPage() {
               <ScrollReveal delay={100}>
                 <ContentGroup
                   gradient="from-violet-500 to-purple-500"
-                  href="/campus"
+                  href="/docs"
                   items={tutorials}
                   title={t("profile.statTutorials")}
                 />
@@ -577,7 +577,7 @@ export default function PerfilPage() {
               <ScrollReveal delay={200}>
                 <ContentGroup
                   gradient="from-cyan-500 to-blue-500"
-                  href="/blog/herramientas"
+                  href="/tools"
                   items={tools}
                   title={t("profile.statTools")}
                 />

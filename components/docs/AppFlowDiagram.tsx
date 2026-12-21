@@ -138,7 +138,7 @@ const NODES: FlowNode[] = [
       { path: "/", desc: "Landing: hero, proyectos, CTA" },
       { path: "/about", desc: "Presentación personal y skills" },
       { path: "/CV", desc: "Curriculum vitae" },
-      { path: "/blog", desc: "Blog y herramientas" },
+      { path: "/docs", desc: "Documentación y guías" },
       { path: "/contact", desc: "Formulario de contacto (5 req/15 min)" },
     ],
     tech: ["Next.js 16 SSR", "TailwindCSS", "HeroUI"],

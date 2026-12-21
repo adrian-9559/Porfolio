@@ -1022,7 +1022,7 @@ const docs: DocSection[] = [
         heading: "Rutas principales",
         items: [
           "/ — Portfolio principal",
-          "/blog/[slug] — Artículos, tutoriales, herramientas",
+          "/docs/[slug] — Documentos y guías",
           "/tools/git-repositories — Git Repository Manager",
           "/dashboard — Panel de usuario autenticado (7 secciones)",
           "/admin — Panel de administración (rol admin, 16 secciones)",

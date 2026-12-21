@@ -155,7 +155,9 @@ export default function App({ Component, pageProps }: AppProps) {
       <main
         className={`transition-opacity duration-200 ${langFade ? "opacity-0" : "opacity-100"}`}
       >
-        <Component {...pageProps} />
+        <div className="page-enter" key={router.asPath}>
+          <Component {...pageProps} />
+        </div>
       </main>
     </NextThemesProvider>
   );

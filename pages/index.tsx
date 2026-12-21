@@ -1,5 +1,5 @@
 import AboutPreview from "@/components/about-preview";
-import CampusHighlights from "@/components/campus-highlights";
+import DocsHighlights from "@/components/docs-highlights";
 import CTA from "@/components/cta";
 import Hero from "@/components/Hero";
 import Projects from "@/components/projects";
@@ -37,8 +37,8 @@ export default function IndexPage() {
         <Hero />
         <AboutPreview />
         <TrayectoriaPreview />
-        <Projects />
-        <CampusHighlights />
+        <Projects onlyFeatured />
+        <DocsHighlights />
         <ToolsPreview />
         <CTA />
       </div>

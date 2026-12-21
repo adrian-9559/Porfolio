@@ -1,6 +1,7 @@
 import { GetServerSideProps } from "next";
 
 import { allContent, contentHref, getGuides } from "@/lib/blog/registry";
+import { getProjectSlugs } from "@/data/projects";
 
 const Sitemap = () => null;
 
@@ -10,22 +11,21 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     "/about",
     "/CV",
     "/contact",
-    "/blog",
-    "/blog/articulos",
-    "/blog/herramientas",
-    "/campus",
-    "/campus/cursos",
+    "/projects",
+    "/docs",
+    "/docs/esquema",
     "/tools",
     "/tools/git-repositories",
   ];
 
-  const blogPages = allContent.map((c) => contentHref(c.type, c.slug));
+  const docPages = allContent.map((c) => contentHref(c.type, c.slug));
 
   // Las guías no viven en allContent (no cubiertas por contentHref) → se añaden
-  // sus URLs manualmente para no perder su indexación al migrar de /blog/tutoriales/guias.
-  const guidePages = getGuides().map((g) => `/campus/cursos/${g.slug}`);
+  // sus URLs manualmente.
+  const guidePages = getGuides().map((g) => `/docs/guias/${g.slug}`);
+  const projectPages = getProjectSlugs().map((slug) => `/projects/${slug}`);
 
-  const allUrls = [...staticPages, ...blogPages, ...guidePages];
+  const allUrls = [...staticPages, ...docPages, ...guidePages, ...projectPages];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
