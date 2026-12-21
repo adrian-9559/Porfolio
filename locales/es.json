@@ -3072,6 +3072,16 @@
 		"toolsCount": "herramientas",
 		"urlShortener": "Acortador de URLs",
 		"useTool": "Usar herramienta",
+		"featuredBadge": "Destacada",
+		"clearSearch": "Limpiar búsqueda",
+		"clearFilters": "Limpiar filtros",
+		"sortLabel": "Ordenar herramientas",
+		"sortRelevant": "Más relevantes",
+		"sortAz": "Nombre (A-Z)",
+		"sortGroup": "Por grupo",
+		"resultsFor": "{count} resultados para \"{query}\"",
+		"noResultsHint": "Prueba con otra palabra: el buscador entiende acentos y busca también en las etiquetas.",
+		"relatedTitle": "Herramientas relacionadas",
 		"viewAll": "Ver todas las herramientas"
 	},
 	"tricount": {

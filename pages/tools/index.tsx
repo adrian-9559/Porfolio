@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -7,141 +7,135 @@ import { useRouter } from "next/router";
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import ToolCard from "@/components/tools/ToolCard";
 import { useT } from "@/hooks/useT";
-import { getContentByType } from "@/lib/blog/registry";
+import { getContentByType, type ContentMeta } from "@/lib/blog/registry";
 import { TOOL_GROUPS } from "@/lib/blog/toolGroups";
 
 const allTools = getContentByType("tool");
 
-const GROUP_ICONS: Record<string, React.ReactNode> = {
-  colores: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="4" />
-    </svg>
-  ),
-  texto: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <path d="M4 7V4h16v3M9 20h6M12 4v16" />
-    </svg>
-  ),
-  datos: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <ellipse cx="12" cy="5" rx="9" ry="3" />
-      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-    </svg>
-  ),
-  documentos: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
-    </svg>
-  ),
-  generadores: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
-    </svg>
-  ),
-  sql: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <path d="M4 7h16M4 12h16M4 17h10" />
-    </svg>
-  ),
-  utilidades: (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.5"
-      viewBox="0 0 24 24"
-    >
-      <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
-    </svg>
-  ),
-};
+// Grupo de cada herramienta (mapa slug -> índice de grupo, para ordenar y contar)
+const GROUP_INDEX = new Map<string, number>();
+
+TOOL_GROUPS.forEach((group, idx) => {
+  group.toolIds.forEach((slug) => GROUP_INDEX.set(slug, idx));
+});
+
+const GROUP_COUNTS = TOOL_GROUPS.map(
+  (group) =>
+    allTools.filter((tool) => group.toolIds.includes(tool.slug)).length,
+);
+
+/** Busca sin acentos ni mayúsculas: "contrasena" encuentra "Contraseñas". */
+function normalize(value: string): string {
+  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+function searchScore(tool: ContentMeta, q: string): number {
+  if (!q) return 0;
+  if (normalize(tool.title).includes(q)) return 4;
+  if (normalize(tool.slug).includes(q)) return 3;
+  if ((tool.tags ?? []).some((tag) => normalize(tag).includes(q))) return 2;
+  if (normalize(tool.category).includes(q)) return 1;
+  if (normalize(tool.description).includes(q)) return 1;
+
+  return 0;
+}
+
+type SortMode = "relevant" | "az" | "group";
 
 export default function ToolsPage() {
   const { t } = useT();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortMode>("relevant");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Deep links: /tools?q=json /tools?grupo=texto (y compat: ?cat=)
+  useEffect(() => {
+    if (!router.isReady) return;
+    const q = typeof router.query.q === "string" ? router.query.q : "";
+    const grupo =
+      typeof router.query.grupo === "string"
+        ? router.query.grupo
+        : typeof router.query.cat === "string"
+          ? router.query.cat
+          : "";
+
+    if (q) setSearch(q);
+    if (grupo && TOOL_GROUPS.some((g) => g.id === grupo))
+      setSelectedGroup(grupo);
+  }, [router.isReady]);
+
+  // Atajo "/": enfoca el buscador (como en GitHub)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+
+      if (
+        e.key === "/" &&
+        target &&
+        !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+      ) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const filtered = useMemo(() => {
-    return allTools.filter((tool) => {
-      const matchGroup =
-        !selectedGroup ||
-        TOOL_GROUPS.some(
-          (g) => g.id === selectedGroup && g.toolIds.includes(tool.slug),
-        );
-      const q = search.toLowerCase();
-      const matchSearch =
-        !q ||
-        tool.title.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.category.toLowerCase().includes(q);
+    const q = normalize(search);
+    const withIndex = allTools
+      .map((tool, idx) => ({ tool, idx, score: searchScore(tool, q) }))
+      .filter(({ tool, score }) => {
+        const matchGroup =
+          !selectedGroup ||
+          TOOL_GROUPS.some(
+            (g) => g.id === selectedGroup && g.toolIds.includes(tool.slug),
+          );
 
-      return matchGroup && matchSearch;
-    });
-  }, [search, selectedGroup]);
+        return matchGroup && (!q || score > 0);
+      });
 
-  const activeGroup = selectedGroup
-    ? TOOL_GROUPS.find((g) => g.id === selectedGroup)
-    : null;
+    if (sort === "az") {
+      withIndex.sort((a, b) => a.tool.title.localeCompare(b.tool.title, "es"));
+    } else if (sort === "group") {
+      withIndex.sort(
+        (a, b) =>
+          (GROUP_INDEX.get(a.tool.slug) ?? 99) -
+            (GROUP_INDEX.get(b.tool.slug) ?? 99) ||
+          a.tool.title.localeCompare(b.tool.title, "es"),
+      );
+    } else {
+      // Relevancia: puntuación de búsqueda, destacadas primero, fecha reciente
+      withIndex.sort(
+        (a, b) =>
+          b.score - a.score ||
+          Number(b.tool.featured ?? false) - Number(a.tool.featured ?? false) ||
+          a.idx - b.idx,
+      );
+    }
+
+    return withIndex.map(({ tool }) => tool);
+  }, [search, selectedGroup, sort]);
+
+  const hasActiveFilters = Boolean(search || selectedGroup);
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedGroup(null);
+  };
 
   return (
     <DefaultLayout>
-      <Seo title="Herramientas" description="Herramientas y utilidades para desarrolladores creadas por Adrián Escribano." />
+      <Seo
+        description="Herramientas y utilidades para desarrolladores creadas por Adrián Escribano."
+        title="Herramientas"
+      />
       <Head>
         <title>{t("tools.pageTitle")} | Adrián Escribano</title>
         <meta content={t("tools.pageDesc")} name="description" />
@@ -149,124 +143,179 @@ export default function ToolsPage() {
         <meta content={t("tools.pageDesc")} property="og:description" />
       </Head>
 
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
+      <div className="mx-auto max-w-6xl space-y-10">
+        {/* Cabecera + buscador */}
         <ScrollReveal>
-          <div className="text-center space-y-2">
-            <p className="ds-section-label">{t("sections.tools.badge")}</p>
-            <h1 className="text-3xl md:text-4xl font-black text-[var(--text-primary)]"
-                style={{ letterSpacing: "-0.03em" }}>
+          <div className="space-y-4 text-center">
+            <span className="ds-section-label">
+              {t("sections.tools.badge")}
+            </span>
+            <h1
+              className="text-3xl font-black text-[var(--text-primary)] md:text-4xl"
+              style={{ letterSpacing: "-0.03em" }}
+            >
               {t("tools.header")}
             </h1>
-            <p className="max-w-xl mx-auto text-sm text-[var(--text-secondary)]">
+            <p className="mx-auto max-w-xl text-sm text-[var(--text-secondary)]">
               {t("tools.pageDesc")}
             </p>
           </div>
         </ScrollReveal>
 
-        {/* Search */}
-        <div className="mb-8">
-          <div className="relative w-full">
-            <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              viewBox="0 0 24 24"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
-            </svg>
-            <input
-              className="ds-input pl-9"
-              placeholder={t("tools.searchPlaceholder")}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
-
-        {/* Group filters */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          <button
-            className={`ds-tab ${!selectedGroup ? "ds-tab-active" : ""}`}
-            onClick={() => setSelectedGroup(null)}
-          >
-            {t("tools.allGroups")}
-          </button>
-          {TOOL_GROUPS.map((group) => (
-            <button
-              key={group.id}
-              className={`ds-tab ${selectedGroup === group.id ? "ds-tab-active" : ""}`}
-              onClick={() => setSelectedGroup(group.id)}
-            >
-              {t(group.titleKey)}
-            </button>
-          ))}
-        </div>
-
-        {/* Active group info */}
-        {activeGroup && (
-          <div className="mb-6 p-4 rounded-xl bg-[var(--accent-light)] border border-[var(--border-default)]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center">
-                {GROUP_ICONS[activeGroup.id] || GROUP_ICONS["texto"]}
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  {t(activeGroup.titleKey)}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {filtered.length} {t("tools.toolsCount")}
-                </p>
-              </div>
+        <ScrollReveal delay={80}>
+          <div className="mx-auto max-w-2xl" role="search">
+            <div className="relative">
+              <svg
+                aria-hidden="true"
+                className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" strokeLinecap="round" />
+              </svg>
+              <input
+                ref={searchRef}
+                aria-label={t("tools.searchPlaceholder")}
+                className="w-full rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)] py-3.5 pl-12 pr-16 text-base text-[var(--text-primary)] shadow-sm transition-all placeholder:text-[var(--text-muted)] hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25"
+                placeholder={t("tools.searchPlaceholder")}
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              {search ? (
+                <button
+                  aria-label={t("tools.clearSearch")}
+                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--bg-surface)] text-sm text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+                  type="button"
+                  onClick={() => setSearch("")}
+                >
+                  ✕
+                </button>
+              ) : (
+                <kbd
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-0.5 text-xs font-bold text-[var(--text-muted)] sm:block"
+                >
+                  /
+                </kbd>
+              )}
             </div>
           </div>
-        )}
+        </ScrollReveal>
 
-        {/* Grid */}
+        {/* Filtros por grupo + orden */}
+        <ScrollReveal delay={120}>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div
+              aria-label={t("tools.categoryFilter")}
+              className="flex flex-wrap gap-2"
+              role="tablist"
+            >
+              <button
+                aria-pressed={!selectedGroup}
+                className={`ds-tab whitespace-nowrap ${!selectedGroup ? "ds-tab-active" : ""}`}
+                type="button"
+                onClick={() => setSelectedGroup(null)}
+              >
+                {t("tools.allGroups")} · {allTools.length}
+              </button>
+              {TOOL_GROUPS.map((group, idx) => (
+                <button
+                  key={group.id}
+                  aria-pressed={selectedGroup === group.id}
+                  className={`ds-tab whitespace-nowrap ${selectedGroup === group.id ? "ds-tab-active" : ""}`}
+                  type="button"
+                  onClick={() => setSelectedGroup(group.id)}
+                >
+                  {t(group.titleKey)} · {GROUP_COUNTS[idx]}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative flex-shrink-0 lg:ml-auto">
+              <select
+                aria-label={t("tools.sortLabel")}
+                className="w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] py-2.5 pl-4 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm transition-all hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25 lg:w-auto [color-scheme:light_dark]"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortMode)}
+              >
+                <option value="relevant">{t("tools.sortRelevant")}</option>
+                <option value="az">{t("tools.sortAz")}</option>
+                <option value="group">{t("tools.sortGroup")}</option>
+              </select>
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                />
+              </svg>
+            </div>
+          </div>
+        </ScrollReveal>
+
+        {/* Contador de resultados */}
+        <div aria-live="polite" className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-medium text-[var(--text-secondary)]">
+            {search
+              ? t("tools.resultsFor", { count: filtered.length, query: search })
+              : `${filtered.length} ${t("tools.toolsCount")}`}
+          </p>
+          {hasActiveFilters && (
+            <button
+              className="text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+              type="button"
+              onClick={clearFilters}
+            >
+              {t("tools.clearFilters")} ✕
+            </button>
+          )}
+        </div>
+
+        {/* Rejilla uniforme */}
         {filtered.length === 0 ? (
-          <div className="ds-empty">
-            <p className="text-[var(--text-muted)]">
+          <div className="rounded-3xl border border-dashed border-[var(--border-default)] px-6 py-16 text-center">
+            <p className="text-base font-bold text-[var(--text-primary)]">
               {t("tools.noResults", { search })}
             </p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              {t("tools.noResultsHint")}
+            </p>
+            <button
+              className="ds-btn-primary mt-6"
+              type="button"
+              onClick={clearFilters}
+            >
+              {t("tools.clearFilters")}
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((tool) => (
-              <button
-                key={tool.slug}
-                className="ds-card ds-card-compact ds-card-interactive group text-left"
-                onClick={() => router.push(`/tools/${tool.slug}`)}
-              >
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--color-brand-from)] to-[var(--color-brand-via)] flex items-center justify-center text-white text-sm font-bold">
-                    {tool.title[0]}
-                  </div>
-                  <span className="ds-badge ds-badge-accent">
-                    {tool.category}
-                  </span>
-                </div>
-                <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1 group-hover:text-[var(--accent)] transition-colors">
-                  {tool.title}
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {tool.description}
-                </p>
-                <div className="mt-3 text-xs text-[var(--accent)] font-medium">
-                  {t("tools.useTool")} →
-                </div>
-              </button>
+              <ToolCard key={tool.slug} tool={tool} />
             ))}
           </div>
         )}
 
         {/* Git Repositories CTA */}
-        <div className="mt-10 ds-card ds-card-compact flex items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] flex items-center justify-center flex-shrink-0">
+        <Link
+          className="group flex items-center gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5 no-underline transition-all hover:border-[var(--border-hover)] hover:shadow-lg"
+          href="/tools/git-repositories"
+        >
+          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors group-hover:text-[var(--accent)]">
             <svg
-              className="w-5 h-5 text-[var(--text-secondary)]"
+              aria-hidden="true"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeLinecap="round"
@@ -276,22 +325,22 @@ export default function ToolsPage() {
             >
               <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22" />
             </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
               {t("tools.gitManager")}
-            </p>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            </span>
+            <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
               {t("tools.gitManagerDesc")}
-            </p>
-          </div>
-          <Link
-            className="ds-btn-primary !text-sm no-underline flex-shrink-0"
-            href="/tools/git-repositories"
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex-shrink-0 font-bold text-[var(--accent)] transition-transform group-hover:translate-x-1"
           >
             {t("tools.openBtn")}
-          </Link>
-        </div>
+          </span>
+        </Link>
       </div>
     </DefaultLayout>
   );

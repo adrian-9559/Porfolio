@@ -3062,6 +3062,16 @@
 		"toolsCount": "tools",
 		"urlShortener": "URL Shortener",
 		"useTool": "Use tool →",
+		"featuredBadge": "Featured",
+		"clearSearch": "Clear search",
+		"clearFilters": "Clear filters",
+		"sortLabel": "Sort tools",
+		"sortRelevant": "Most relevant",
+		"sortAz": "Name (A-Z)",
+		"sortGroup": "By group",
+		"resultsFor": "{count} results for \"{query}\"",
+		"noResultsHint": "Try another word: search ignores accents and also matches tags.",
+		"relatedTitle": "Related tools",
 		"viewAll": "View all tools"
 	},
 	"tricount": {

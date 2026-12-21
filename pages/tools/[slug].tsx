@@ -3,9 +3,15 @@ import Link from "next/link";
 
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
-import { getContentBySlug, getContentByType } from "@/lib/blog/registry";
+import {
+  getContentBySlug,
+  getContentByType,
+  type ContentMeta,
+} from "@/lib/blog/registry";
+import { TOOL_GROUPS } from "@/lib/blog/toolGroups";
 import { getToolIcon } from "@/components/blog/tools/ToolIcons";
 import { ToolRenderer } from "@/components/blog/tools/ToolRenderer";
+import ToolCard from "@/components/tools/ToolCard";
 
 export async function getStaticPaths() {
   const tools = getContentByType("tool");
@@ -22,7 +28,23 @@ export async function getStaticProps({ params }: { params: { slug: string } }) {
 
     if (!meta || meta.type !== "tool") return { notFound: true };
 
-    return { props: { meta } };
+    // Relacionadas: mismo grupo primero, luego misma categoría
+    const allTools = getContentByType("tool");
+    const group = TOOL_GROUPS.find((g) => g.toolIds.includes(params.slug));
+    const relatedTools = [
+      ...allTools.filter(
+        (tool) =>
+          tool.slug !== params.slug && group?.toolIds.includes(tool.slug),
+      ),
+      ...allTools.filter(
+        (tool) =>
+          tool.slug !== params.slug &&
+          !group?.toolIds.includes(tool.slug) &&
+          tool.categoryId === meta.categoryId,
+      ),
+    ].slice(0, 3);
+
+    return { props: { meta, relatedTools } };
   } catch (error) {
     console.error("getStaticProps error for tool:", params.slug, error);
 
@@ -32,6 +54,7 @@ export async function getStaticProps({ params }: { params: { slug: string } }) {
 
 export default function ToolPage({
   meta,
+  relatedTools = [],
 }: {
   meta: {
     slug: string;
@@ -41,6 +64,7 @@ export default function ToolPage({
     readTime: string;
     tags?: string[];
   };
+  relatedTools?: ContentMeta[];
 }) {
   const { t } = useT();
   const Icon = getToolIcon(meta.slug);
@@ -97,6 +121,34 @@ export default function ToolPage({
 
         {/* Tool content */}
         <ToolRenderer slug={meta.slug} />
+
+        {/* Relacionadas: mismas tarjetas uniformes que en el índice */}
+        {relatedTools.length > 0 && (
+          <section
+            aria-label={t("tools.relatedTitle")}
+            className="mt-14 border-t border-[var(--border-default)] pt-8"
+          >
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2
+                className="text-lg font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.02em" }}
+              >
+                {t("tools.relatedTitle")}
+              </h2>
+              <Link
+                className="text-sm font-bold text-[var(--accent)] no-underline transition-colors hover:text-[var(--accent-hover)]"
+                href="/tools"
+              >
+                {t("tools.backToTools")} →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedTools.map((tool) => (
+                <ToolCard key={tool.slug} tool={tool} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </DefaultLayout>
   );
