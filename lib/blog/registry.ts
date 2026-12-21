@@ -3529,11 +3529,8 @@ export function typeSlug(type: ContentType): string {
 }
 
 export function contentHref(type: ContentType, slug: string): string {
-  const base: Record<ContentType, string> = {
-    article: "/blog",
-    tutorial: "/campus",
-    tool: "/blog",
-  };
+  // La documentación larga vive en /docs/<slug>; las herramientas, en /tools.
+  if (type === "tool") return `/tools/${slug}`;
 
-  return `${base[type]}/${typeSlug(type)}/${slug}`;
+  return `/docs/${slug}`;
 }
