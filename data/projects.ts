@@ -77,6 +77,7 @@ export const projects: ProjectMeta[] = [
       "Docker",
     ],
     category: "web",
+    github: "https://github.com/adrian-9559/Transcendence",
     cover: {
       src: "/images/projects/transcendence/01-landing.png",
       alt: "Landing arcade de Lunar Lander con el menú principal del juego",
@@ -236,6 +237,7 @@ export const projects: ProjectMeta[] = [
     yearLabel: "2026 · macOS",
     stack: ["Swift", "SwiftUI / AppKit", "macOS 14+", "Xcode", "Tests XCTest"],
     category: "desktop",
+    github: "https://github.com/adrian-9559/NOTCH",
     cover: {
       src: "/images/projects/notch/panel-tiempo.jpg",
       alt: "Panel del Clima de NOTCH desplegado desde el notch con la previsión de Madrid",
@@ -354,6 +356,7 @@ export const projects: ProjectMeta[] = [
     yearLabel: "2026 · Android / iOS",
     stack: ["React Native", "Expo", "Zustand", "TypeScript"],
     category: "mobile",
+    github: "https://github.com/adrian-9559/Partimos-App",
     cover: {
       src: "/images/projects/partimos.svg",
       alt: "Portada ilustrada de Partimos",
@@ -571,7 +574,7 @@ export const projects: ProjectMeta[] = [
     ],
     category: "web",
     demo: "https://adrianescribano.dev",
-    github: "https://github.com/adrian-9559",
+    github: "https://github.com/adrian-9559/Porfolio",
     cover: {
       src: "/images/projects/portfolio/home-v3.png",
       alt: "Home del rediseño v3 del portfolio",
