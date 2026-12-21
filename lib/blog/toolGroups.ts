@@ -73,7 +73,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
       "json-to-ts",
       "json-yaml",
       "json-csv",
-      "schema-diagram",
     ],
   },
   {
@@ -129,7 +128,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     text: "text-blue-600 dark:text-blue-400",
     bg: "bg-blue-50 dark:bg-blue-950/20",
     hoverBorder: "hover:border-blue-300 dark:hover:border-blue-700",
-    toolIds: ["sql-builder"],
+    toolIds: ["sql-builder", "schema-diagram"],
   },
   {
     id: "utilidades",

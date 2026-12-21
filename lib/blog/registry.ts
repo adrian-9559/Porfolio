@@ -422,9 +422,9 @@ export const allContent: ContentMeta[] = [
     title: "Diagramas de bases de datos",
     description:
       "Crea el diagrama de flujo de tu base de datos: añade tablas, columnas y relaciones a mano o importando un archivo .sql/.json, arrastra los nodos en el lienzo y exporta el SQL, el JSON o la imagen SVG.",
-    categoryId: "datos",
-    category: "Datos",
-    categoryColor: "bg-cyan-600",
+    categoryId: "sql",
+    category: "SQL y BD",
+    categoryColor: "bg-blue-600",
     level: "beginner",
     readTime: "Uso libre",
     estimatedMinutes: 0,
