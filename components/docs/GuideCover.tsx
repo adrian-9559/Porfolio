@@ -39,7 +39,7 @@ export default function GuideCover({ slug, title, index }: GuideCoverProps) {
   return (
     <div
       ref={ref}
-      className="guide-cover-dots guide-cover-stripes relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-[var(--border-default)] bg-[#12162e]"
+      className="relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-[var(--border-default)] bg-[#12162e]"
       style={{ perspective: "640px" }}
       onMouseLeave={() => setTilt({ x: 0, y: 0, active: false })}
       onMouseMove={handleMove}
@@ -73,18 +73,19 @@ export default function GuideCover({ slug, title, index }: GuideCoverProps) {
             aria-hidden="true"
             className="guide-ring absolute h-24 w-24 rounded-full border-2 border-dashed border-[var(--color-brand-via)]/70"
           />
-          {/* Medallón claro: garantiza contraste de cualquier logo sobre el fondo oscuro */}
-          <span
-            aria-hidden="true"
-            className="absolute h-[4.5rem] w-[4.5rem] rounded-full bg-white shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
-          />
-          <img
-            alt={`Logo de ${title}`}
-            className="guide-logo-float relative z-10 h-14 w-14 object-contain"
-            loading="lazy"
-            src={guideLogo(slug)}
+          {/* Medallón claro con padding: el logo nunca toca el borde del círculo.
+              Flota el medallón completo, no el logo suelto. */}
+          <div
+            className="guide-logo-float relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-white p-4 shadow-[0_10px_30px_rgba(124,58,237,0.45)]"
             style={{ animationDelay: floatDelay }}
-          />
+          >
+            <img
+              alt={`Logo de ${title}`}
+              className="h-full w-full object-contain"
+              loading="lazy"
+              src={guideLogo(slug)}
+            />
+          </div>
         </div>
       </div>
 

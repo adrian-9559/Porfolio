@@ -2188,11 +2188,6 @@
   animation-duration: 5s;
 }
 
-.guide-cover-dots {
-  background-image: radial-gradient(circle, var(--border-hover) 1px, transparent 1.4px);
-  background-size: 18px 18px;
-}
-
 /* ── Portadas v2: fondo oscuro, diagonal y más movimiento ────────────────── */
 @keyframes guideFloat {
   0%,
@@ -2230,26 +2225,3 @@
   animation-duration: 4s;
 }
 
-.guide-cover-dots {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1px, transparent 1.4px);
-}
-
-@keyframes guideStripes {
-  to {
-    background-position-x: 31px;
-  }
-}
-
-.guide-cover-stripes {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.05) 0 10px,
-      transparent 10px 22px
-    ),
-    radial-gradient(circle, rgba(255, 255, 255, 0.13) 1px, transparent 1.4px);
-  background-size:
-    44px 44px,
-    18px 18px;
-  animation: guideStripes 2.8s linear infinite;
-}

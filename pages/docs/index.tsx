@@ -189,19 +189,35 @@ export default function DocsIndexPage() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <select
-              aria-label={t("docs.levelLabel")}
-              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2.5 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--border-hover)] focus:outline-none"
-              value={level}
-              onChange={(e) => setLevel(e.target.value)}
-            >
-              <option value="all">{t("blog.filterAll")}</option>
-              {LEVELS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {t(l.labelKey)}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                aria-label={t("docs.levelLabel")}
+                className="w-full appearance-none rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] py-2.5 pl-4 pr-10 text-sm font-medium text-[var(--text-primary)] shadow-sm transition-all hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/25 sm:w-auto [color-scheme:light_dark]"
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+              >
+                <option value="all">{t("blog.filterAll")}</option>
+                {LEVELS.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {t(l.labelKey)}
+                  </option>
+                ))}
+              </select>
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                />
+              </svg>
+            </div>
             <p className="text-xs text-[var(--text-muted)] sm:ml-auto">
               {guides.length + docs.length} {t("docs.resultsWord")}
             </p>
