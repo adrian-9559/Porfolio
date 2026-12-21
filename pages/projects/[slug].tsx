@@ -7,6 +7,7 @@ import Link from "next/link";
 import DefaultLayout from "@/layouts/default";
 import Seo from "@/components/Seo";
 import VersionTimeline from "@/components/projects/VersionTimeline";
+import VersionTabs from "@/components/projects/VersionTabs";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import {
   getProjectBySlug,
@@ -216,10 +217,17 @@ export default function ProjectCasePage({
               </p>
             </div>
           </ScrollReveal>
-          <VersionTimeline
-            projectTitle={project.title}
-            versions={project.versions}
-          />
+          {project.versionTabs ? (
+            <VersionTabs
+              projectTitle={project.title}
+              versions={project.versions}
+            />
+          ) : (
+            <VersionTimeline
+              projectTitle={project.title}
+              versions={project.versions}
+            />
+          )}
         </section>
 
         {/* Lessons */}

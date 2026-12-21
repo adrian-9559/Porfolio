@@ -22,6 +22,10 @@ export interface ProjectVersion {
   changes: string[];
   stackDelta?: string;
   images?: string[];
+  /** Plataforma/etiqueta corta para pestañas (p. ej. "iOS · .ipa") */
+  platform?: string;
+  /** Imagen real de la versión (icono/splash extraído del binario) */
+  asset?: string;
 }
 
 export interface ProjectMeta {
@@ -40,6 +44,8 @@ export interface ProjectMeta {
   versions: ProjectVersion[];
   lessons: string[];
   featured?: boolean;
+  /** Mostrar la evolución como pestañas por versión en vez de timeline */
+  versionTabs?: boolean;
 }
 
 export const PROJECT_CATEGORIES: {
@@ -357,37 +363,77 @@ export const projects: ProjectMeta[] = [
     stack: ["React Native", "Expo", "Zustand", "TypeScript"],
     category: "mobile",
     github: "https://github.com/adrian-9559/Partimos-App",
+    versionTabs: true,
     cover: {
-      src: "/images/projects/partimos.svg",
-      alt: "Portada ilustrada de Partimos",
-      caption: "Portada ilustrada — capturas de la app pendientes de añadir",
-      kind: "illustration",
+      src: "/images/projects/partimos/icon-ios.png",
+      alt: "Icono oficial de Partimos extraído del binario iOS 0.1.5",
+      caption: "Icono oficial de la app — extraído del binario 0.1.5",
+      kind: "screenshot",
     },
-    gallery: [],
+    gallery: [
+      {
+        src: "/images/projects/partimos/icon-ios.png",
+        alt: "Icono oficial de Partimos en iOS",
+        caption:
+          "Icono oficial iOS (extraído de la .ipa 0.1.5; idéntico en la 0.1.2)",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/partimos/icon-android.webp",
+        alt: "Logo de Partimos usado como icono adaptativo en Android",
+        caption:
+          "Logo Android: icono adaptativo sobre fondo #0f0f23 (APK 0.1.3)",
+        kind: "screenshot",
+      },
+    ],
     versions: [
       {
         label: "0.1.2",
+        date: "29 jun 2026",
+        platform: "iOS · .ipa 11 MB",
+        asset: "/images/projects/partimos/icon-ios.png",
         title: "Primer build iOS",
         motivation:
-          "Primer artefacto instalable para probar Partimos en un iPhone real.",
-        changes: ["Build .ipa de lanzamiento para testing en iOS"],
+          "Primer artefacto instalable para probar Partimos en un iPhone real: validar el núcleo (grupos, gastos y saldos) con usuarios de verdad antes de pulir la tienda.",
+        changes: [
+          ".ipa firmada (com.portfolio.partimos, CFBundleShortVersionString 0.1.2) lista para instalar en dispositivo",
+          "Grupos y gastos compartidos con saldos automáticos como base funcional",
+          "Escaneo de QR de amigos con cámara (expo-camera: «Partimos necesita acceso a la cámara para escanear QR de amigos»)",
+          "Notificaciones push configuradas (expo-notifications) y splash con el logo sobre fondo #0f0f23",
+          "Backend en Supabase (auth + datos), el mismo que consume Android",
+        ],
+        stackDelta: "Expo Router · Supabase · expo-camera",
       },
       {
         label: "0.1.3",
+        date: "29 jun 2026",
+        platform: "Android · .apk",
+        asset: "/images/projects/partimos/icon-android.webp",
         title: "Build Android",
         motivation:
-          "La misma experiencia en Android: el grupo no se parte por el sistema operativo.",
-        changes: ["Build .apk de lanzamiento para testing en Android"],
+          "La misma experiencia en Android el mismo día de lanzamiento: que el grupo no se parta por el sistema operativo de cada móvil.",
+        changes: [
+          ".apk de lanzamiento (slug «tricount», versionCode 13) con el mismo núcleo JS que iOS",
+          "Icono adaptativo con el logo sobre fondo #0f0f23 — el mismo splash que en iOS",
+          "Modelos MLKit de códigos de barras incluidos en el APK para el escaneo QR",
+          "Permisos declarados de cámara y audio para el escáner de QR",
+        ],
+        stackDelta: "Expo · MLKit barcode scanning",
       },
       {
         label: "0.1.5",
+        date: "29 jun 2026",
+        platform: "iOS · .ipa 11 MB — latest",
+        asset: "/images/projects/partimos/icon-ios.png",
         title: "iOS actualizada + canal latest",
         motivation:
-          "Iteración rápida con dispositivo: nuevo build iOS y canal 'latest' para tener siempre la versión vigente a mano.",
+          "Iteración con el dispositivo en la mano: la build vigente pasa a distribuirse por el canal «latest» para tener siempre la versión actual sin reconstruir.",
         changes: [
-          "Build .ipa 0.1.5",
-          "Artefactos latest (iOS y Android) como referencia de versión actual",
+          ".ipa 0.1.5 (CFBundleShortVersionString 0.1.5) como build actual de iOS",
+          "Canal latest como referencia única de versión vigente, junto al APK de Android",
+          "Misma base funcional que la 0.1.2 (grupos, gastos, QR, Supabase): el bundle JS es prácticamente gemelo, así que entre ambas el trabajo fue de pulido y distribución, no de pantallas nuevas",
         ],
+        stackDelta: "Expo Router · Supabase",
       },
     ],
     lessons: [
