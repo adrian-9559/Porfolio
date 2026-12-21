@@ -980,16 +980,19 @@ export default function SchemaDiagramContent() {
                           }}
                         >
                           <option value="">FK: —</option>
-                          {tables.map((refTable) =>
-                            refTable.columns.map((rc) => (
-                              <option
-                                key={`${refTable.id}-${rc.id}`}
-                                value={`${refTable.id}::${rc.id}`}
-                              >
-                                {refTable.name}.{rc.name}
-                              </option>
-                            )),
-                          )}
+                          {tables.map((refTable) => (
+                            <optgroup key={refTable.id} label={refTable.name}>
+                              {refTable.columns.map((rc) => (
+                                <option
+                                  key={rc.id}
+                                  value={`${refTable.id}::${rc.id}`}
+                                >
+                                  {rc.name}
+                                  {rc.pk ? " (PK)" : ""}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
                         </select>
                       </div>
                     </div>

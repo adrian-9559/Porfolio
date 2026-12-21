@@ -167,14 +167,7 @@ export default function ToolsPage() {
           : "";
 
     if (q) setSearch(q);
-    if (grupo && TOOL_GROUPS.some((g) => g.id === grupo)) {
-      // Espera a que el apartado exista en el DOM antes de saltar
-      requestAnimationFrame(() => {
-        document
-          .getElementById(`grupo-${grupo}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
+    if (grupo && TOOL_GROUPS.some((g) => g.id === grupo)) setActiveGroup(grupo);
   }, [router.isReady]);
 
   // Atajo "/": enfoca el buscador (como en GitHub)
@@ -220,33 +213,11 @@ export default function ToolsPage() {
       }
 
       return { group, tools: tools.map(({ tool }) => tool) };
-    }).filter(({ tools }) => tools.length > 0);
-  }, [search, sort]);
-
-  // Scrollspy: marca el chip del apartado que está en pantalla
-  const sectionIds = sections.map((s) => s.group.id).join(",");
-
-  useEffect(() => {
-    if (!sectionIds) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveGroup(entry.target.id.replace("grupo-", ""));
-          }
-        });
-      },
-      { rootMargin: "-25% 0px -65% 0px" },
+    }).filter(
+      ({ group, tools }) =>
+        tools.length > 0 && (!activeGroup || group.id === activeGroup),
     );
-
-    sectionIds.split(",").forEach((id) => {
-      const el = document.getElementById(`grupo-${id}`);
-
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [sectionIds]);
+  }, [search, sort, activeGroup]);
 
   const pillClass = (isActive: boolean) =>
     `inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
@@ -262,7 +233,11 @@ export default function ToolsPage() {
     }`;
 
   const totalResults = sections.reduce((sum, s) => sum + s.tools.length, 0);
-  const hasActiveFilters = Boolean(search);
+  const hasActiveFilters = Boolean(search || activeGroup);
+  const clearAllFilters = () => {
+    setSearch("");
+    setActiveGroup(null);
+  };
 
   return (
     <DefaultLayout>
@@ -347,25 +322,27 @@ export default function ToolsPage() {
               aria-label={t("tools.categoryFilter")}
               className="flex flex-wrap items-center gap-1.5"
             >
-              <a
-                aria-current={!activeGroup}
+              <button
+                aria-pressed={!activeGroup}
                 className={pillClass(!activeGroup)}
-                href="#tools-top"
+                type="button"
+                onClick={() => setActiveGroup(null)}
               >
                 {t("tools.allGroups")}
                 <span className={countClass(!activeGroup)}>
                   {allTools.length}
                 </span>
-              </a>
+              </button>
               {sections.map(({ group, tools }) => {
                 const isActive = activeGroup === group.id;
 
                 return (
-                  <a
+                  <button
                     key={group.id}
-                    aria-current={isActive || undefined}
+                    aria-pressed={isActive}
                     className={pillClass(isActive)}
-                    href={`#grupo-${group.id}`}
+                    type="button"
+                    onClick={() => setActiveGroup(isActive ? null : group.id)}
                   >
                     <span
                       aria-hidden="true"
@@ -373,7 +350,7 @@ export default function ToolsPage() {
                     />
                     {t(group.titleKey)}
                     <span className={countClass(isActive)}>{tools.length}</span>
-                  </a>
+                  </button>
                 );
               })}
             </nav>
@@ -417,7 +394,7 @@ export default function ToolsPage() {
             <button
               className="text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
               type="button"
-              onClick={() => setSearch("")}
+              onClick={clearAllFilters}
             >
               {t("tools.clearFilters")} ✕
             </button>
@@ -436,7 +413,7 @@ export default function ToolsPage() {
             <button
               className="ds-btn-primary mt-6"
               type="button"
-              onClick={() => setSearch("")}
+              onClick={clearAllFilters}
             >
               {t("tools.clearFilters")}
             </button>
