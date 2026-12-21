@@ -10,6 +10,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function AiEditorPluginsContent() {
   return (
     <article className="max-w-3xl">
@@ -57,6 +58,8 @@ export default function AiEditorPluginsContent() {
       >
         AI Editor Plugins: VS Code, JetBrains and More
       </h1>
+      <ResourceFigure tech="anthropic" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Complete guide to AI-powered extensions and editors. Comparison,

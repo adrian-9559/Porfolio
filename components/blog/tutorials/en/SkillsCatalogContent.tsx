@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { BlogP } from "@/components/blog/shared";
 
@@ -335,6 +336,8 @@ export default function SkillsCatalogContent() {
       >
         {skills.length} Skills to supercharge your AI
       </h1>
+      <ResourceFigure tech="opencode" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Catalog of OpenCode skills grouped by category. Each skill includes
         description, use case, and how to activate it.

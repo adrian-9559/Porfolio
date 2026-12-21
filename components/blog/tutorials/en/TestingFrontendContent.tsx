@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -379,6 +380,8 @@ export function TaskList() {
     return (
         <div>
             <h1>My tasks</h1>
+      <ResourceFigure tech="playwright" />
+
             <input
                 aria-label="New task"
                 value={input}

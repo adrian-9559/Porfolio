@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -123,6 +124,8 @@ export default function AccesibilidadContent() {
       >
         Accesibilidad web: WCAG, ARIA y buenas prácticas
       </h1>
+      <ResourceFigure tech="html5" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         La accesibilidad hace que tu web funcione para todas las personas,

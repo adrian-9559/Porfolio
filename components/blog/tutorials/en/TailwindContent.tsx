@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -122,6 +123,8 @@ export default function TailwindContentEn() {
       >
         Tailwind CSS: utility-first design
       </h1>
+      <ResourceFigure tech="tailwindcss" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Tailwind CSS is a framework that builds interfaces by combining

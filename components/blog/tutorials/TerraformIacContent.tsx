@@ -9,6 +9,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function TerraformIacContent() {
   return (
     <article className="max-w-3xl">
@@ -56,6 +57,8 @@ export default function TerraformIacContent() {
       >
         Infraestructura como código con Terraform
       </h1>
+      <ResourceFigure tech="terraform" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Terraform permite definir, versionar y ejecutar infraestructura completa

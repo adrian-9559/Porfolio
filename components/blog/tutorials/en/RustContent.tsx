@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -163,6 +164,8 @@ export default function RustContentEn() {
       </BlogP>
 
       <BlogH2 id="install">Installing</BlogH2>
+      <ResourceFigure tech="rust" />
+
 
       <BlogP>
         The official way to install Rust is with{" "}

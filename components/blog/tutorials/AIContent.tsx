@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 import { Button, Modal } from "@heroui/react";
 
 import {
@@ -365,6 +366,8 @@ export default function AIContent() {
       >
         Cómo empezar un proyecto con IA
       </h1>
+      <ResourceFigure tech="anthropic" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Guía práctica para construir proyectos asistidos por IA: desde los
         archivos de contexto hasta el flujo de trabajo diario. Aprende a crear

@@ -8,6 +8,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 const ext = (name: string, id: string) => ({ name, id });
 
 const EXTENSIONS = {
@@ -126,6 +127,8 @@ export default function VSCodeExtensionsContent() {
       >
         Extensiones imprescindibles para VS Code
       </h1>
+      <ResourceFigure tech="vscode" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         VS Code es increíble por sí solo, pero las extensiones son lo que lo

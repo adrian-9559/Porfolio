@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -378,6 +379,8 @@ function SectionConfig() {
   return (
     <>
       <BlogH2>Configuración</BlogH2>
+      <ResourceFigure tech="spring" />
+
       <BlogP>
         Spring Boot usa <code>application.yml</code> o{" "}
         <code>application.properties</code> para la configuración. Puedes tener

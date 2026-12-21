@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 type SectionId =
@@ -198,6 +199,8 @@ function SIntro() {
   return (
     <>
       <BlogH2>¿Qué es C?</BlogH2>
+      <ResourceFigure tech="c" />
+
       <BlogP>
         C es un lenguaje de programación de propósito general, de tipado
         estático y compilado, creado por Dennis Ritchie en los laboratorios Bell

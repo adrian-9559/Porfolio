@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
+
 type SectionId =
   | "intro"
   | "config"
@@ -77,6 +79,7 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>What is Git?</BlogH2>
+      <ResourceFigure tech="git" />
       <BlogP>
         Git es un <strong>distributed version control system</strong> created by
         Linus Torvalds in 2005 to manage the Linux kernel. Hoy it is the de
@@ -221,6 +224,7 @@ git config --global alias.staged "diff --cached"`}</BlogCode>
       </BlogP>
 
       <BlogH3>Per-project configuration</BlogH3>
+
       <BlogP>
         Sin <BlogInlineCode>--global</BlogInlineCode>, la configuración solo
         afecta al repositorio actual (se guarda en{" "}

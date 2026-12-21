@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
+
 type SectionId =
   | "intro"
   | "config"
@@ -77,6 +79,7 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>¿Qué es Git?</BlogH2>
+      <ResourceFigure tech="git" />
       <BlogP>
         Git es un <strong>sistema de control de versiones distribuido</strong>{" "}
         creado por Linus Torvalds en 2005 para gestionar el kernel de Linux. Hoy
@@ -184,6 +187,7 @@ function SectionConfig() {
   return (
     <>
       <BlogH2>Configuración inicial</BlogH2>
+
       <BlogP>
         Antes de hacer cualquier commit, Git necesita saber quién eres. Esta
         información se incluye en cada commit que hagas.

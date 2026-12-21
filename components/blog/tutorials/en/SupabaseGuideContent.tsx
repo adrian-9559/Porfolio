@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -84,6 +85,8 @@ export default function SupabaseGuideContentEn() {
       <hr className="border-black/8 dark:border-white/8 mb-8" />
 
       <BlogH2 id="what-is">What is Supabase?</BlogH2>
+      <ResourceFigure tech="supabase" />
+
 
       <BlogP>
         Launched in 2020, Supabase gives you a complete backend powered by

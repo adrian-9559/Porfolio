@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -58,6 +59,8 @@ function SectionIntro() {
 </head>
 <body>
     <h1>Hello, world!</h1>
+      <ResourceFigure tech="html5" />
+
     <p>This is HTML with a bit of CSS.</p>
 </body>
 </html>`}</BlogCode>

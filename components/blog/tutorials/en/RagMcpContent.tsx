@@ -9,6 +9,7 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function RagMcpContent() {
   return (
     <article className="max-w-3xl">
@@ -27,6 +28,8 @@ export default function RagMcpContent() {
       >
         RAG with MCP: Information Retrieval for Your AI
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Learn how to build a Retrieval Augmented Generation pipeline using MCP
         servers as data sources, memory, and context. Your AI will stop

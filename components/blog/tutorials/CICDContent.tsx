@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -131,6 +132,8 @@ export default function CICDContent() {
       <hr className="border-black/8 dark:border-white/8 mb-8" />
 
       <BlogH2 id="que-es-cicd">¿Qué es CI/CD?</BlogH2>
+      <ResourceFigure tech="github" />
+
 
       <BlogP>
         <strong>CI (Continuous Integration)</strong> es la práctica de integrar

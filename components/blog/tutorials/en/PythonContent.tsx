@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -65,6 +66,8 @@ x = [1, 2, 3] # now list`}</BlogCode>
         recommends 4 spaces, never mixing tabs with spaces.
       </BlogCallout>
       <BlogH3>Installation and virtual environments</BlogH3>
+      <ResourceFigure tech="python" />
+
       <BlogCode>{`# Create virtual environment
 python -m venv venv
 

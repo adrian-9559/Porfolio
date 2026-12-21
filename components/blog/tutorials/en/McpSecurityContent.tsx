@@ -10,6 +10,7 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function McpSecurityContent() {
   return (
     <article className="max-w-3xl">
@@ -28,6 +29,8 @@ export default function McpSecurityContent() {
       >
         MCP Security: how to audit and protect your servers
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         El protocolo MCP da a la IA acceso directo a tu sistema de archivos,
         secretos y servicios externos. Aprende a auditar cada servidor antes de

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -178,6 +179,8 @@ function SIntro() {
   return (
     <>
       <BlogH2>¿Qué es C++?</BlogH2>
+      <ResourceFigure tech="cplusplus" />
+
       <BlogP>
         C++ es un lenguaje de propósito general creado por Bjarne Stroustrup a
         principios de los años 80 como extensión de C. Añade programación

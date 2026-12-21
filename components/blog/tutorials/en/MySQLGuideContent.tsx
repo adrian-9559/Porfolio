@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -122,6 +123,8 @@ export default function MySQLGuideContentEn() {
       >
         MySQL: Installation and First Steps
       </h1>
+      <ResourceFigure tech="mysql" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Complete guide to installing, configuring, and getting started with

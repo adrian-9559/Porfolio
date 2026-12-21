@@ -11,6 +11,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function McpClientsContent() {
   return (
     <article className="max-w-3xl">
@@ -29,6 +30,8 @@ export default function McpClientsContent() {
       >
         Choose your MCP client: comparativa de agentes compatibles
       </h1>
+      <ResourceFigure tech="mcp" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Not all MCP clients are the same. We analyze OpenCode, Claude Code,

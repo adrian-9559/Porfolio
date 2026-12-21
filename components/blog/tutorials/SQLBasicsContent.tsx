@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -123,6 +124,8 @@ export default function SQLBasicsContent() {
       >
         SQL desde cero
       </h1>
+      <ResourceFigure tech="postgresql" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         SQL (Structured Query Language) es el lenguaje estándar para comunicarse

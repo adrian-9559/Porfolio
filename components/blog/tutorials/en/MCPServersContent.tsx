@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { BlogCode, BlogInlineCode, BlogP } from "@/components/blog/shared";
 
@@ -541,6 +542,8 @@ export default function MCPServersContent() {
       >
         {mcpServers.length} MCP servers to supercharge your AI
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Catalog of MCP servers grouped by category. Cada uno con su paquete npm,
         descripción, caso de uso y configuración.

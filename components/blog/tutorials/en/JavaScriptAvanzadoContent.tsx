@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -122,6 +123,8 @@ export default function JavaScriptAvanzadoContentEn() {
       >
         Modern JavaScript: async and browser APIs
       </h1>
+      <ResourceFigure tech="javascript" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         The heart of any modern web application is asynchronous code: API

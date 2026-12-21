@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { getWebsiteImage } from "@/functions/getWebSiteInfo";
 
@@ -70,6 +71,8 @@ export default function DatabaseContent() {
         >
           Best platforms to host databases
         </h1>
+      <ResourceFigure tech="postgresql" />
+
         <p className="text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           Modern and accessible options to host your database in the cloud, from
           personal projects to production applications.

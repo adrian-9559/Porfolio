@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -108,6 +109,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>OOP en Java: más allá de lo básico</BlogH2>
+      <ResourceFigure tech="java" />
+
       <BlogP>
         Java es un lenguaje puramente orientado a objetos (con algunos
         primitivos). Todo el código vive dentro de clases, y todo objeto es

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 type SectionId =
@@ -198,6 +199,8 @@ function SIntro() {
   return (
     <>
       <BlogH2>What is C?</BlogH2>
+      <ResourceFigure tech="c" />
+
       <BlogP>
         C is a general-purpose, statically typed, compiled programming language
         created by Dennis Ritchie at AT&T Bell Labs between 1969 and 1973. It is

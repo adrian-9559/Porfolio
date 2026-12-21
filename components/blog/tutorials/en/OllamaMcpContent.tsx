@@ -8,6 +8,7 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function OllamaMcpContent() {
   return (
     <article className="max-w-3xl">
@@ -26,6 +27,8 @@ export default function OllamaMcpContent() {
       >
         Ollama + MCP: local models with tools
       </h1>
+      <ResourceFigure tech="ollama" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Learn how to run language models locally with Ollama and connect them to
         MCP tools to supercharge your AI agents without relying on the cloud.

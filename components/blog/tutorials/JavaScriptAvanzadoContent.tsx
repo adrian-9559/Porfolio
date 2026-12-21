@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -123,6 +124,8 @@ export default function JavaScriptAvanzadoContent() {
       >
         JavaScript moderno: asíncrono y APIs del navegador
       </h1>
+      <ResourceFigure tech="javascript" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         El corazón de cualquier aplicación web moderna es el código asíncrono:

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { getWebsiteImage } from "@/functions/getWebSiteInfo";
 
@@ -70,6 +71,8 @@ export default function DatabaseContent() {
         >
           Mejores plataformas para hostear bases de datos
         </h1>
+      <ResourceFigure tech="postgresql" />
+
         <p className="text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           Opciones modernas y accesibles para alojar tu base de datos en la
           nube, desde proyectos personales hasta aplicaciones en producción.

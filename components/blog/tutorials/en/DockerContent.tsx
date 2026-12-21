@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -120,6 +121,8 @@ export default function DockerContentEn() {
       >
         Docker: containers from zero to production
       </h1>
+      <ResourceFigure tech="docker" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Docker packages your application together with its environment —

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -121,6 +122,8 @@ export default function GoContent() {
       >
         Go: cero a servidor web
       </h1>
+      <ResourceFigure tech="go" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Go es el lenguaje creado por Google para construir sistemas rápidos y

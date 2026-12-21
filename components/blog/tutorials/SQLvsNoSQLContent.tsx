@@ -10,6 +10,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function SQLvsNoSQLContent() {
   return (
     <article className="max-w-3xl">
@@ -57,6 +58,8 @@ export default function SQLvsNoSQLContent() {
       >
         SQL vs NoSQL: ¿cuál elegir?
       </h1>
+      <ResourceFigure tech="postgresql" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Comparativa completa entre bases de datos relacionales y no

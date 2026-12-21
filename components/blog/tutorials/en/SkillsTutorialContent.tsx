@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCallout,
@@ -33,6 +34,8 @@ export default function SkillsTutorialContent() {
       >
         How to use Skills in OpenCode
       </h1>
+      <ResourceFigure tech="opencode" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Complete guide to the Skills system: what they are, how to load them,
         how to create them, and how to get the most out of them in your

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -383,6 +384,8 @@ export function useAuth(): AuthContextValue {
       </BlogP>
 
       <BlogH3 id="instalacion-zustand">Instalación</BlogH3>
+      <ResourceFigure tech="react" />
+
 
       <BlogCode>{`npm install zustand`}</BlogCode>
 

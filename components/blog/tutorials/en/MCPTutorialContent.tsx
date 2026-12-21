@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCallout,
@@ -32,6 +33,8 @@ export default function MCPTutorialContent() {
       >
         How to install MCP for AI agents
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Complete guide to the Model Context Protocol (MCP): what it is, how it
         works, and how to configure MCP servers in OpenCode, Claude Code, and

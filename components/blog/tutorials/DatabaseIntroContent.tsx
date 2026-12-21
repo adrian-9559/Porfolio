@@ -10,6 +10,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function DatabaseIntroContent() {
   return (
     <article className="max-w-3xl">
@@ -57,6 +58,8 @@ export default function DatabaseIntroContent() {
       >
         ¿Qué es una base de datos?
       </h1>
+      <ResourceFigure tech="postgresql" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Definición, componentes, tipos y evolución de los sistemas de

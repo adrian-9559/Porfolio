@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -108,6 +109,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>OOP in Java: beyond the basics</BlogH2>
+      <ResourceFigure tech="java" />
+
       <BlogP>
         Java is a purely object-oriented language (with some primitives). All
         code lives inside classes, and every object is an instance of a class.

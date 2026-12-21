@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -122,6 +123,8 @@ export default function PostgreSQLGuideContentEn() {
       >
         PostgreSQL: The Open-Source Giant
       </h1>
+      <ResourceFigure tech="postgresql" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Complete guide to PostgreSQL: installation, exclusive data types, JSONB,

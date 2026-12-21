@@ -10,6 +10,7 @@ import {
   BlogLi,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 function Kbd({ children }: { children: string }) {
   return (
     <kbd className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-black/8 dark:bg-white/10 border border-black/10 dark:border-white/10 text-[10px] font-mono text-[#1d1d1f] dark:text-[#e6edf3]">
@@ -352,6 +353,8 @@ function SectionInstalacion() {
   return (
     <>
       <BlogH2>Installation</BlogH2>
+      <ResourceFigure tech="opencode" />
+
 
       <BlogP>
         Installing OpenCode is quick and only requires Node.js 18+ on your

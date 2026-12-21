@@ -9,6 +9,7 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function CreateMcpContent() {
   return (
     <article className="max-w-3xl">
@@ -27,6 +28,8 @@ export default function CreateMcpContent() {
       >
         Cómo crear tu propio servidor MCP
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Aprende a construir un servidor MCP desde cero usando el SDK oficial de
         Anthropic. Tools, resources y despliegue paso a paso.

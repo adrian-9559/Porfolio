@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -121,6 +122,8 @@ export default function VueContentEn() {
       >
         Vue.js: the progressive framework
       </h1>
+      <ResourceFigure tech="vuejs" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Vue.js calls itself "the progressive framework": you can add it to an

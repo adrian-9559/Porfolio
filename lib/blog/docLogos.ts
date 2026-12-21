@@ -239,3 +239,7 @@ export const TECH_SITES: Record<string, string> = {
   netlify: "https://www.netlify.com",
   render: "https://render.com",
 };
+TECH_LABELS.opencode = "OpenCode";
+TECH_LABELS.mcp = "Model Context Protocol";
+TECH_SITES.opencode = "https://opencode.ai";
+TECH_SITES.mcp = "https://modelcontextprotocol.io";

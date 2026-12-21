@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -123,6 +124,8 @@ export default function RendimientoFrontendContent() {
       >
         Rendimiento frontend: Core Web Vitals y optimización
       </h1>
+      <ResourceFigure tech="vite" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         La velocidad no es un lujo: es un factor de conversión, de SEO y de

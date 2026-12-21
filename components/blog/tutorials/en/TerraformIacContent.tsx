@@ -9,6 +9,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function TerraformIacContentEn() {
   return (
     <article className="max-w-3xl">
@@ -56,6 +57,8 @@ export default function TerraformIacContentEn() {
       >
         Terraform: Infrastructure as Code
       </h1>
+      <ResourceFigure tech="terraform" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Stop clicking through cloud consoles. With Terraform you declare

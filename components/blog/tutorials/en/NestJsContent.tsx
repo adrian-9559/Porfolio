@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -119,6 +120,8 @@ export default function NestJsContentEn() {
       >
         NestJS: structured APIs with TypeScript
       </h1>
+      <ResourceFigure tech="nestjs" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         NestJS is the framework for building backend APIs in Node.js with

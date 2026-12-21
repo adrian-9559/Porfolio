@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -36,6 +37,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>Introducción a Node.js y Express</BlogH2>
+      <ResourceFigure tech="nodejs" />
+
       <BlogP>
         Node.js es un entorno de ejecución de JavaScript sobre el motor V8 de
         Chrome. Usa un modelo de E/S no bloqueante y orientado a eventos, ideal

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -131,6 +132,8 @@ export default function RustContent() {
       <hr className="border-black/8 dark:border-white/8 mb-8" />
 
       <BlogH2 id="que-es">Qué es Rust</BlogH2>
+      <ResourceFigure tech="rust" />
+
 
       <BlogP>
         Rust nació en 2006 como un proyecto personal de Graydon Hoare en Mozilla

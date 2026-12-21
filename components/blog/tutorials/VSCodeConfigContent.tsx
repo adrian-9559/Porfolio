@@ -9,6 +9,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function VSCodeConfigContent() {
   return (
     <article className="max-w-3xl">
@@ -56,6 +57,8 @@ export default function VSCodeConfigContent() {
       >
         Personaliza VS Code como un pro
       </h1>
+      <ResourceFigure tech="vscode" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Guía completa para transformar VS Code en tu editor ideal. Desde los

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogH2,
@@ -122,6 +123,8 @@ export default function AngularContentEn() {
       >
         Angular: components to enterprise apps
       </h1>
+      <ResourceFigure tech="angular" />
+
 
       <p className="text-base text-[#6e6e73] dark:text-[#86868b] mb-8">
         Angular is Google's framework for building complete web applications:

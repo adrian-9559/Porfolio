@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { getWebsiteImage } from "@/functions/getWebSiteInfo";
 
@@ -197,6 +198,8 @@ export default function BackendHostingContent() {
         >
           Mejores plataformas para hostear backend
         </h1>
+      <ResourceFigure tech="render" />
+
         <p className="text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           Dónde alojar tu API, servidor Node.js, Python, Go o cualquier backend
           en 2026. Con planes gratuitos, análisis honesto y guía de cuándo usar

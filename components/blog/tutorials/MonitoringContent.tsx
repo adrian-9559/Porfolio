@@ -9,6 +9,7 @@ import {
   BlogCallout,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function MonitoringContent() {
   return (
     <article className="max-w-3xl">
@@ -125,6 +126,8 @@ export default function MonitoringContent() {
       </BlogP>
 
       <BlogH3 id="install-prometheus">Instalación con Docker</BlogH3>
+      <ResourceFigure tech="docker" />
+
 
       <BlogP>
         Ejecuta Prometheus con Docker y un archivo de configuración que le diga
