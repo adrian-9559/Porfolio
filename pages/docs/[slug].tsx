@@ -16,6 +16,7 @@ import {
 } from "@/lib/blog/registry";
 import { getContentComponent } from "@/lib/blog/componentMap";
 import { getDocLogos, techLogo, TECH_LABELS } from "@/lib/blog/docLogos";
+import ResourceDeepDive from "@/components/docs/ResourceDeepDive";
 import { LEVELS } from "@/lib/blog/taxonomy";
 import {
   TaxonomyMetaStrip,
@@ -47,66 +48,6 @@ function levelLabel(
   const l = LEVELS.find((x) => x.id === level);
 
   return l ? t(l.labelKey) : level;
-}
-
-/** Índice de la ruta a la que pertenece el documento (sidebar en escritorio). */
-function GuideIndex({
-  guide,
-  steps,
-  currentSlug,
-}: {
-  guide: GuideMeta;
-  steps: ContentMeta[];
-  currentSlug: string;
-}) {
-  const { t } = useT();
-
-  return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
-      <div className="border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-          {t("docs.guideIndex")}
-        </p>
-        <Link
-          className="mt-1 block truncate text-sm font-bold text-[var(--text-primary)] no-underline transition-colors hover:text-[var(--accent)]"
-          href={`/docs/guias/${guide.slug}`}
-        >
-          {guide.title}
-        </Link>
-      </div>
-      <ol className="py-1.5">
-        {steps.map((step, idx) => {
-          const isCurrent = step.slug === currentSlug;
-
-          return (
-            <li key={step.slug}>
-              <Link
-                aria-current={isCurrent ? "page" : undefined}
-                className={`flex items-center gap-2.5 border-l-2 px-3.5 py-2 text-xs no-underline transition-colors ${
-                  isCurrent
-                    ? "border-[var(--accent)] bg-[var(--accent-light)] font-bold text-[var(--text-primary)]"
-                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                }`}
-                href={`/docs/${step.slug}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md text-[9px] font-black ${
-                    isCurrent
-                      ? "bg-[var(--accent)] text-white"
-                      : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
-                  }`}
-                >
-                  {idx + 1}
-                </span>
-                <span className="min-w-0 flex-1 truncate">{step.title}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
 }
 
 export default function DocPage({
@@ -191,8 +132,8 @@ export default function DocPage({
           </span>
         </nav>
 
-        <div className="flex gap-8">
-          <div className="min-w-0 flex-1">
+        <div className="w-full">
+          <div>
             {/* Cabecera */}
             <header className="mb-8">
               <div className="mb-6 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-10">
@@ -277,20 +218,41 @@ export default function DocPage({
               </div>
             </header>
 
-            {/* Índice móvil */}
+            {/* Pasos de la ruta en horizontal */}
             {ownerGuide && guideSteps.length > 1 && (
-              <details className="mb-6 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] lg:hidden">
-                <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-[var(--text-primary)]">
-                  {t("docs.guideIndex")} — {ownerGuide.title}
-                </summary>
-                <div className="border-t border-[var(--border-default)] px-2 py-2">
-                  <GuideIndex
-                    currentSlug={meta.slug}
-                    guide={ownerGuide}
-                    steps={guideSteps}
-                  />
-                </div>
-              </details>
+              <nav
+                aria-label={t("docs.guideIndex")}
+                className="mb-6 flex gap-2 overflow-x-auto pb-2"
+              >
+                {guideSteps.map((step, i) => {
+                  const isCurrent = step.slug === meta.slug;
+
+                  return (
+                    <Link
+                      key={step.slug}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${
+                        isCurrent
+                          ? "border-transparent bg-[var(--accent)] text-white shadow-sm"
+                          : "border-[var(--border-default)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+                      }`}
+                      href={`/docs/${step.slug}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black ${
+                          isCurrent
+                            ? "bg-white/25 text-white"
+                            : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      {step.title}
+                    </Link>
+                  );
+                })}
+              </nav>
             )}
 
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:mb-0">
@@ -299,7 +261,7 @@ export default function DocPage({
             </div>
 
             {/* Contenido largo */}
-            <article className="mb-10">
+            <article className="mb-10 [&_.max-w-2xl]:max-w-none [&_.max-w-3xl]:max-w-none [&_.max-w-4xl]:max-w-none">
               {Component ? (
                 <Component />
               ) : (
@@ -310,6 +272,15 @@ export default function DocPage({
             </article>
 
             <RelatedContentBlock meta={meta} />
+
+            <ResourceDeepDive
+              category={meta.category}
+              categoryId={meta.categoryId}
+              objectives={meta.objectives}
+              slug={meta.slug}
+              tags={meta.tags}
+              title={meta.title}
+            />
 
             {/* Siguiente documento */}
             {nextMeta && (
@@ -362,22 +333,6 @@ export default function DocPage({
               )}
             </nav>
           </div>
-
-          {/* Sidebar escritorio */}
-          {ownerGuide && guideSteps.length > 1 && (
-            <aside
-              aria-label={t("docs.guideIndex")}
-              className="hidden w-72 shrink-0 lg:block"
-            >
-              <div className="sticky top-24">
-                <GuideIndex
-                  currentSlug={meta.slug}
-                  guide={ownerGuide}
-                  steps={guideSteps}
-                />
-              </div>
-            </aside>
-          )}
         </div>
       </div>
     </DocsLayout>
