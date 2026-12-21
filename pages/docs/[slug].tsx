@@ -16,6 +16,7 @@ import {
 } from "@/lib/blog/registry";
 import { getContentComponent } from "@/lib/blog/componentMap";
 import { getDocLogos, techLogo, TECH_LABELS } from "@/lib/blog/docLogos";
+import { siteShot } from "@/lib/docs/siteShots";
 import ResourceDeepDive from "@/components/docs/ResourceDeepDive";
 import { LEVELS } from "@/lib/blog/taxonomy";
 import {
@@ -171,21 +172,33 @@ export default function DocPage({
                       aria-hidden="true"
                       className="grid shrink-0 grid-cols-3 gap-3 self-center sm:grid-cols-4 lg:grid-cols-3"
                     >
-                      {logos.map((tech, i) => (
-                        <span
-                          key={tech}
-                          className="guide-logo-float flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
-                          style={{ animationDelay: `${i * 0.35}s` }}
-                          title={TECH_LABELS[tech] ?? tech}
-                        >
-                          <img
-                            alt=""
-                            className="max-h-full max-w-full object-contain"
-                            loading="lazy"
-                            src={techLogo(tech)}
-                          />
-                        </span>
-                      ))}
+                      {logos.map((tech, i) => {
+                        const shot = siteShot(tech);
+
+                        return (
+                          <span
+                            key={tech}
+                            className={`guide-logo-float flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-default)] ${
+                              shot
+                                ? "bg-[var(--bg-surface)] p-0"
+                                : "bg-[var(--bg-surface)] p-4"
+                            }`}
+                            style={{ animationDelay: `${i * 0.35}s` }}
+                            title={TECH_LABELS[tech] ?? tech}
+                          >
+                            <img
+                              alt=""
+                              className={
+                                shot
+                                  ? "h-full w-full object-cover"
+                                  : "max-h-full max-w-full object-contain"
+                              }
+                              loading="lazy"
+                              src={shot ?? techLogo(tech)}
+                            />
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

@@ -1,5 +1,7 @@
 "use client";
 import { getDeepDive } from "@/lib/docs/deepDive";
+import { getDocLogos, TECH_LABELS, TECH_SITES } from "@/lib/blog/docLogos";
+import { siteShot } from "@/lib/docs/siteShots";
 import { useT } from "@/hooks/useT";
 
 interface Props {
@@ -78,6 +80,8 @@ const ICONS = {
 export default function ResourceDeepDive(meta: Props) {
   const { t } = useT();
   const deep = getDeepDive(meta);
+  const heroTech = getDocLogos(meta).find((tech) => siteShot(tech));
+  const heroShot = heroTech ? siteShot(heroTech) : null;
 
   const cardTitle =
     "flex items-center gap-2.5 text-sm font-black uppercase tracking-wider text-[var(--text-primary)]";
@@ -95,6 +99,38 @@ export default function ResourceDeepDive(meta: Props) {
           {t("docs.deepTitle")}
         </h2>
       </div>
+
+      {heroTech && heroShot && (
+        <figure className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+          <div className="relative aspect-[21/9]">
+            <img
+              alt={`${TECH_LABELS[heroTech] ?? heroTech} — ${t("docs.deepScreenshot")}`}
+              className="absolute inset-0 h-full w-full object-cover object-top"
+              loading="lazy"
+              src={heroShot}
+            />
+          </div>
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] px-5 py-3.5">
+            <span className="text-sm text-[var(--text-secondary)]">
+              <strong className="text-[var(--text-primary)]">
+                {TECH_LABELS[heroTech] ?? heroTech}
+              </strong>
+              {" — "}
+              {t("docs.deepScreenshot")}
+            </span>
+            {TECH_SITES[heroTech] && (
+              <a
+                className="inline-flex items-center gap-1 text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+                href={TECH_SITES[heroTech]}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {t("docs.deepVisit")} ↗
+              </a>
+            )}
+          </figcaption>
+        </figure>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <article className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5">

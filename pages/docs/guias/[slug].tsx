@@ -1,6 +1,7 @@
 "use client";
 import type { GetStaticPaths, GetStaticProps } from "next";
 
+import { useMemo } from "react";
 import Head from "next/head";
 import Link from "next/link";
 
@@ -16,6 +17,8 @@ import { LEVELS } from "@/lib/blog/taxonomy";
 import { IconBook, IconClock } from "@/components/blog/shared";
 import { siteConfig } from "@/config/site";
 import { useT } from "@/hooks/useT";
+import { getDocLogos, techLogo, TECH_LABELS } from "@/lib/blog/docLogos";
+import { siteShot } from "@/lib/docs/siteShots";
 
 type GuideMeta = ReturnType<typeof getGuides>[number];
 
@@ -38,6 +41,17 @@ function levelLabel(
 export default function GuidePage({ guide, curriculum, totalMinutes }: Props) {
   const { t } = useT();
   const first = curriculum[0];
+  const guideLogos = useMemo(() => {
+    const out: string[] = [];
+
+    curriculum.slice(0, 4).forEach((doc) => {
+      getDocLogos(doc).forEach((tech) => {
+        if (!out.includes(tech)) out.push(tech);
+      });
+    });
+
+    return out.slice(0, 9);
+  }, [curriculum]);
 
   return (
     <DocsLayout
@@ -94,35 +108,64 @@ export default function GuidePage({ guide, curriculum, totalMinutes }: Props) {
         </nav>
 
         <header className="mb-8">
-          <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--color-brand-from)] via-[var(--color-brand-via)] to-[var(--color-brand-to)] p-6 md:p-8">
-            <div
-              aria-hidden="true"
-              className="absolute -left-10 -bottom-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"
-            />
-            <p className="text-xs font-bold uppercase tracking-wider text-white/90">
-              {guide.category}
-              {guide.level ? ` · ${levelLabel(guide.level, t)}` : ""}
-            </p>
-            <h1
-              className="mt-3 text-3xl font-black leading-tight text-white md:text-4xl"
-              style={{ letterSpacing: "-0.04em" }}
-            >
-              {guide.title}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 md:text-base">
-              {guide.description}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-white/90">
-              <span className="flex items-center gap-1.5">
-                <IconBook className="h-3.5 w-3.5" />
-                {curriculum.length} {t("docs.documentsWord")}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="flex items-center gap-1.5">
-                <IconClock className="h-3.5 w-3.5" />
-                {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
-              </span>
+          <div className="mb-6 flex flex-col gap-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-10 lg:flex-row lg:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                {guide.category}
+                {guide.level ? ` · ${levelLabel(guide.level, t)}` : ""}
+              </p>
+              <h1
+                className="mt-3 text-4xl font-black leading-tight text-[var(--text-primary)] md:text-5xl"
+                style={{ letterSpacing: "-0.04em" }}
+              >
+                {guide.title}
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)] md:text-lg">
+                {guide.description}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
+                <span className="flex items-center gap-1.5">
+                  <IconBook className="h-3.5 w-3.5" />
+                  {curriculum.length} {t("docs.documentsWord")}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="flex items-center gap-1.5">
+                  <IconClock className="h-3.5 w-3.5" />
+                  {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
+                </span>
+              </div>
             </div>
+
+            {guideLogos.length > 0 && (
+              <div
+                aria-hidden="true"
+                className="grid shrink-0 grid-cols-3 gap-3 self-center sm:grid-cols-4 lg:grid-cols-3"
+              >
+                {guideLogos.map((tech, i) => {
+                  const shot = siteShot(tech);
+
+                  return (
+                    <span
+                      key={tech}
+                      className="guide-logo-float flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]"
+                      style={{ animationDelay: `${i * 0.35}s` }}
+                      title={TECH_LABELS[tech] ?? tech}
+                    >
+                      <img
+                        alt=""
+                        className={
+                          shot
+                            ? "h-full w-full object-cover"
+                            : "max-h-full max-w-full object-contain p-4"
+                        }
+                        loading="lazy"
+                        src={shot ?? techLogo(tech)}
+                      />
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {first && (
