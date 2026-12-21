@@ -10,6 +10,7 @@ import {
   type ContentMeta,
 } from "@/lib/blog/registry";
 import { LEVELS } from "@/lib/blog/taxonomy";
+import { guideLogo } from "@/lib/blog/guideLogos";
 import { IconSearch, IconClock, IconBook } from "@/components/blog/shared";
 import { useT } from "@/hooks/useT";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -35,33 +36,25 @@ function GuideCard({
   description,
   steps,
   minutes,
-  seed,
 }: {
   slug: string;
   title: string;
   description: string;
   steps: number;
   minutes: number;
-  seed: number;
 }) {
   const { t } = useT();
-  const [from, to] = GRADIENTS[Math.abs(seed) % GRADIENTS.length];
 
   return (
     <Link className="group block no-underline" href={`/docs/guias/${slug}`}>
       <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:shadow-lg">
-        <div
-          className="flex aspect-[16/7] items-center justify-center px-5"
-          style={{
-            background: `linear-gradient(135deg, ${from}33 0%, var(--bg-card) 55%, ${to}33 100%)`,
-          }}
-        >
-          <span
-            className="line-clamp-2 text-center text-lg font-black leading-tight text-[var(--text-primary)]"
-            style={{ letterSpacing: "-0.02em" }}
-          >
-            {title}
-          </span>
+        <div className="flex aspect-[16/7] items-center justify-center border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-5">
+          <img
+            alt={`Logo de ${title}`}
+            className="h-16 w-16 object-contain transition-transform duration-300 group-hover:scale-110"
+            loading="lazy"
+            src={guideLogo(slug)}
+          />
         </div>
         <div className="flex flex-1 flex-col p-4">
           <h3 className="mb-1 text-sm font-bold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
@@ -271,7 +264,6 @@ export default function DocsIndexPage() {
                   <GuideCard
                     description={guide.description}
                     minutes={guideTotalMinutes(guide)}
-                    seed={idx}
                     slug={guide.slug}
                     steps={guide.curriculum.length}
                     title={guide.title}

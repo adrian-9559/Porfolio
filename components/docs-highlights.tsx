@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { getGuides, guideTotalMinutes } from "@/lib/blog/registry";
+import { guideLogo } from "@/lib/blog/guideLogos";
 import { IconBook, IconClock } from "@/components/blog/shared";
 
 const PREFERRED = ["ruta-fullstack", "ruta-c", "ruta-frontend", "ruta-devops"];
@@ -48,8 +49,14 @@ export default function DocsHighlights() {
                 href={`/docs/guias/${guide.slug}`}
               >
                 <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--border-hover)] hover:shadow-lg">
-                  <div className="aspect-[16/7] bg-gradient-to-br from-[var(--color-brand-from)] via-[var(--color-brand-via)] to-[var(--color-brand-to)] p-4 opacity-90 transition-opacity group-hover:opacity-100">
-                    <span className="text-4xl font-black text-white/25">
+                  <div className="relative flex aspect-[16/7] items-center justify-center border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+                    <img
+                      alt={`Logo de ${guide.title}`}
+                      className="h-16 w-16 object-contain transition-transform duration-300 group-hover:scale-110"
+                      loading="lazy"
+                      src={guideLogo(guide.slug)}
+                    />
+                    <span className="absolute right-3 top-2 text-[10px] font-black tracking-widest text-[var(--text-muted)]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>
