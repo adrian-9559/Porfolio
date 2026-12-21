@@ -15,14 +15,6 @@ import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function McpClientsContent() {
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-3 mb-4">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-          Artículo
-        </span>
-        <span className="text-[11px] text-[#aeaeb2] dark:text-[#636366]">
-          8–10 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-3"

@@ -13,14 +13,6 @@ import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function AgentFrameworksContent() {
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-2 mb-8">
-        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-          Article
-        </span>
-        <span className="text-xs text-[#aeaeb2] dark:text-[#636366]">
-          12 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-4"

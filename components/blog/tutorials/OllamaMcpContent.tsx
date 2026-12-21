@@ -12,14 +12,6 @@ import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function OllamaMcpContent() {
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-2 mb-8">
-        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/50">
-          Tutorial
-        </span>
-        <span className="text-xs text-[#aeaeb2] dark:text-[#636366]">
-          8 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-4"
