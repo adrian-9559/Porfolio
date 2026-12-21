@@ -311,20 +311,26 @@ export default function DocsIndexPage() {
                     {ALL_GUIDES.length + ALL_DOCS.length}
                   </span>
                 </button>
-                {LEVELS.map((l) => (
-                  <button
-                    key={l.id}
-                    aria-pressed={level === l.id}
-                    className={sideItemClass(level === l.id)}
-                    type="button"
-                    onClick={() => setLevel(level === l.id ? "all" : l.id)}
-                  >
-                    {t(l.labelKey)}
-                    <span className={sideCountClass(level === l.id)}>
-                      {levelCounts.get(l.id) ?? 0}
-                    </span>
-                  </button>
-                ))}
+                {LEVELS.map((l) => {
+                  const count = levelCounts.get(l.id) ?? 0;
+
+                  if (!count) return null;
+
+                  return (
+                    <button
+                      key={l.id}
+                      aria-pressed={level === l.id}
+                      className={sideItemClass(level === l.id)}
+                      type="button"
+                      onClick={() => setLevel(level === l.id ? "all" : l.id)}
+                    >
+                      {t(l.labelKey)}
+                      <span className={sideCountClass(level === l.id)}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
