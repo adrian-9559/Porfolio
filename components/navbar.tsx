@@ -62,11 +62,13 @@ export const Navbar = () => {
             className="flex items-center gap-2 no-underline flex-shrink-0 group"
             href="/"
           >
-            <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[var(--color-brand-from)] via-[var(--color-brand-via)] to-[var(--color-brand-to)] flex items-center justify-center shadow-sm group-hover:shadow-md transition-all duration-300">
-              <span className="text-white font-bold text-[13px] tracking-tight">
-                A
-              </span>
-            </div>
+            <img
+              alt="Adrián Escribano"
+              className="h-8 w-8 rounded-full object-cover shadow-sm ring-1 ring-[var(--border-default)] transition-all duration-300 group-hover:shadow-md group-hover:ring-[var(--border-hover)]"
+              height={32}
+              src="/images/profile.png"
+              width={32}
+            />
             <span className="hidden sm:inline text-sm font-semibold text-[var(--text-primary)] tracking-tight">
               Adrián
               <span className="text-[var(--text-muted)] font-normal">.</span>
