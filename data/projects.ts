@@ -22,6 +22,8 @@ export interface ProjectVersion {
   changes: string[];
   stackDelta?: string;
   images?: string[];
+  /** Pie de foto para las capturas de la versión */
+  imagesCaption?: string;
   /** Plataforma/etiqueta corta para pestañas (p. ej. "iOS · .ipa") */
   platform?: string;
   /** Imagen real de la versión (icono/splash extraído del binario) */
@@ -387,6 +389,9 @@ export const projects: ProjectMeta[] = [
           "Backend en Supabase (auth + datos), el mismo que consume Android",
         ],
         stackDelta: "Expo Router · Supabase · expo-camera",
+        images: ["/images/projects/partimos/v012-login.jpg"],
+        imagesCaption:
+          "Captura real de la app en Expo Go · simulador de iOS (base de código 0.1.x)",
       },
       {
         label: "0.1.3",
@@ -402,6 +407,9 @@ export const projects: ProjectMeta[] = [
           "Permisos declarados de cámara y audio para el escáner de QR",
         ],
         stackDelta: "Expo · MLKit barcode scanning",
+        images: ["/images/projects/partimos/v013-registro.jpg"],
+        imagesCaption:
+          "La interfaz es la misma que en iOS (mismo JS): captura real en Expo Go · simulador de iOS (base de código 0.1.x)",
       },
       {
         label: "0.1.5",
@@ -416,6 +424,14 @@ export const projects: ProjectMeta[] = [
           "Misma base funcional que la 0.1.2 (grupos, gastos, QR, Supabase): el bundle JS es prácticamente gemelo, así que entre ambas el trabajo fue de pulido y distribución, no de pantallas nuevas",
         ],
         stackDelta: "Expo Router · Supabase",
+        images: [
+          "/images/projects/partimos/v015-home.jpg",
+          "/images/projects/partimos/v015-grupos.jpg",
+          "/images/projects/partimos/v015-detalle.jpg",
+          "/images/projects/partimos/v015-gasto.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales de la app en Expo Go · simulador de iOS (base de código 0.1.x): inicio, grupos, detalle con gasto y nuevo gasto",
       },
     ],
     lessons: [

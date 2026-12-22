@@ -87,13 +87,50 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
         key={`${version.label}-${active}`}
         aria-labelledby={tabId}
         className={`rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-8 ${
-          version.asset ? "grid items-start gap-8 lg:grid-cols-[280px_1fr]" : ""
+          version.asset && !version.images?.length
+            ? "grid items-start gap-8 lg:grid-cols-[280px_1fr]"
+            : ""
         }`}
         id={panelId}
         role="tabpanel"
       >
+        {/* Capturas reales de la app en marcos de teléfono */}
+        {version.images && version.images.length > 0 && (
+          <figure className="mb-8">
+            <div
+              className={`grid gap-4 ${
+                version.images.length === 1
+                  ? "max-w-[240px] grid-cols-1"
+                  : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+              }`}
+            >
+              {version.images.map((src, i) => (
+                <div
+                  key={src}
+                  className="relative aspect-[9/19] overflow-hidden rounded-[1.6rem] border-[5px] border-neutral-800 bg-black shadow-lg"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-black"
+                  />
+                  <img
+                    alt={`${projectTitle} ${version.label} — captura ${i + 1} de la app`}
+                    className="h-full w-full object-cover object-top"
+                    loading="lazy"
+                    src={src}
+                  />
+                </div>
+              ))}
+            </div>
+            <figcaption className="mt-3 text-xs text-[var(--text-muted)]">
+              {version.imagesCaption ??
+                `Capturas reales de ${projectTitle} — ${version.label}`}
+            </figcaption>
+          </figure>
+        )}
+
         {/* Splash real de la app en marco de teléfono */}
-        {version.asset && (
+        {version.asset && !version.images?.length && (
           <figure className="mx-auto w-full max-w-[240px]">
             <div className="relative flex aspect-[9/19] items-center justify-center overflow-hidden rounded-[2.2rem] border-[6px] border-neutral-800 bg-[#0f0f23] shadow-xl">
               <span
