@@ -11,7 +11,6 @@ type FilterType =
   | "all"
   | "unread"
   | "sistema"
-  | "agente"
   | "repositorio"
   | "admin"
   | "tricount";
@@ -42,26 +41,6 @@ const TYPE_META: Record<
         />
         <path
           d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  agente: {
-    color:
-      "bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400",
-    dot: "bg-violet-500",
-    icon: ({ className }) => (
-      <svg
-        className={className}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714a2.25 2.25 0 00.659 1.591L19 14.5M14.25 3.104c.251.023.501.05.75.082M19 14.5l-1.341 4.023a2.25 2.25 0 01-2.134 1.477H8.475a2.25 2.25 0 01-2.134-1.477L5 14.5m14 0H5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -202,7 +181,6 @@ export function UserNotificationsSection() {
       count: unread,
     },
     { id: "sistema", label: t("notifications.type.sistema") },
-    { id: "agente", label: t("notifications.type.agente") },
     { id: "repositorio", label: t("notifications.type.repositorio") },
     { id: "admin", label: t("notifications.type.admin") },
     { id: "tricount", label: t("notifications.type.tricount") },
@@ -210,7 +188,6 @@ export function UserNotificationsSection() {
 
   const TYPE_KEYS: Record<string, string> = {
     sistema: "notifications.type.sistema",
-    agente: "notifications.type.agente",
     repositorio: "notifications.type.repositorio",
     admin: "notifications.type.admin",
     tricount: "notifications.type.tricount",
@@ -275,26 +252,26 @@ export function UserNotificationsSection() {
             {t("notifications.preferences")}
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {(
-              ["sistema", "agente", "repositorio", "admin", "tricount"] as const
-            ).map((key) => (
-              <label
-                key={key}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/30 hover:bg-default cursor-pointer transition-colors"
-              >
-                <input
-                  checked={preferences[key]}
-                  className="w-4 h-4 rounded border-border/40 text-accent focus:ring-accent"
-                  type="checkbox"
-                  onChange={(e) =>
-                    updatePreferences({ [key]: e.target.checked })
-                  }
-                />
-                <span className="text-sm text-foreground">
-                  {t(`notifications.type.${key}`)}
-                </span>
-              </label>
-            ))}
+            {(["sistema", "repositorio", "admin", "tricount"] as const).map(
+              (key) => (
+                <label
+                  key={key}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/30 hover:bg-default cursor-pointer transition-colors"
+                >
+                  <input
+                    checked={preferences[key]}
+                    className="w-4 h-4 rounded border-border/40 text-accent focus:ring-accent"
+                    type="checkbox"
+                    onChange={(e) =>
+                      updatePreferences({ [key]: e.target.checked })
+                    }
+                  />
+                  <span className="text-sm text-foreground">
+                    {t(`notifications.type.${key}`)}
+                  </span>
+                </label>
+              ),
+            )}
             <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-border/30 hover:bg-default cursor-pointer transition-colors">
               <input
                 checked={preferences.email_digest}

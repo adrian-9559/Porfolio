@@ -53,12 +53,6 @@
 		"activityUser": "Nuevo usuario registrado",
 		"addRole": "+ rol",
 		"adminBadge": "Admin",
-		"agentFlow": "Flujo de Agentes",
-		"agents": "Agentes IA",
-		"agentsCount": "{n} agente{s}",
-		"agentsDesc": "{n} agente{s} en el sistema",
-		"agentsLabel": "Agentes",
-		"agentsTitle": "Agentes IA",
 		"aiHub": "AI Hub",
 		"allPriorities": "Todas las prioridades",
 		"allRoles": "Todos",
@@ -111,8 +105,6 @@
 		"appSlugPlaceholder": "mi-app",
 		"appSlugRequired": "El slug es obligatorio.",
 		"appsTitle": "Aplicaciones",
-		"autogptAgent": "AutoGPT",
-		"autogptAgentDesc": "Modo autónomo con razonamiento iterativo",
 		"blog": "Blog",
 		"boardDescription": "Descripción",
 		"boardName": "Nombre del tablero",
@@ -140,8 +132,6 @@
 		"date": "Fecha",
 		"dateCol": "Fecha",
 		"delete": "Eliminar",
-		"deleteAgent": "Eliminar agente",
-		"deleteAgentConfirm": "¿Eliminar este agente?",
 		"deleteApp": "Eliminar app",
 		"deleteAppConfirm": "¿Eliminar esta app?",
 		"deleteError": "No se pudo eliminar.",
@@ -250,9 +240,6 @@
 		"next": "Siguiente",
 		"nextLabel": "→ siguiente",
 		"noActivity": "Sin actividad reciente",
-		"noAgents": "Sin agentes",
-		"noAgentsHint": "Ningún usuario ha creado agentes aún",
-		"noAgentsSearch": "Sin resultados",
 		"noApps": "Sin apps",
 		"noAppsHint": "Crea la primera con el botón de arriba.",
 		"noBoards": "No hay tableros registrados",
@@ -282,16 +269,11 @@
 		"noWorkflowsHint": "Ningún usuario ha creado workflows aún",
 		"openTickets": "Abiertas",
 		"orchestrator": "Orquestador",
-		"orchestratorDesc": "Gestiona y monitoriza las tareas del orquestador multi-agente.",
 		"orchestratorTitle": "Orchestrator",
 		"output": "Output",
 		"pageOf": "de",
 		"panel": "Panel de administración",
-		"parallelAgent": "Paralelo",
-		"parallelAgentDesc": "Agentes ejecutados simultáneamente",
 		"pendingRequests": "Solicitudes pendientes",
-		"pipelineAgent": "Pipeline",
-		"pipelineAgentDesc": "Agentes encadenados en secuencia",
 		"pipelineOrder": "Origen del Pipeline",
 		"plannedCount": "Planificadas",
 		"platform": "Plataforma",
@@ -325,7 +307,6 @@
 		"saveError": "Error al guardar.",
 		"saveUser": "Guardar",
 		"saving": "Guardando…",
-		"searchAgent": "Buscar agente o propietario…",
 		"searchApiKey": "Buscar por nombre o propietario…",
 		"searchByName": "Buscar por nombre, email o contenido…",
 		"searchIdeas": "Buscar ideas…",
@@ -349,7 +330,6 @@
 		"serviceStatus": "Estado",
 		"serviceUptime": "activo",
 		"serviceViewErrors": "Ver errores",
-		"shortcutAgents": "Agentes IA",
 		"shortcutIdeas": "Ideas",
 		"shortcutIssues": "Incidencias",
 		"shortcutMessages": "Mensajes",
@@ -359,8 +339,6 @@
 		"shortcutUsers": "Usuarios",
 		"showingCount": "Mostrando {filtered} de {total}",
 		"showingOf": "Mostrando {filtered} de {total} usuarios",
-		"singleAgent": "Single Agent",
-		"singleAgentDesc": "Un único agente ejecuta la tarea completa",
 		"size": "Tamaño",
 		"skills": "Skills",
 		"status": "Estado",
@@ -386,7 +364,6 @@
 		"tabRequests": "Solicitudes",
 		"tabRoles": "Roles",
 		"tabSecurity": "Seguridad",
-		"taskAgents": "Agentes",
 		"taskDate": "Fecha",
 		"taskName": "Nombre",
 		"taskNameLabel": "Nombre de la Tarea",
@@ -544,56 +521,8 @@
 		"trafficMobile": "Móvil",
 		"trafficTablet": "Tablet",
 		"trafficOther": "Otro",
-		"visits": "visitas"
-	},
-	"agents": {
-		"agentName": "Nombre del agente",
-		"agentNamePlaceholder": "Ej: Mi asistente de código",
-		"backToList": "← Agentes",
-		"basePrompt": "Prompt base",
-		"create": "Crear agente",
-		"createAgent": "Crear agente",
-		"createFirstAgent": "Crea tu primer agente personalizado",
-		"delete": "Eliminar",
-		"edit": "Editar agente",
-		"empty": "No hay agentes configurados",
-		"execute": "Ejecutar",
-		"executeAgent": "Ejecutar: {name}",
-		"executing": "Ejecutando...",
-		"executingAgent": "Ejecutando...",
-		"executionHistory": "Historial de ejecuciones",
-		"history": "Historial",
-		"input": "Entrada",
-		"lastExecution": "Última ejecución",
-		"loadingAgents": "Cargando agentes...",
-		"memory": "Memoria",
-		"memoryBadge": "memoria",
-		"memoryDescription": "El agente recuerda conversaciones anteriores",
-		"memoryDisabled": "Memoria deshabilitada",
-		"memoryEnabled": "Memoria habilitada",
-		"name": "Nombre",
-		"newAgent": "Nuevo agente",
-		"noAgents": "No tienes agentes creados",
-		"persistentMemory": "Memoria persistente",
-		"preset": "Plantilla",
-		"presetBackend": "Backend Dev",
-		"presetBackendDesc": "APIs, bases de datos, seguridad",
-		"presetCustom": "Personalizado",
-		"presetCustomDesc": "Define tu propio prompt",
-		"presetFrontend": "Frontend Dev",
-		"presetFrontendDesc": "Especializado en React, CSS y UX",
-		"presetFullstack": "Fullstack Dev",
-		"presetFullstackDesc": "Frontend + Backend + DevOps",
-		"presetWriter": "Escritor Técnico",
-		"presetWriterDesc": "Documentación y contenido técnico",
-		"promptPlaceholder": "Describe el comportamiento del agente...",
-		"queryPlaceholder": "Escribe tu consulta al agente...",
-		"response": "Respuesta",
-		"run": "Ejecutar",
-		"subtitle": "Crea y gestiona tus asistentes inteligentes personalizados",
-		"systemPrompt": "Prompt del sistema",
-		"title": "Agentes IA",
-		"tools": "Herramientas"
+		"visits": "visitas",
+		"upload": "Archivo"
 	},
 	"apps": {
 		"active": "Activa",
@@ -672,7 +601,13 @@
 			"freeToUse": "Uso libre",
 			"placeholder": "Datos a codificar...",
 			"title": "Barcode Generator",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"barcode": "Código de barras",
+			"data": "Datos",
+			"encodedData": "Datos codificados",
+			"errorEan13": "El EAN-13 necesita 12 o 13 dígitos numéricos.",
+			"errorEmpty": "Introduce algunos datos para generar el código.",
+			"generate": "Generar código de barras"
 		},
 		"base64": {
 			"base64String": "Cadena Base64",
@@ -713,7 +648,9 @@
 			"title": "Calculadora de IMC",
 			"tool": "Herramienta",
 			"underweight": "Bajo peso",
-			"weight": "Peso (kg)"
+			"weight": "Peso (kg)",
+			"scale": "Escala de referencia",
+			"yourBmi": "Tu IMC"
 		},
 		"boxShadow": {
 			"addShadow": "Añadir sombra",
@@ -730,7 +667,9 @@
 			"title": "Generador de Box Shadow",
 			"tool": "Herramienta",
 			"x": "X",
-			"y": "Y"
+			"y": "Y",
+			"addLayer": "Añadir capa",
+			"layer": "Capa"
 		},
 		"breadcrumb": "Blog",
 		"campusPromoBadge": "Aprende",
@@ -833,7 +772,11 @@
 			"original": "Original",
 			"savings": "Ahorro",
 			"title": "Minificador de código",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"copied": "¡Copiado!",
+			"copy": "Copiar",
+			"input": "Entrada",
+			"output": "Código minificado"
 		},
 		"colorTool": {
 			"adjustRgb": "Ajustar RGB",
@@ -863,7 +806,12 @@
 			"title": "Verificador de contraste",
 			"tool": "Herramienta",
 			"wcagAA": "WCAG AA",
-			"wcagAAA": "WCAG AAA"
+			"wcagAAA": "WCAG AAA",
+			"contrastRatio": "Relación de contraste",
+			"largeText": "Texto grande",
+			"normalText": "Texto normal",
+			"previewLarge": "Vista previa (texto grande)",
+			"previewNormal": "Vista previa (texto normal)"
 		},
 		"countdownTimer": {
 			"desc": "Cuenta atrás con alarma sonora. Ideal para cocinar, ejercicios o presentaciones.",
@@ -894,7 +842,11 @@
 			"presets": "Presets",
 			"title": "Cron Builder",
 			"tool": "Herramienta",
-			"weeklyMonday": "Cada lunes"
+			"weeklyMonday": "Cada lunes",
+			"copied": "¡Copiado!",
+			"copy": "Copiar",
+			"fields": "Campos de la expresión",
+			"invalid": "Expresión cron no válida: no tiene próximas ejecuciones."
 		},
 		"cssGradient": {
 			"addStop": "Añadir stop",
@@ -913,7 +865,9 @@
 			"removeStop": "Eliminar",
 			"sunset": "Atardecer",
 			"title": "CSS Gradient Builder",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"colorStops": "Paradas de color",
+			"copy": "Copiar"
 		},
 		"designShowcase": {
 			"accent": "Acento",
@@ -1041,7 +995,14 @@
 			"sizes": "Tamaños generados",
 			"title": "Generador de Favicon",
 			"tool": "Herramienta",
-			"upload": "Arrastra una imagen o haz clic para seleccionar"
+			"upload": "Arrastra una imagen o haz clic para seleccionar",
+			"download": "Descargar",
+			"error": "No se pudo generar el favicon. Prueba con otra imagen.",
+			"infoItem1": "Usa una imagen cuadrada de al menos 512 × 512 px para que todos los tamaños se vean nítidos.",
+			"infoItem2": "Incluye el enlace al favicon y el icono de Apple touch en el <head> de tu sitio.",
+			"infoTitle": "Sobre los favicons",
+			"invalidType": "El archivo debe ser una imagen.",
+			"processing": "Generando favicons…"
 		},
 		"featured": "Destacado",
 		"filterAll": "Todos",
@@ -1071,7 +1032,8 @@
 			"freeToUse": "Uso libre",
 			"placeholder": "Escribe o pega texto aquí...",
 			"title": "Hash Generator",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"input": "Entrada"
 		},
 		"header": "Aprende, explora y construye",
 		"headerLine1": "Aprende, explora",
@@ -1086,7 +1048,12 @@
 			"placeholder": "Escribe o pega texto aquí...",
 			"reference": "Referencia de entidades",
 			"title": "HTML Entity Encoder",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"character": "Carácter",
+			"encodedText": "Texto codificado",
+			"entityCode": "Código de entidad",
+			"name": "Nombre",
+			"originalText": "Texto original"
 		},
 		"imageCompressor": {
 			"compressedSize": "Comprimido",
@@ -1100,7 +1067,12 @@
 			"reduction": "Reducción",
 			"title": "Compresor de imágenes",
 			"tool": "Herramienta",
-			"upload": "Arrastra una imagen o haz clic para seleccionar"
+			"upload": "Arrastra una imagen o haz clic para seleccionar",
+			"compressed": "Comprimida",
+			"error": "No se pudo comprimir la imagen.",
+			"invalidType": "Tipo de archivo no admitido. Sube una imagen.",
+			"original": "Original",
+			"processing": "Comprimiendo…"
 		},
 		"imageToBase64": {
 			"base64Label": "Base64",
@@ -1116,7 +1088,17 @@
 			"selectFile": "selecciona un archivo",
 			"size": "Tamaño",
 			"title": "Image → Base64",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"clear": "Limpiar",
+			"decodeBtn": "Decodificar",
+			"decodeTitle": "Decodificar Base64 a imagen",
+			"dropHere": "Suelta la imagen aquí o haz clic para seleccionarla",
+			"infoItem1": "El Base64 convierte datos binarios en texto ASCII, ideal para incrustar imágenes en HTML y CSS.",
+			"infoItem2": "La cadena Base64 ocupa aproximadamente un 33 % más que el archivo original.",
+			"infoItem3": "Todo el procesamiento ocurre en tu navegador: ninguna imagen sale de tu dispositivo.",
+			"infoTitle": "Sobre Base64",
+			"invalidBase64": "El texto no es una imagen Base64 válida.",
+			"invalidType": "Formato no admitido. Usa JPG, PNG, GIF, SVG o WebP."
 		},
 		"interactiveTool": "Herramienta interactiva",
 		"issueTracker": {
@@ -1177,7 +1159,9 @@
 			"tool": "Herramienta",
 			"unassigned": "Sin asignar",
 			"yes": "Sí",
-			"yourBoards": "Tus tableros"
+			"yourBoards": "Tus tableros",
+			"created": "Creado",
+			"noMembers": "No hay miembros disponibles."
 		},
 		"jsonCsv": {
 			"convert": "Convertir",
@@ -1192,7 +1176,10 @@
 			"output": "Salida",
 			"separator": "Separador",
 			"title": "JSON ↔ CSV",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"emptyArray": "El array JSON está vacío.",
+			"errorInvalid": "JSON no válido. Revisa la sintaxis e inténtalo de nuevo.",
+			"needHeadersAndRows": "El CSV necesita una fila de cabeceras y al menos una fila de datos."
 		},
 		"jsonFormatter": {
 			"clear": "Limpiar",
@@ -1223,7 +1210,10 @@
 			"placeholder": "Pega tu JSON aquí...",
 			"title": "JSON → TypeScript",
 			"tool": "Herramienta",
-			"type": "Type"
+			"type": "Type",
+			"errorInvalid": "JSON no válido. Revisa la sintaxis e inténtalo de nuevo.",
+			"jsonInput": "JSON de entrada",
+			"typeName": "Nombre del tipo"
 		},
 		"jsonYaml": {
 			"convert": "Convertir",
@@ -1238,7 +1228,8 @@
 			"swap": "Intercambiar",
 			"title": "JSON ↔ YAML",
 			"tool": "Herramienta",
-			"yamlToJson": "YAML → JSON"
+			"yamlToJson": "YAML → JSON",
+			"errorInvalid": "JSON o YAML no válido. Revisa la sintaxis e inténtalo de nuevo."
 		},
 		"jwtDecoder": {
 			"desc": "Decodifica tokens JWT instantáneamente.",
@@ -1253,7 +1244,12 @@
 			"signature": "Firma",
 			"subject": "Sujeto",
 			"title": "JWT Decoder",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"copied": "¡Copiado!",
+			"copy": "Copiar",
+			"expires": "Expira",
+			"invalid": "Token no válido: debe tener tres partes separadas por puntos (header.payload.signature).",
+			"pasteToken": "Pega el token JWT"
 		},
 		"lastPublished": "Último publicado",
 		"latestPosts": "Últimos artículos",
@@ -1291,7 +1287,10 @@
 			"title": "Lorem Ipsum Generator",
 			"tool": "Herramienta",
 			"words": "palabras",
-			"wordsPerParagraph": "Palabras por párrafo"
+			"wordsPerParagraph": "Palabras por párrafo",
+			"regenerate": "Regenerar",
+			"result": "Resultado",
+			"startLorem": "Empezar con «Lorem ipsum»"
 		},
 		"markdownHtml": {
 			"copied": "¡Copiado!",
@@ -1301,7 +1300,11 @@
 			"html": "HTML",
 			"markdown": "Markdown",
 			"title": "Markdown → HTML",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"htmlOutput": "HTML generado",
+			"placeholder": "Escribe aquí tu Markdown…",
+			"preview": "vista previa",
+			"syntaxGuide": "Guía rápida de sintaxis"
 		},
 		"markdownPreview": {
 			"copied": "Copiado!",
@@ -1310,7 +1313,9 @@
 			"freeToUse": "Uso libre",
 			"placeholder": "Escribe markdown aquí...",
 			"title": "Markdown Preview",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"markdown": "Markdown",
+			"preview": "Vista previa"
 		},
 		"minutesAbbr": "min",
 		"mockData": {
@@ -1326,7 +1331,9 @@
 			"records": "Registros",
 			"text": "Texto",
 			"title": "Mock Data Generator",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"categories": "Categorías",
+			"copyAll": "Copiar todo"
 		},
 		"navArticles": "Navegación entre artículos",
 		"navTools": "Navegación entre herramientas",
@@ -1450,7 +1457,12 @@
 			"tool": "Herramienta",
 			"veryStrong": "Muy fuerte",
 			"veryWeak": "Muy débil",
-			"weak": "Débil"
+			"weak": "Débil",
+			"placeholder": "Escribe una contraseña…",
+			"tip1": "Usa al menos 12 caracteres.",
+			"tip2": "Combina mayúsculas, minúsculas, números y símbolos.",
+			"tip3": "Evita palabras comunes, fechas y secuencias obvias.",
+			"tipsTitle": "Consejos para una contraseña segura"
 		},
 		"pdfEditor": {
 			"addPdf": "+ Añadir PDF",
@@ -1527,7 +1539,10 @@
 			"start": "Iniciar",
 			"title": "Pomodoro Timer",
 			"tool": "Herramienta",
-			"work": "Trabajo"
+			"work": "Trabajo",
+			"config": "Configuración",
+			"noSessions": "Sin sesiones completadas",
+			"sessions": "sesiones"
 		},
 		"publishedOn": "Publicado el",
 		"qrGenerator": {
@@ -1559,7 +1574,11 @@
 			"quantifiers": "Cuantificadores",
 			"search": "Buscar patrón...",
 			"title": "Referencia de Regex",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"copied": "¡Copiado!",
+			"copy": "Copiar",
+			"noResults": "Sin resultados para tu búsqueda.",
+			"searchPlaceholder": "Buscar patrones…"
 		},
 		"regexTester": {
 			"desc": "Prueba expresiones regulares en tiempo real. Resalta coincidencias y muestra el recuento.",
@@ -1583,7 +1602,14 @@
 			"pattern": "Patrón",
 			"testString": "Texto de prueba",
 			"title": "Regex Visualizer",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"errorInvalid": "Expresión regular no válida.",
+			"meaning": "Significado",
+			"regexPattern": "Patrón de expresión regular",
+			"structure": "Estructura",
+			"testPlaceholder": "Texto de prueba para resaltar coincidencias…",
+			"token": "Token",
+			"type": "Tipo"
 		},
 		"relatedPosts": "Artículos relacionados",
 		"result": "resultado",
@@ -1695,7 +1721,9 @@
 			"sentences": "Oraciones",
 			"title": "Contador de texto",
 			"tool": "Herramienta",
-			"words": "Palabras"
+			"words": "Palabras",
+			"clear": "Limpiar",
+			"input": "Texto"
 		},
 		"timestampConverter": {
 			"convert": "Convertir",
@@ -1725,7 +1753,9 @@
 			"tipPercent": "Propina %",
 			"title": "Calculadora de propinas",
 			"tool": "Herramienta",
-			"total": "Total"
+			"total": "Total",
+			"billAmount": "Importe de la cuenta",
+			"splitBetween": "Dividir entre"
 		},
 		"title": "Blog",
 		"toolGroup": {
@@ -1818,7 +1848,15 @@
 			"full": "Full URL",
 			"placeholder": "Pega tu URL aquí...",
 			"title": "URL Encoder/Decoder",
-			"tool": "Herramienta"
+			"tool": "Herramienta",
+			"componentEncode": "Componente (encodeURIComponent)",
+			"decoded": "Decodificado",
+			"detectedEncoded": "Parece texto codificado",
+			"detectedPlain": "Parece texto plano",
+			"encoded": "Codificado",
+			"fullEncode": "URL completa (encodeURI)",
+			"input": "Entrada",
+			"type": "Tipo"
 		},
 		"useToolLink": "Usar herramienta →",
 		"uuidGenerator": {
@@ -1855,7 +1893,20 @@
 			"title": "WiFi QR Generator",
 			"tool": "Herramienta",
 			"wep": "WEP",
-			"wpa": "WPA/WPA2"
+			"wpa": "WPA/WPA2",
+			"copyString": "Copiar cadena WiFi",
+			"hiddenNetwork": "Red oculta (SSID no visible)",
+			"howToUse": "Cómo usarlo",
+			"infoItem1": "El formato WIFI: se reconoce automáticamente al escanear con la mayoría de cámaras de móvil.",
+			"infoItem2": "Revisa la contraseña antes de compartir el QR: queda en texto dentro del código.",
+			"infoItem3": "En redes abiertas elige la opción de seguridad «ninguna» y deja la contraseña vacía.",
+			"infoTitle": "Qué debes saber",
+			"none": "Ninguna",
+			"passwordPlaceholder": "Contraseña de la red",
+			"ssidPlaceholder": "Nombre de la red (SSID)",
+			"step1": "Genera el QR con el nombre, la contraseña y el tipo de seguridad de tu red.",
+			"step2": "Imprime o muestra el código junto al router o en un lugar visible.",
+			"step3": "Escanea el QR con la cámara del móvil para conectarte sin escribir la contraseña."
 		},
 		"worldClock": {
 			"add": "Añadir",
@@ -2284,8 +2335,6 @@
 	},
 	"dashboard": {
 		"activitySummary": "Aquí tienes un resumen de tu actividad reciente.",
-		"agents": "Agentes IA",
-		"agentsConfigured": "configurados",
 		"apps": "Apps",
 		"friends": "Amigos",
 		"greetingAfternoon": "Buenas tardes",
@@ -2301,8 +2350,6 @@
 		"notificationsUnread": "sin leer",
 		"profile": "Perfil",
 		"quickAccess": "Accesos rápidos",
-		"quickAgents": "Agentes IA",
-		"quickAgentsDesc": "Crea y gestiona tus agentes",
 		"quickNotifications": "Notificaciones",
 		"quickNotificationsDesc": "Actividad reciente",
 		"quickRepos": "Repositorios",
@@ -2314,7 +2361,6 @@
 		"repositories": "Repositorios",
 		"security": "Seguridad",
 		"settings": "Configuración",
-		"sidebarAgents": "Agentes IA",
 		"sidebarApps": "Apps",
 		"sidebarCalendar": "Calendario",
 		"sidebarConfig": "Configuración",
@@ -2333,7 +2379,7 @@
 		"sidebarTasks": "Tareas",
 		"sidebarTools": "Herramientas",
 		"sidebarTricount": "Escote",
-		"subtitle": "Gestiona tus repositorios, agentes y finanzas",
+		"subtitle": "Gestiona tus repositorios y finanzas",
 		"tableAccept": "Aceptar",
 		"tableAddColumn": "Añadir columna",
 		"tableDeleteConfirm": "¿Eliminar esta tabla? Todos los datos se perderán.",
@@ -2363,7 +2409,10 @@
 		"title": "Panel de usuario",
 		"tricount": "Tricount",
 		"tricountActive": "activos",
-		"welcome": "Bienvenido de nuevo"
+		"welcome": "Bienvenido de nuevo",
+		"greeting": "{greeting}",
+		"sidebarEmpleo": "Empleo",
+		"quickEmpleoDesc": "Ofertas, candidaturas y reclutadores"
 	},
 	"errors": {
 		"forbidden": "Acceso denegado",
@@ -2812,7 +2861,6 @@
 		"preferences": "Preferencias",
 		"preferencesSection": {
 			"admin": "Mensajes de administración",
-			"agente": "Alertas de agentes IA",
 			"emailDigest": "Resumen por email",
 			"repositorio": "Actualizaciones de repositorios",
 			"sistema": "Notificaciones del sistema",
@@ -2829,7 +2877,6 @@
 		"title": "Notificaciones",
 		"type": {
 			"admin": "Admin",
-			"agente": "Agente IA",
 			"repositorio": "Repositorio",
 			"sistema": "Sistema",
 			"tricount": "Escote"
@@ -2851,8 +2898,6 @@
 		"quickActions": "Acciones rápidas",
 		"saveError": "Error al actualizar el perfil",
 		"saveSuccess": "Perfil actualizado correctamente",
-		"serviceAgents": "Agentes IA",
-		"serviceAgentsDesc": "Orquesta agentes IA",
 		"serviceFriends": "Amigos",
 		"serviceFriendsDesc": "Sistema de amigos",
 		"serviceNotifications": "Notificaciones",
@@ -2870,7 +2915,9 @@
 		"title": "Mi perfil",
 		"viewAll": "Ver todos",
 		"website": "Sitio web",
-		"contentTitle": "Contenido del portfolio"
+		"contentTitle": "Contenido del portfolio",
+		"serviceEmpleo": "Empleo privado",
+		"serviceEmpleoDesc": "Tu búsqueda: ofertas, candidaturas y contactos"
 	},
 	"repositories": {
 		"accessToken": "Token de acceso (opcional — para repos privados)",
@@ -3102,7 +3149,11 @@
 		"twoFactor": "Autenticación de dos factores",
 		"updatePassword": "Actualizar contraseña",
 		"uploadAvatar": "Subir avatar",
-		"websitePlaceholder": "https://tuportfolio.com"
+		"websitePlaceholder": "https://tuportfolio.com",
+		"justNow": "Ahora",
+		"logoutAll": "Cerrar todas las demás sesiones",
+		"noSessions": "No hay sesiones activas",
+		"sessionsError": "Error al cargar sesiones"
 	},
 	"theme": {
 		"dark": "Modo oscuro",

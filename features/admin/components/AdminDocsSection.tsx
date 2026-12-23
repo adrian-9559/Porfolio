@@ -1,15 +1,14 @@
 import { useState } from "react";
 
-import { DatabaseDiagram } from "@/components/docs/DatabaseDiagram";
-import { AppFlowDiagram } from "@/components/docs/AppFlowDiagram";
-
 import {
   AdminPageHeader,
   AdminPanel,
   AdminEmptyState,
   AdminFilterChip,
 } from "./AdminShell";
-import { SearchInput } from "./AdminShared";
+
+import { DatabaseDiagram } from "@/components/docs/DatabaseDiagram";
+import { AppFlowDiagram } from "@/components/docs/AppFlowDiagram";
 
 // ── Endpoint Explorer data ────────────────────────────────────────────────────
 
@@ -858,22 +857,6 @@ const ENDPOINTS: Endpoint[] = [
   },
   {
     method: "GET",
-    path: "/admin/agents",
-    summary: "All agents",
-    auth: true,
-    roles: ["admin"],
-    module: "admin",
-  },
-  {
-    method: "DELETE",
-    path: "/admin/agents/:id",
-    summary: "Delete any agent",
-    auth: true,
-    roles: ["admin"],
-    module: "admin",
-  },
-  {
-    method: "GET",
     path: "/admin/workflows",
     summary: "All workflows",
     auth: true,
@@ -1272,8 +1255,8 @@ export function AdminDocsSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Documentación"
         description={`${ENDPOINTS.length} endpoints · 20 módulos · referencia técnica completa`}
+        title="Documentación"
       />
 
       <div className="admin-tabs">
