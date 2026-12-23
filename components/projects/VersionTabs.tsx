@@ -35,6 +35,13 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
 
   if (!version) return null;
 
+  // Comparativa: etiquetas de stats presentes en TODAS las versiones
+  const comparisonLabels = (versions[0]?.stats ?? [])
+    .map((s) => s.label)
+    .filter((label) =>
+      versions.every((v) => v.stats?.some((s) => s.label === label)),
+    );
+
   const tabId = `version-tab-${active}`;
   const panelId = `version-panel-${active}`;
 
@@ -70,6 +77,13 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
               onClick={() => setActive(i)}
             >
               <span className="text-sm font-black">{v.label}</span>
+              {v.date && (
+                <span
+                  className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-white/75" : "text-[var(--text-muted)]"}`}
+                >
+                  {v.date}
+                </span>
+              )}
               {v.platform && (
                 <span
                   className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-white/75" : "text-[var(--text-muted)]"}`}
@@ -81,6 +95,80 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
           );
         })}
       </div>
+
+      {/* Comparativa entre versiones (métricas de cada rama) */}
+      {comparisonLabels.length > 0 && (
+        <figure className="mb-6 overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <caption className="px-4 pb-1 pt-4 text-left text-xs font-black uppercase tracking-wider text-[var(--text-muted)]">
+              {`Comparativa ${projectTitle} por versión`}
+            </caption>
+            <thead>
+              <tr className="border-b border-[var(--border-default)]">
+                <th
+                  className="px-4 py-2 text-xs font-semibold text-[var(--text-muted)]"
+                  scope="col"
+                >
+                  Métrica
+                </th>
+                {versions.map((v, i) => (
+                  <th
+                    key={`${v.label}-head-${i}`}
+                    className={`px-4 py-2 text-xs font-black ${i === active ? "text-[var(--accent)]" : "text-[var(--text-primary)]"}`}
+                    scope="col"
+                  >
+                    {v.label}
+                    {v.date ? (
+                      <span className="block font-semibold text-[var(--text-muted)]">
+                        {v.date}
+                      </span>
+                    ) : null}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparisonLabels.map((label) => (
+                <tr
+                  key={label}
+                  className="border-b border-[var(--border-default)] last:border-0"
+                >
+                  <th
+                    className="px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)]"
+                    scope="row"
+                  >
+                    {label}
+                  </th>
+                  {versions.map((v, i) => (
+                    <td
+                      key={`${v.label}-${label}-${i}`}
+                      className={`px-4 py-2.5 font-semibold ${i === active ? "text-[var(--accent)]" : "text-[var(--text-primary)]"}`}
+                    >
+                      {v.stats?.find((s) => s.label === label)?.value ?? "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr className="border-b border-[var(--border-default)] last:border-0">
+                <th
+                  className="px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)]"
+                  scope="row"
+                >
+                  Rama git
+                </th>
+                {versions.map((v, i) => (
+                  <td
+                    key={`${v.label}-branch-${i}`}
+                    className={`px-4 py-2.5 font-mono text-xs font-semibold ${i === active ? "text-[var(--accent)]" : "text-[var(--text-primary)]"}`}
+                  >
+                    {v.branch ?? "—"}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </figure>
+      )}
 
       {/* Panel de la versión */}
       <div
@@ -168,6 +256,15 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
                 {version.platform}
               </span>
             )}
+            {version.appVersion && (
+              <span className="ds-badge">app {version.appVersion}</span>
+            )}
+            {version.period && (
+              <span className="ds-badge">{version.period}</span>
+            )}
+            {version.branch && (
+              <span className="ds-badge font-mono">{version.branch}</span>
+            )}
           </div>
 
           <h3
@@ -180,35 +277,141 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
             {version.motivation}
           </p>
 
-          <ul className="mt-5 space-y-2.5">
-            {version.changes.map((change) => (
-              <li
-                key={change}
-                className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+          {version.stats && version.stats.length > 0 && (
+            <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {version.stats.map((s) => (
+                <div
+                  key={s.label}
+                  className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2.5"
                 >
-                  <path
-                    d="M5 13l4 4L19 7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2.5}
-                  />
-                </svg>
-                <span>{change}</span>
-              </li>
-            ))}
-          </ul>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                    {s.label}
+                  </dt>
+                  <dd className="mt-0.5 text-base font-black text-[var(--text-primary)]">
+                    {s.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          {version.sections && version.sections.length > 0 ? (
+            <div className="mt-6 space-y-6">
+              {version.sections.map((section) => (
+                <div key={section.heading}>
+                  <h4 className="text-sm font-black uppercase tracking-wide text-[var(--text-primary)]">
+                    {section.heading}
+                  </h4>
+                  <ul className="mt-3 space-y-2.5">
+                    {section.items.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M5 13l4 4L19 7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2.5}
+                          />
+                        </svg>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ul className="mt-5 space-y-2.5">
+              {version.changes.map((change) => (
+                <li
+                  key={change}
+                  className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M5 13l4 4L19 7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.5}
+                    />
+                  </svg>
+                  <span>{change}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {version.stackDelta && (
             <p className="mt-5 inline-block rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)]">
               {version.stackDelta}
             </p>
+          )}
+
+          {version.notes && version.notes.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+              <h4 className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">
+                Notas y limitaciones
+              </h4>
+              <ul className="mt-2.5 space-y-2">
+                {version.notes.map((note) => (
+                  <li
+                    key={note}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                    />
+                    <span>{note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {version.links && version.links.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {version.links.map((link) => (
+                <a
+                  key={link.href}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
+                  href={link.href}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M7 17L17 7M9 7h8v8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2.5}
+                    />
+                  </svg>
+                  {link.label}
+                </a>
+              ))}
+            </div>
           )}
         </div>
       </div>
