@@ -22,6 +22,7 @@ import {
   type Publication,
   type SourceLink,
 } from "@/lib/publications";
+import { PUBLICATION_COMPONENTS } from "@/components/publications/PublicationBody";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
@@ -58,6 +59,29 @@ export default function NuevaPublicacionPage() {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const insertSnippet = (snippet: string) => {
+    const insertion = `\n\n${snippet}\n`;
+    const el = bodyRef.current;
+
+    if (!el) {
+      setBody((prev) => prev + insertion);
+
+      return;
+    }
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? body.length;
+
+    setBody(body.slice(0, start) + insertion + body.slice(end));
+    requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + insertion.length;
+
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
   const [tokenName, setTokenName] = useState("muse");
   const [newToken, setNewToken] = useState("");
 
@@ -356,13 +380,42 @@ export default function NuevaPublicacionPage() {
                 </span>
               </label>
 
+              <div>
+                <span className={labelCls}>Componentes para el cuerpo</span>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {PUBLICATION_COMPONENTS.map((c) => (
+                    <button
+                      key={c.name}
+                      className="ds-btn-secondary rounded-full px-3 py-1.5 text-xs font-semibold"
+                      title={c.description}
+                      type="button"
+                      onClick={() => insertSnippet(c.snippet)}
+                    >
+                      + {c.name}
+                    </button>
+                  ))}
+                </div>
+                <span className="mt-1.5 block font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                  Cada botón inserta su sintaxis en el cuerpo, en el cursor.{" "}
+                  <a
+                    className="font-semibold text-[var(--accent)] hover:underline no-underline"
+                    href="/publicaciones/guia"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Ver guía completa de componentes y tecnologías →
+                  </a>
+                </span>
+              </div>
+
               <label className={labelCls}>
                 {t("publications.bodyLabel")}
                 <textarea
+                  ref={bodyRef}
                   required
                   className={`${inputCls} mt-1.5 font-mono text-xs`}
-                  maxLength={20000}
-                  rows={10}
+                  maxLength={60000}
+                  rows={14}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                 />
