@@ -24,6 +24,7 @@ const ROOT_PREFIXES = new Set([
   "notifications",
   "contact",
   "publications",
+  "empleo",
   "api-keys",
   "admin",
   "health",
