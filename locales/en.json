@@ -3362,7 +3362,9 @@
 		"linkedInPost": "LinkedIn post",
 		"allTags": "All",
 		"tagPage": "Posts tagged",
-		"guideLink": "Component guide for authors"
+		"guideLink": "Component guide for authors",
+		"sessionLabel": "Current session",
+		"noRoles": "no roles"
 	},
 	"empleo": {
 		"badge": "Jobs (private)",
