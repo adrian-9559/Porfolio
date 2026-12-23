@@ -125,8 +125,8 @@ Formación (tarjetas en About, `home.edu*`): **42 Common Core** (2025—), **DAW
 ## 5. CV descargable
 
 - Español: `public/cv/Adrian_Escribano_CV.pdf` (una página, optimizado para sistemas de selección).
-- Inglés: `public/cv/Adrian_Escribano_CV_EN.pdf` — el botón del Hero lo detecta por locale (`useT().locale`): si la interfaz está en inglés, hace `HEAD` a la ruta EN y la descarga si existe; si no, cae al español. Para publicar la versión EN basta soltar el PDF con ese nombre exacto.
-- Hay también `CV-Adrian-Escribano-Perez.pdf` (versión anterior en español); la canónica del botón es `Adrian_Escribano_CV.pdf`.
+- Inglés: `public/cv/Adrian_Escribano_CV_EN.pdf`, también de una página.
+- Al pulsar «Descargar CV» (Hero) o «Descargar CV en PDF» (`/CV`), se abre `components/CvDownloadModal.tsx` preguntando el idioma; cada opción descarga su PDF con el nombre `CV-Adrian-Escribano-Perez.pdf` (ES) o `CV-Adrian-Escribano-Perez-EN.pdf` (EN). Para actualizar: sustituir los dos ficheros en `public/cv/` con esos nombres canónicos, sin tocar código.
 
 ## 6. Internacionalización (ES/EN)
 

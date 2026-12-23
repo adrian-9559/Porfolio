@@ -57,5 +57,5 @@ npm run build                                                  # tsc (debe pasar
 - **Login v3/v4 de Partimos en dev**: entrar a `/auth/login` dispara «Maximum update depth» en expo-router (sincronización de navegación). En su día se rodeó neutralizando guard+gate solo en un worktree temporal (nunca commitear esos parches); la home/grupos funcionan con sesión persistida.
 - **API key cruzada**: si `/api/*` devuelve 401 «Invalid API key», la clave del front no coincide con la del backend (p. ej. tras rotarla en Render). El BFF inyecta la del servidor: corregir en env del despliegue, no en cliente.
 - **Proxy**: ruta raíz nueva ⇒ añadir su prefijo a `ROOT_PREFIXES` en `pages/api/[[...slug]].ts` o el front recibirá 404.
-- **CV**: español en `public/cv/Adrian_Escribano_CV.pdf`; el botón del Hero descarga la EN (`Adrian_Escribano_CV_EN.pdf`) solo si el fichero existe (HEAD con fallback). No inventar el fichero EN.
+- **CV**: `public/cv/Adrian_Escribano_CV.pdf` (ES) y `public/cv/Adrian_Escribano_CV_EN.pdf` (EN). El Hero y `/CV` abren `CvDownloadModal` para elegir idioma; las descargas se llaman `CV-Adrian-Escribano-Perez.pdf` / `…-EN.pdf`. Actualizar = sustituir esos dos PDF.
 - **Fechas DAW**: sep 2022 – jul 2024 («2022 — 2024» en la web). Son correctas, no tocar.

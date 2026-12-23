@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Link from "next/link";
 import { Envelope, LogoLinkedin } from "@gravity-ui/icons";
 
@@ -7,6 +8,7 @@ import { ExperienceSection } from "@/components/experience-section";
 import { educationData } from "@/lib/education/data";
 import { siteConfig } from "@/config/site";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import CvDownloadModal from "@/components/CvDownloadModal";
 
 const statDefs = [
   {
@@ -94,6 +96,7 @@ const topSkills = [
 
 export default function ResumePage() {
   const { t } = useT();
+  const [cvModalOpen, setCvModalOpen] = useState(false);
 
   return (
     <DefaultLayout
@@ -142,13 +145,13 @@ export default function ResumePage() {
             </ScrollReveal>
             <ScrollReveal delay={300}>
               <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">
-                <a
+                <button
                   className="rainbow-btn px-7 py-3 text-sm font-semibold no-underline"
-                  download="Adrian_Escribano_CV.pdf"
-                  href="/cv/Adrian_Escribano_CV.pdf"
+                  type="button"
+                  onClick={() => setCvModalOpen(true)}
                 >
                   {t("cv.downloadBtn")}
-                </a>
+                </button>
                 <Link
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white dark:bg-[#111116] border border-black/10 dark:border-white/10 text-[#1d1d1f] dark:text-white font-semibold text-sm hover:shadow-md transition-all no-underline"
                   href={siteConfig.links.linkedin}
@@ -376,6 +379,11 @@ export default function ResumePage() {
           </ScrollReveal>
         </div>
       </div>
+
+      <CvDownloadModal
+        open={cvModalOpen}
+        onClose={() => setCvModalOpen(false)}
+      />
     </DefaultLayout>
   );
 }

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useT } from "@/hooks/useT";
 import { siteConfig } from "@/config/site";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import CvDownloadModal from "@/components/CvDownloadModal";
 
 const HeroScene = lazy(() =>
   import("./hero/HeroScene").then((m) => ({ default: m.HeroScene })),
@@ -20,7 +21,7 @@ const TITLES = [
 ];
 
 export default function Hero() {
-  const { t, locale } = useT();
+  const { t } = useT();
   const [titleIdx, setTitleIdx] = useState(0);
   const [displayed, setDisplayed] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -29,6 +30,7 @@ export default function Hero() {
   const glowRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [cvModalOpen, setCvModalOpen] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,27 +92,6 @@ export default function Hero() {
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const handleDownloadCV = async () => {
-    let file = "/cv/Adrian_Escribano_CV.pdf";
-
-    if (locale === "en") {
-      try {
-        const res = await fetch("/cv/Adrian_Escribano_CV_EN.pdf", {
-          method: "HEAD",
-        });
-
-        if (res.ok) file = "/cv/Adrian_Escribano_CV_EN.pdf";
-      } catch {}
-    }
-    const link = document.createElement("a");
-
-    link.href = file;
-    link.download = file.split("/").pop() ?? "Adrian_Escribano_CV.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const parallaxSlow = scrollY * 0.3;
 
@@ -238,7 +219,7 @@ export default function Hero() {
                 aria-label={t("hero.downloadCV")}
                 className="ds-btn-icon !w-11 !h-11 !rounded-full"
                 variant="ghost"
-                onPress={handleDownloadCV}
+                onPress={() => setCvModalOpen(true)}
               >
                 <ArrowShapeDownToLine
                   className="w-4 h-4"
@@ -321,6 +302,11 @@ export default function Hero() {
           </Link>
         </ScrollReveal>
       </div>
+
+      <CvDownloadModal
+        open={cvModalOpen}
+        onClose={() => setCvModalOpen(false)}
+      />
     </section>
   );
 }
