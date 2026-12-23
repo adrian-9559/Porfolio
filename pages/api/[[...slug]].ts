@@ -30,7 +30,27 @@ const ROOT_PREFIXES = new Set([
   "health",
 ]);
 
-export const config = { api: { bodyParser: false } };
+// maxDuration 60: el backend (Render free) se duerme tras ~15 min sin
+// tráfico y tarda 30-50 s en despertar. Con el límite por defecto de la
+// plataforma (10 s) Vercel mataba esta función (504
+// FUNCTION_INVOCATION_TIMEOUT) antes de que el backend respondiera.
+export const config = { api: { bodyParser: false }, maxDuration: 60 };
+
+/** fetch con timeout propio: permite reintentar dentro de la misma invocación. */
+async function fetchWithTimeout(
+  target: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(target, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** Re-emit a backend Set-Cookie on the frontend origin (same-site, httpOnly). */
 function rewriteCookie(setCookie: string): string {
@@ -105,7 +125,7 @@ export default async function handler(
     if (API_KEY) headers["x-api-key"] = API_KEY;
 
     const hasBody = body.length > 0;
-    const resp = await fetch(target, {
+    const fetchInit: RequestInit = {
       method: req.method,
       headers,
       ...(hasBody
@@ -116,7 +136,33 @@ export default async function handler(
           ? { body }
           : {}),
       redirect: "manual",
-    });
+    };
+
+    // Backend dormido (cold start de Render): el primer intento agota su
+    // timeout mientras la instancia despierta; el reintento ya la encuentra
+    // arriba. Solo reintentamos métodos seguros (GET/HEAD/OPTIONS): en
+    // POST/PATCH un reintento ciego podría duplicar la escritura.
+    const safeMethod =
+      req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+    const attempts = safeMethod ? 2 : 1;
+    let resp: Response | undefined;
+    let lastError: unknown;
+
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        resp = await fetchWithTimeout(
+          target,
+          fetchInit,
+          safeMethod ? 28_000 : 55_000,
+        );
+        break;
+      } catch (err) {
+        lastError = err;
+        if (attempt < attempts) await new Promise((r) => setTimeout(r, 1_500));
+      }
+    }
+
+    if (!resp) throw lastError ?? new Error("Backend unreachable");
 
     const respBody = new Uint8Array(await resp.arrayBuffer());
 
