@@ -23,11 +23,15 @@ import {
   MODALITIES,
   fetchApplications,
   fetchOffers,
+  createChip,
+  deleteChip,
+  fetchChips,
   fetchRecruiters,
   updateApplication,
   updateOffer,
   updateRecruiter,
   type JobApplication,
+  type EmpleoChip,
   type JobOffer,
   type RecruiterContact,
 } from "@/lib/empleo";
@@ -71,6 +75,8 @@ export default function EmpleoPage() {
   const [offers, setOffers] = useState<JobOffer[]>([]);
   const [apps, setApps] = useState<JobApplication[]>([]);
   const [recs, setRecs] = useState<RecruiterContact[]>([]);
+  const [chips, setChips] = useState<EmpleoChip[]>([]);
+  const [chipName, setChipName] = useState("");
   const [query, setQuery] = useState("");
   const [offerFilter, setOfferFilter] = useState("");
   const [appFilter, setAppFilter] = useState("");
@@ -121,15 +127,17 @@ export default function EmpleoPage() {
 
   const loadAll = async () => {
     try {
-      const [o, a, r] = await Promise.all([
+      const [o, a, r, ch] = await Promise.all([
         fetchOffers(),
         fetchApplications(),
         fetchRecruiters(),
+        fetchChips().catch(() => [] as EmpleoChip[]),
       ]);
 
       setOffers(o);
       setApps(a);
       setRecs(r);
+      setChips(ch);
       setFormError("");
     } catch {
       setFormError(t("empleo.errorLoad"));
@@ -207,6 +215,9 @@ export default function EmpleoPage() {
       (!appFilter || a.status === appFilter) &&
       matches([a.company, a.role_title, a.source, a.notes]),
   );
+  const chipNames = [
+    ...new Set([...chips.map((c) => c.name), ...SOURCE_SUGGESTIONS]),
+  ];
   const visibleRecs = recs.filter((r) =>
     matches([r.name, r.company, r.channel, r.request, r.notes]),
   );
@@ -507,6 +518,7 @@ export default function EmpleoPage() {
                     <input
                       required
                       className={`${inputCls} mt-1`}
+                      list="src-list"
                       value={oCompany}
                       onChange={(e) => setOCompany(e.target.value)}
                     />
@@ -846,6 +858,7 @@ export default function EmpleoPage() {
                     <input
                       required
                       className={`${inputCls} mt-1`}
+                      list="src-list"
                       value={aCompany}
                       onChange={(e) => setACompany(e.target.value)}
                     />
@@ -1049,6 +1062,7 @@ export default function EmpleoPage() {
                     <input
                       required
                       className={`${inputCls} mt-1`}
+                      list="src-list"
                       value={rCompany}
                       onChange={(e) => setRCompany(e.target.value)}
                     />
@@ -1176,8 +1190,70 @@ export default function EmpleoPage() {
               </div>
             </section>
 
+            <section className="ds-card mt-12 p-6">
+              <h2 className="text-lg font-black text-[var(--text-primary)]">
+                {t("empleo.chipsTitle")}
+              </h2>
+              <form
+                className="mt-4 flex flex-wrap gap-2"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!chipName.trim()) return;
+                  try {
+                    await createChip(chipName.trim());
+                    setChipName("");
+                    setNotice(t("empleo.createdOk"));
+                    void loadAll();
+                  } catch {
+                    setFormError(t("empleo.errorLoad"));
+                  }
+                }}
+              >
+                <input
+                  className={`${inputCls} max-w-xs flex-1`}
+                  placeholder={t("empleo.chipsPlaceholder")}
+                  value={chipName}
+                  onChange={(e) => setChipName(e.target.value)}
+                />
+                <button
+                  className="ds-btn-primary px-4 py-2.5 text-sm font-semibold !rounded-full"
+                  type="submit"
+                >
+                  + {t("empleo.chipsAdd")}
+                </button>
+              </form>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {chipNames.map((name) => {
+                  const found = chips.find((c) => c.name === name);
+
+                  return (
+                    <span
+                      key={name}
+                      className="ds-badge inline-flex items-center gap-1.5"
+                    >
+                      {name}
+                      {found && (
+                        <button
+                          aria-label={`${t("empleo.delete")} ${name}`}
+                          className="font-black text-red-500 hover:opacity-70"
+                          type="button"
+                          onClick={() =>
+                            void deleteChip(found.id)
+                              .then(() => void loadAll())
+                              .catch(() => setFormError(t("empleo.errorLoad")))
+                          }
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            </section>
+
             <datalist id="src-list">
-              {SOURCE_SUGGESTIONS.map((s) => (
+              {chipNames.map((s) => (
                 <option key={s} value={s} />
               ))}
             </datalist>

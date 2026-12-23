@@ -154,3 +154,17 @@ export const SOURCE_SUGGESTIONS = [
   "KPMG",
   "Web empresa",
 ];
+
+export interface EmpleoChip {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
+export const fetchChips = () => apiJson<EmpleoChip[]>("/empleo/chips");
+export const createChip = (name: string) =>
+  apiJson<EmpleoChip>("/empleo/chips", {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+export const deleteChip = (id: string) => del(`/empleo/chips/${id}`);
