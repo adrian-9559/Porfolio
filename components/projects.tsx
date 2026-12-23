@@ -141,7 +141,7 @@ export default function Projects({
   );
 
   return (
-    <section className="relative w-full" id="projects">
+    <section className="relative w-full scroll-mt-28" id="projects">
       <div className="space-y-10">
         <ScrollReveal>
           <div className="space-y-2 text-center">
