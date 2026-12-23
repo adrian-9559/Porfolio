@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useLocaleStore } from "@/store/localeStore";
 import { fontMono, fontSans } from "@/config/fonts";
 import "@/styles/globals.css";
+import "highlight.js/styles/github-dark-dimmed.css";
 
 // ── Core Web Vitals tracking (production only) ──────────────────────────────
 export function reportWebVitals(metric: any) {

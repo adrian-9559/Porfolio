@@ -1,17 +1,22 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
 
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import { fetchPublications, type Publication } from "@/lib/publications";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import PublicationCard from "@/components/PublicationCard";
 
 export default function PublicacionesPage() {
-  const { t, locale } = useT();
+  const { t } = useT();
+  const router = useRouter();
   const [posts, setPosts] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const activeTag =
+    typeof router.query.tag === "string" ? router.query.tag : "";
 
   useEffect(() => {
     let alive = true;
@@ -32,11 +37,24 @@ export default function PublicacionesPage() {
     };
   }, []);
 
-  const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const tags = useMemo(() => {
+    const set = new Set<string>();
+
+    posts.forEach((p) => p.tags.forEach((tg) => set.add(tg)));
+
+    return [...set].sort();
+  }, [posts]);
+
+  const visible = activeTag
+    ? posts.filter((p) => p.tags.includes(activeTag))
+    : posts;
+
+  const chipCls = (active: boolean) =>
+    `rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors no-underline ${
+      active
+        ? "bg-[var(--accent)] text-white"
+        : "border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
+    }`;
 
   return (
     <DefaultLayout>
@@ -51,7 +69,7 @@ export default function PublicacionesPage() {
               {t("publications.badge")}
             </span>
             <h1
-              className="text-4xl md:text-5xl font-black text-[var(--text-primary)]"
+              className="text-4xl font-black text-[var(--text-primary)] md:text-5xl"
               style={{ letterSpacing: "-0.03em" }}
             >
               {t("publications.title")}
@@ -62,11 +80,28 @@ export default function PublicacionesPage() {
           </div>
         </ScrollReveal>
 
-        <div className="mt-12 space-y-6">
+        {tags.length > 0 && (
+          <div className="mt-10 flex flex-wrap justify-center gap-2">
+            <a className={chipCls(!activeTag)} href="/publicaciones">
+              {t("publications.allTags")}
+            </a>
+            {tags.map((tag) => (
+              <a
+                key={tag}
+                className={chipCls(activeTag === tag)}
+                href={`/publicaciones/etiqueta/${encodeURIComponent(tag)}`}
+              >
+                {tag}
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 space-y-6">
           {loading && (
             <div aria-busy="true" className="space-y-6">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="ds-card p-6 animate-pulse">
+                <div key={i} className="ds-card animate-pulse p-6">
                   <div className="h-5 w-1/3 rounded bg-[var(--bg-surface)]" />
                   <div className="mt-4 h-4 w-full rounded bg-[var(--bg-surface)]" />
                   <div className="mt-2 h-4 w-2/3 rounded bg-[var(--bg-surface)]" />
@@ -81,43 +116,15 @@ export default function PublicacionesPage() {
             </p>
           )}
 
-          {!loading && !error && posts.length === 0 && (
+          {!loading && !error && visible.length === 0 && (
             <p className="ds-card p-8 text-center text-sm text-[var(--text-secondary)]">
               {t("publications.empty")}
             </p>
           )}
 
-          {posts.map((post, i) => (
+          {visible.map((post, i) => (
             <ScrollReveal key={post.id} delay={Math.min(i * 80, 240)}>
-              <article className="ds-card p-6 md:p-8">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  {dateFmt.format(new Date(post.published_at))}
-                </p>
-                <h2 className="mt-2 text-xl font-black text-[var(--text-primary)] md:text-2xl">
-                  {post.title}
-                </h2>
-                {post.image_url && (
-                  <img
-                    alt=""
-                    className="mt-4 w-full rounded-xl object-cover"
-                    loading="lazy"
-                    src={post.image_url}
-                  />
-                )}
-                <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--text-secondary)]">
-                  {post.body}
-                </p>
-                {post.linkedin_url && (
-                  <a
-                    className="ds-btn-primary mt-5 inline-flex px-5 py-2.5 text-sm font-semibold !rounded-full no-underline"
-                    href={post.linkedin_url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {t("publications.readOnLinkedin")}
-                  </a>
-                )}
-              </article>
+              <PublicationCard post={post} />
             </ScrollReveal>
           ))}
         </div>

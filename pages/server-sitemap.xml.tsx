@@ -25,7 +25,25 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const guidePages = getGuides().map((g) => `/docs/guias/${g.slug}`);
   const projectPages = getProjectSlugs().map((slug) => `/projects/${slug}`);
 
-  const allUrls = [...staticPages, ...docPages, ...guidePages, ...projectPages];
+  const publicationPages: string[] = ["/publicaciones"];
+  try {
+    const backend = (process.env.BACKEND_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
+    const key = process.env.BACKEND_API_KEY ?? process.env.API_KEY ?? "";
+    const r = await fetch(`${backend}/publications`, {
+      headers: key ? { "X-API-Key": key } : {},
+    });
+    const json = (await r.json().catch(() => null)) as {
+      data?: { slug: string; tags?: string[] }[];
+    } | null;
+    const tags = new Set<string>();
+    for (const p of json?.data ?? []) {
+      if (p.slug) publicationPages.push(`/publicaciones/${p.slug}`);
+      (p.tags ?? []).forEach((tg) => tags.add(tg));
+    }
+    tags.forEach((tg) => publicationPages.push(`/publicaciones/etiqueta/${encodeURIComponent(tg)}`));
+  } catch {}
+
+  const allUrls = [...staticPages, ...docPages, ...guidePages, ...projectPages, ...publicationPages];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

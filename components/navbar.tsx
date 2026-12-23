@@ -80,7 +80,7 @@ export const Navbar = () => {
             {siteConfig.navItems.map((item) => {
               const active =
                 pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href));
+                (item.href !== "/" && !!pathname && pathname.startsWith(item.href));
 
               return (
                 <Link
@@ -184,7 +184,7 @@ export const Navbar = () => {
             {siteConfig.navMenuItems.map((item) => {
               const active =
                 pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(item.href));
+                (item.href !== "/" && !!pathname && pathname.startsWith(item.href));
 
               return (
                 <Link
