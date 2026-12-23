@@ -196,7 +196,7 @@ export default function Hero() {
               color: "var(--text-primary)",
             }}
           >
-            <span className="block ds-gradient-text min-h-[1.2em]">
+            <span className="block ds-gradient-text h-[2.08em]">
               {displayed}
               <span className="inline-block w-[3px] h-[0.9em] bg-current ml-0.5 animate-pulse align-middle" />
             </span>
