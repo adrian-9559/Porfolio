@@ -2837,9 +2837,9 @@
 		"edit": "Edit profile",
 		"editProfile": "Edit profile",
 		"fullName": "Full name",
-		"greeting": "Hi, {name} 👋",
+		"greeting": "Hi, {name}",
 		"location": "Location",
-		"memberSince": "📅 Member since {year}",
+		"memberSince": "Member since {year}",
 		"panelBtn": "Panel",
 		"quickActions": "Quick actions",
 		"saveError": "Failed to update profile",
@@ -2861,8 +2861,9 @@
 		"statTools": "Tools",
 		"statTutorials": "Tutorials",
 		"title": "My profile",
-		"viewAll": "View all →",
-		"website": "Website"
+		"viewAll": "View all",
+		"website": "Website",
+		"contentTitle": "Portfolio content"
 	},
 	"repositories": {
 		"accessToken": "Access token (optional — for private repos)",
