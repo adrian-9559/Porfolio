@@ -1,38 +1,65 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import {
   canPublish,
+  createApiToken,
   createPublication,
   deletePublication,
   fetchMe,
   fetchPublications,
+  listApiTokens,
   loginPublisher,
+  revokeApiToken,
+  slugify,
+  updatePublication,
+  uploadCover,
+  type ApiToken,
   type MeUser,
   type Publication,
+  type SourceLink,
 } from "@/lib/publications";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]";
 
 export default function NuevaPublicacionPage() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [me, setMe] = useState<MeUser | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [posts, setPosts] = useState<Publication[]>([]);
+  const [tokens, setTokens] = useState<ApiToken[]>([]);
+
+  // Formulario
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const slugTouched = useRef(false);
+  const [excerpt, setExcerpt] = useState("");
   const [body, setBody] = useState("");
   const [link, setLink] = useState("");
-  const [image, setImage] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [imageSrcset, setImageSrcset] = useState("");
+  const [tagsStr, setTagsStr] = useState("");
+  const [sources, setSources] = useState<SourceLink[]>([]);
+  const [series, setSeries] = useState("");
+  const [status, setStatus] = useState<"draft" | "published">("published");
+  const [publishedAt, setPublishedAt] = useState("");
+  const [pinned, setPinned] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [tokenName, setTokenName] = useState("muse");
+  const [newToken, setNewToken] = useState("");
 
   const loadPosts = useCallback(async () => {
     try {
@@ -42,12 +69,24 @@ export default function NuevaPublicacionPage() {
     }
   }, []);
 
+  const loadTokens = useCallback(async () => {
+    try {
+      setTokens(await listApiTokens());
+    } catch {
+      setTokens([]);
+    }
+  }, []);
+
   useEffect(() => {
     fetchMe()
       .then((u) => setMe(u))
       .finally(() => setChecking(false));
     void loadPosts();
   }, [loadPosts]);
+
+  useEffect(() => {
+    if (canPublish(me)) void loadTokens();
+  }, [me, loadTokens]);
 
   const allowed = canPublish(me);
 
@@ -63,7 +102,67 @@ export default function NuevaPublicacionPage() {
     }
   };
 
-  const onPublish = async (e: React.FormEvent) => {
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setSlug("");
+    slugTouched.current = false;
+    setExcerpt("");
+    setBody("");
+    setLink("");
+    setImageUrl("");
+    setImageSrcset("");
+    setTagsStr("");
+    setSources([]);
+    setSeries("");
+    setStatus("published");
+    setPublishedAt("");
+    setPinned(false);
+  };
+
+  const onTitleChange = (v: string) => {
+    setTitle(v);
+    if (!slugTouched.current) setSlug(slugify(v));
+  };
+
+  const startEdit = (post: Publication) => {
+    setEditingId(post.id);
+    setTitle(post.title);
+    setSlug(post.slug);
+    slugTouched.current = true;
+    setExcerpt(post.excerpt ?? "");
+    setBody(post.body);
+    setLink(post.linkedin_url ?? "");
+    setImageUrl(post.image_url ?? "");
+    setImageSrcset(post.image_srcset ?? "");
+    setTagsStr(post.tags.join(", "));
+    setSources(post.sources ?? []);
+    setSeries(post.series ?? "");
+    setStatus(post.status);
+    setPublishedAt(post.published_at ? post.published_at.slice(0, 16) : "");
+    setPinned(post.pinned);
+    setNotice("");
+    setFormError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const onUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setUploading(true);
+    setFormError("");
+    try {
+      const up = await uploadCover(file);
+
+      setImageUrl(up.url);
+      setImageSrcset(up.srcset);
+    } catch {
+      setFormError(t("publications.errorLoad"));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
     setNotice("");
@@ -72,19 +171,39 @@ export default function NuevaPublicacionPage() {
 
       return;
     }
+    const payload = {
+      title: title.trim(),
+      body: body.trim(),
+      excerpt: excerpt.trim() || undefined,
+      linkedin_url: link.trim() || undefined,
+      image_url: imageUrl.trim() || undefined,
+      image_srcset: imageSrcset.trim() || undefined,
+      slug: slug.trim() || undefined,
+      tags: tagsStr
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 10),
+      sources: sources.filter((s) => s.title.trim() && s.url.trim()),
+      series: series.trim() || undefined,
+      status,
+      pinned,
+      published_at: publishedAt
+        ? new Date(publishedAt).toISOString()
+        : undefined,
+    };
+
     setSaving(true);
     try {
-      await createPublication({
-        title: title.trim(),
-        body: body.trim(),
-        linkedin_url: link.trim() || undefined,
-        image_url: image.trim() || undefined,
-      });
-      setTitle("");
-      setBody("");
-      setLink("");
-      setImage("");
-      setNotice(t("publications.createdOk"));
+      if (editingId) {
+        await updatePublication(editingId, payload);
+      } else {
+        await createPublication(payload);
+      }
+      resetForm();
+      setNotice(
+        editingId ? t("publications.createdOk") : t("publications.createdOk"),
+      );
       await loadPosts();
     } catch {
       setFormError(t("publications.errorLoad"));
@@ -98,10 +217,31 @@ export default function NuevaPublicacionPage() {
     try {
       await deletePublication(id);
       setPosts((prev) => prev.filter((p) => p.id !== id));
+      if (editingId === id) resetForm();
       setNotice(t("publications.deletedOk"));
     } catch {
       setFormError(t("publications.errorLoad"));
     }
+  };
+
+  const onCreateToken = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewToken("");
+    try {
+      const tk = await createApiToken(tokenName.trim() || "muse");
+
+      setNewToken(tk.token ?? "");
+      await loadTokens();
+    } catch {
+      setFormError(t("publications.errorLoad"));
+    }
+  };
+
+  const onRevoke = async (id: string) => {
+    try {
+      await revokeApiToken(id);
+      setTokens((prev) => prev.filter((tk) => tk.id !== id));
+    } catch {}
   };
 
   return (
@@ -138,7 +278,7 @@ export default function NuevaPublicacionPage() {
             <h2 className="text-lg font-bold text-[var(--text-primary)]">
               {t("publications.loginTitle")}
             </h2>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <label className={labelCls}>
               {t("publications.email")}
               <input
                 required
@@ -149,7 +289,7 @@ export default function NuevaPublicacionPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <label className={labelCls}>
               {t("publications.password")}
               <input
                 required
@@ -174,29 +314,64 @@ export default function NuevaPublicacionPage() {
           </p>
         ) : (
           <>
-            <form className="ds-card mt-10 space-y-4 p-6" onSubmit={onPublish}>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <form className="ds-card mt-10 space-y-4 p-6" onSubmit={onSubmit}>
+              <label className={labelCls}>
                 {t("publications.titleLabel")}
                 <input
                   required
                   className={`${inputCls} mt-1.5`}
                   maxLength={200}
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => onTitleChange(e.target.value)}
                 />
               </label>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+
+              <label className={labelCls}>
+                {t("publications.slugLabel")}
+                <input
+                  className={`${inputCls} mt-1.5 font-mono text-xs`}
+                  maxLength={100}
+                  value={slug}
+                  onChange={(e) => {
+                    slugTouched.current = true;
+                    setSlug(e.target.value);
+                  }}
+                />
+                <span className="mt-1 block font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                  /publicaciones/{slug || "…"}
+                </span>
+              </label>
+
+              <label className={labelCls}>
+                {t("publications.excerptLabel")}
+                <textarea
+                  className={`${inputCls} mt-1.5`}
+                  maxLength={400}
+                  rows={2}
+                  value={excerpt}
+                  onChange={(e) => setExcerpt(e.target.value)}
+                />
+                <span className="mt-1 block font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                  {t("publications.excerptHint")}
+                </span>
+              </label>
+
+              <label className={labelCls}>
                 {t("publications.bodyLabel")}
                 <textarea
                   required
-                  className={`${inputCls} mt-1.5`}
-                  maxLength={5000}
-                  rows={6}
+                  className={`${inputCls} mt-1.5 font-mono text-xs`}
+                  maxLength={20000}
+                  rows={10}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
                 />
+                <span className="mt-1 block font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                  {t("publications.bodyHint")}
+                </span>
               </label>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+
+              <label className={labelCls}>
                 {t("publications.linkLabel")}
                 <input
                   className={`${inputCls} mt-1.5`}
@@ -206,27 +381,183 @@ export default function NuevaPublicacionPage() {
                   onChange={(e) => setLink(e.target.value)}
                 />
               </label>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                {t("publications.imageLabel")}
+
+              <div>
+                <span className={labelCls}>{t("publications.coverLabel")}</span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                  <input
+                    accept="image/*"
+                    className="text-sm text-[var(--text-secondary)]"
+                    type="file"
+                    onChange={(e) => void onUpload(e.target.files?.[0])}
+                  />
+                  {uploading && (
+                    <span className="text-xs text-[var(--text-muted)]">…</span>
+                  )}
+                </div>
+                <input
+                  className={`${inputCls} mt-2`}
+                  placeholder="https://… (o sube el fichero arriba)"
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                />
+                {imageUrl && (
+                  <img
+                    alt=""
+                    className="mt-3 max-h-48 w-full rounded-xl object-cover"
+                    src={imageUrl}
+                    srcSet={imageSrcset || undefined}
+                  />
+                )}
+              </div>
+
+              <label className={labelCls}>
+                {t("publications.tagsLabel")}
                 <input
                   className={`${inputCls} mt-1.5`}
-                  placeholder="https://…"
-                  type="url"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
+                  placeholder="programación, agentes ia, ciberseguridad"
+                  value={tagsStr}
+                  onChange={(e) => setTagsStr(e.target.value)}
                 />
               </label>
+
+              <div>
+                <span className={labelCls}>{t("publications.sources")}</span>
+                <div className="mt-2 space-y-2">
+                  {sources.map((s, i) => (
+                    <div key={i} className="flex flex-wrap gap-2">
+                      <input
+                        className={`${inputCls} flex-1`}
+                        placeholder={t("publications.sourceTitle")}
+                        value={s.title}
+                        onChange={(e) =>
+                          setSources((prev) =>
+                            prev.map((x, j) =>
+                              j === i ? { ...x, title: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <input
+                        className={`${inputCls} flex-1`}
+                        placeholder={t("publications.sourceUrl")}
+                        type="url"
+                        value={s.url}
+                        onChange={(e) =>
+                          setSources((prev) =>
+                            prev.map((x, j) =>
+                              j === i ? { ...x, url: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <button
+                        className="text-sm font-semibold text-red-500 hover:underline"
+                        type="button"
+                        onClick={() =>
+                          setSources((prev) => prev.filter((_, j) => j !== i))
+                        }
+                      >
+                        {t("publications.removeSource")}
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    className="text-sm font-semibold text-[var(--accent)] hover:underline"
+                    type="button"
+                    onClick={() =>
+                      setSources((prev) => [...prev, { title: "", url: "" }])
+                    }
+                  >
+                    + {t("publications.addSource")}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={labelCls}>
+                  {t("publications.seriesLabel")}
+                  <input
+                    className={`${inputCls} mt-1.5`}
+                    list="pub-series"
+                    placeholder="noticias-tech"
+                    value={series}
+                    onChange={(e) => setSeries(e.target.value)}
+                  />
+                  <datalist id="pub-series">
+                    <option value="noticias-tech" />
+                    <option value="top-5-semanal" />
+                  </datalist>
+                </label>
+                <label className={labelCls}>
+                  {t("publications.statusLabel")}
+                  <select
+                    className={`${inputCls} mt-1.5`}
+                    value={status}
+                    onChange={(e) =>
+                      setStatus(e.target.value as "draft" | "published")
+                    }
+                  >
+                    <option value="published">
+                      {t("publications.statusPublished")}
+                    </option>
+                    <option value="draft">
+                      {t("publications.statusDraft")}
+                    </option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={labelCls}>
+                  {t("publications.dateLabel")}
+                  <input
+                    className={`${inputCls} mt-1.5`}
+                    type="datetime-local"
+                    value={publishedAt}
+                    onChange={(e) => setPublishedAt(e.target.value)}
+                  />
+                </label>
+                <label className="flex items-center gap-2 self-end pb-3 text-sm font-semibold text-[var(--text-secondary)]">
+                  <input
+                    checked={pinned}
+                    type="checkbox"
+                    onChange={(e) => setPinned(e.target.checked)}
+                  />
+                  {t("publications.pinnedLabel")}
+                </label>
+              </div>
+
               {formError && <p className="text-sm text-red-500">{formError}</p>}
               {notice && <p className="text-sm text-emerald-600">{notice}</p>}
-              <button
-                className="ds-btn-primary px-6 py-3 text-sm font-semibold !rounded-full disabled:opacity-60"
-                disabled={saving}
-                type="submit"
-              >
-                {saving
-                  ? t("publications.saving")
-                  : t("publications.publishBtn")}
-              </button>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  className="ds-btn-primary px-6 py-3 text-sm font-semibold !rounded-full disabled:opacity-60"
+                  disabled={saving || uploading}
+                  type="submit"
+                >
+                  {saving
+                    ? t("publications.saving")
+                    : editingId
+                      ? t("publications.saveBtn")
+                      : t("publications.publishBtn")}
+                </button>
+                {editingId && (
+                  <button
+                    className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                    type="button"
+                    onClick={() => {
+                      resetForm();
+                      setFormError("");
+                      setNotice("");
+                    }}
+                  >
+                    {t("publications.cancelEdit")}
+                  </button>
+                )}
+              </div>
             </form>
 
             <h2 className="mt-12 text-xl font-black text-[var(--text-primary)]">
@@ -241,26 +572,124 @@ export default function NuevaPublicacionPage() {
               {posts.map((post) => (
                 <div
                   key={post.id}
-                  className="ds-card flex items-start justify-between gap-4 p-5"
+                  className="ds-card flex flex-wrap items-start justify-between gap-3 p-5"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-bold text-[var(--text-primary)]">
                       {post.title}
                     </p>
-                    <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
-                      {post.body}
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      /publicaciones/{post.slug} · {post.views}{" "}
+                      {t("publications.viewsLabel")} ·{" "}
+                      {t("publications.minutesRead", {
+                        n: post.reading_minutes,
+                      })}
+                      {post.status === "draft" && (
+                        <span className="ml-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                          {t("publications.statusDraft")}
+                        </span>
+                      )}
+                      {post.pinned && (
+                        <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                          {t("publications.pinned")}
+                        </span>
+                      )}
                     </p>
                   </div>
-                  <button
-                    className="shrink-0 text-sm font-semibold text-red-500 hover:underline"
-                    type="button"
-                    onClick={() => void onDelete(post.id)}
-                  >
-                    {t("publications.delete")}
-                  </button>
+                  <div className="flex shrink-0 gap-3">
+                    <button
+                      className="text-sm font-semibold text-[var(--accent)] hover:underline"
+                      type="button"
+                      onClick={() => startEdit(post)}
+                    >
+                      {t("publications.edit")}
+                    </button>
+                    <button
+                      className="text-sm font-semibold text-red-500 hover:underline"
+                      type="button"
+                      onClick={() => void onDelete(post.id)}
+                    >
+                      {t("publications.delete")}
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
+
+            <section className="ds-card mt-12 p-6">
+              <h2 className="text-lg font-black text-[var(--text-primary)]">
+                {t("publications.tokenTitle")}
+              </h2>
+              <form
+                className="mt-4 flex flex-wrap gap-2"
+                onSubmit={onCreateToken}
+              >
+                <input
+                  className={`${inputCls} max-w-xs flex-1`}
+                  placeholder={t("publications.tokenName")}
+                  value={tokenName}
+                  onChange={(e) => setTokenName(e.target.value)}
+                />
+                <button
+                  className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                  type="submit"
+                >
+                  {t("publications.tokenCreate")}
+                </button>
+              </form>
+              {newToken && (
+                <div className="mt-4 rounded-xl border border-amber-500/50 bg-amber-500/10 p-4">
+                  <p className="text-xs font-bold text-amber-600">
+                    {t("publications.tokenOnce")}
+                  </p>
+                  <input
+                    readOnly
+                    className="mt-2 w-full rounded-lg bg-[var(--bg-card)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+                    value={newToken}
+                    onFocus={(e) => e.target.select()}
+                  />
+                </div>
+              )}
+              <div className="mt-4 space-y-2">
+                {tokens.length === 0 && (
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {t("publications.tokenListEmpty")}
+                  </p>
+                )}
+                {tokens.map((tk) => (
+                  <div
+                    key={tk.id}
+                    className="flex flex-wrap items-center justify-between gap-2 text-sm"
+                  >
+                    <span className="text-[var(--text-secondary)]">
+                      <strong className="text-[var(--text-primary)]">
+                        {tk.name}
+                      </strong>{" "}
+                      ·{" "}
+                      {new Date(tk.created_at).toLocaleDateString(
+                        locale === "en" ? "en-GB" : "es-ES",
+                      )}
+                      {tk.last_used_at && (
+                        <>
+                          {" "}
+                          · {t("publications.tokenLastUsed")}:{" "}
+                          {new Date(tk.last_used_at).toLocaleDateString(
+                            locale === "en" ? "en-GB" : "es-ES",
+                          )}
+                        </>
+                      )}
+                    </span>
+                    <button
+                      className="font-semibold text-red-500 hover:underline"
+                      type="button"
+                      onClick={() => void onRevoke(tk.id)}
+                    >
+                      {t("publications.tokenRevoke")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
           </>
         )}
       </div>
