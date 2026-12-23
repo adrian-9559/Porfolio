@@ -12,32 +12,34 @@ import {
 } from "@/lib/publications";
 import {
   APPLICATION_STATUSES,
+  MODALITIES,
   OFFER_STATUSES,
   SOURCE_SUGGESTIONS,
   createApplication,
+  createChip,
   createOffer,
   createRecruiter,
   deleteApplication,
+  deleteChip,
   deleteOffer,
   deleteRecruiter,
-  MODALITIES,
   fetchApplications,
-  fetchOffers,
-  createChip,
-  deleteChip,
   fetchChips,
+  fetchOffers,
   fetchRecruiters,
   updateApplication,
   updateOffer,
   updateRecruiter,
-  type JobApplication,
   type EmpleoChip,
+  type JobApplication,
   type JobOffer,
   type RecruiterContact,
 } from "@/lib/empleo";
 
 const inputCls =
   "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const filterCls =
+  "w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-auto";
 const labelCls =
   "block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]";
 
@@ -45,13 +47,13 @@ const STATUS_COLORS: Record<string, string> = {
   nueva: "bg-sky-500",
   interesante: "bg-violet-500",
   aplicada: "bg-blue-500",
-  descartada: "bg-zinc-500",
+  descartada: "bg-zinc-400",
   enviada: "bg-blue-500",
   entrevista: "bg-emerald-500",
   prueba: "bg-amber-500",
   oferta: "bg-green-600",
   rechazada: "bg-red-500",
-  sin_respuesta: "bg-zinc-500",
+  sin_respuesta: "bg-zinc-400",
 };
 
 function todayISO(): string {
@@ -64,6 +66,8 @@ function inDays(days: number): string {
 
   return d.toISOString().slice(0, 10);
 }
+
+type OfferSort = "date-desc" | "date-asc" | "company";
 
 export default function EmpleoPage() {
   const { t, locale } = useT();
@@ -79,6 +83,10 @@ export default function EmpleoPage() {
   const [chipName, setChipName] = useState("");
   const [query, setQuery] = useState("");
   const [offerFilter, setOfferFilter] = useState("");
+  const [offerModality, setOfferModality] = useState("");
+  const [offerSource, setOfferSource] = useState("");
+  const [offerCompany, setOfferCompany] = useState("");
+  const [offerSort, setOfferSort] = useState<OfferSort>("date-desc");
   const [appFilter, setAppFilter] = useState("");
   const [showOfferForm, setShowOfferForm] = useState(false);
   const [showAppForm, setShowAppForm] = useState(false);
@@ -174,6 +182,12 @@ export default function EmpleoPage() {
   const fmtDate = (d: string | null) =>
     d ? dateFmt.format(new Date(d + "T12:00:00")) : "—";
   const statusLabel = (s: string) => t(`empleo.status_${s}`);
+  const modalityOf = (o: JobOffer) => o.modality ?? (o.remote ? "remoto" : "");
+  const modalityLabel = (o: JobOffer) => {
+    const m = modalityOf(o);
+
+    return m ? t(`empleo.modality_${m}`) : "";
+  };
 
   const counters = useMemo(() => {
     const today = todayISO();
@@ -205,11 +219,59 @@ export default function EmpleoPage() {
     return vals.some((v) => (v ?? "").toLowerCase().includes(q));
   };
 
-  const visibleOffers = offers.filter(
-    (o) =>
-      (!offerFilter || o.status === offerFilter) &&
-      matches([o.title, o.company, o.location, o.source, o.notes, o.fit]),
+  const offerSources = useMemo(
+    () =>
+      [
+        ...new Set(offers.map((o) => o.source).filter(Boolean) as string[]),
+      ].sort(),
+    [offers],
   );
+  const offerCompanies = useMemo(
+    () => [...new Set(offers.map((o) => o.company))].sort(),
+    [offers],
+  );
+
+  const visibleOffers = useMemo(() => {
+    const filtered = offers.filter(
+      (o) =>
+        (!offerFilter || o.status === offerFilter) &&
+        (!offerModality || modalityOf(o) === offerModality) &&
+        (!offerSource || o.source === offerSource) &&
+        (!offerCompany || o.company === offerCompany) &&
+        matches([
+          o.title,
+          o.company,
+          o.location,
+          o.source,
+          o.salary,
+          o.experience,
+          o.contract_type,
+          o.fit,
+          o.notes,
+          ...(o.technologies ?? []),
+          ...(o.languages ?? []),
+        ]),
+    );
+    const byDate = (o: JobOffer) => o.published_date ?? o.created_at ?? "";
+
+    return [...filtered].sort((a, b) => {
+      if (offerSort === "company") return a.company.localeCompare(b.company);
+
+      return offerSort === "date-asc"
+        ? byDate(a).localeCompare(byDate(b))
+        : byDate(b).localeCompare(byDate(a));
+    });
+    // matches/query se recalcan en cada render a propósito
+  }, [
+    offers,
+    offerFilter,
+    offerModality,
+    offerSource,
+    offerCompany,
+    offerSort,
+    query,
+  ]);
+
   const visibleApps = apps.filter(
     (a) =>
       (!appFilter || a.status === appFilter) &&
@@ -221,6 +283,22 @@ export default function EmpleoPage() {
   const visibleRecs = recs.filter((r) =>
     matches([r.name, r.company, r.channel, r.request, r.notes]),
   );
+
+  const hasActiveFilters =
+    query ||
+    offerFilter ||
+    offerModality ||
+    offerSource ||
+    offerCompany ||
+    appFilter;
+  const clearFilters = () => {
+    setQuery("");
+    setOfferFilter("");
+    setOfferModality("");
+    setOfferSource("");
+    setOfferCompany("");
+    setAppFilter("");
+  };
 
   const submitOffer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -339,30 +417,63 @@ export default function EmpleoPage() {
     }
   };
 
-  const statusBadge = (s: string) => (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${STATUS_COLORS[s] ?? "bg-zinc-400"}`}
-      />
-      {statusLabel(s)}
-    </span>
-  );
-
-  const sourceChip = (source: string | null) =>
-    source ? (
-      <span className="ds-badge" title={source}>
-        {source}
-      </span>
-    ) : null;
+  const quickStatus = async (
+    kind: "offer" | "application",
+    id: string,
+    status: string,
+  ) => {
+    try {
+      if (kind === "offer") await updateOffer(id, { status });
+      else await updateApplication(id, { status });
+      void loadAll();
+    } catch {
+      setFormError(t("empleo.errorLoad"));
+    }
+  };
 
   const sectionHead = (title: string, count: number) => (
-    <h2 className="text-lg font-black text-[var(--text-primary)]">
+    <h2 className="text-base font-black text-[var(--text-primary)]">
       {title}{" "}
       <span className="text-sm font-bold text-[var(--text-muted)]">
         ({count})
       </span>
     </h2>
   );
+
+  const editBtnCls =
+    "shrink-0 text-xs font-bold text-[var(--accent)] hover:underline";
+  const delBtnCls = "shrink-0 text-xs font-bold text-red-500 hover:underline";
+
+  const offerMeta = (o: JobOffer) => {
+    const techs = o.technologies ?? [];
+    const parts = [
+      o.location || "",
+      modalityLabel(o),
+      o.salary || "",
+      techs.length
+        ? techs.slice(0, 3).join(", ") +
+          (techs.length > 3 ? ` +${techs.length - 3}` : "")
+        : "",
+      o.experience || "",
+      o.contract_type || "",
+      o.source || "",
+      fmtDate(o.published_date),
+    ].filter(Boolean);
+
+    return parts.join(" · ");
+  };
+
+  const offerHasDetail = (o: JobOffer) =>
+    !!(
+      o.fit ||
+      o.salary ||
+      o.technologies?.length ||
+      o.languages?.length ||
+      o.experience ||
+      o.contract_type ||
+      o.notes ||
+      o.url
+    );
 
   return (
     <DefaultLayout>
@@ -371,22 +482,26 @@ export default function EmpleoPage() {
         description={t("empleo.subtitle")}
         title={t("empleo.title")}
       />
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
-        <div className="space-y-3">
-          <span className="ds-badge ds-badge-accent">{t("empleo.badge")}</span>
-          <h1
-            className="text-3xl font-black text-[var(--text-primary)] md:text-4xl"
-            style={{ letterSpacing: "-0.03em" }}
-          >
-            {t("empleo.title")}
-          </h1>
-          <p className="max-w-2xl leading-relaxed text-[var(--text-secondary)]">
-            {t("empleo.subtitle")}
-          </p>
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="ds-badge ds-badge-accent">
+              {t("empleo.badge")}
+            </span>
+            <h1
+              className="mt-2 text-2xl font-black text-[var(--text-primary)] md:text-3xl"
+              style={{ letterSpacing: "-0.03em" }}
+            >
+              {t("empleo.title")}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {t("empleo.subtitle")}
+            </p>
+          </div>
         </div>
 
         {checking ? (
-          <p className="ds-card mt-10 p-6 text-center text-sm text-[var(--text-secondary)]">
+          <p className="ds-card mt-8 p-6 text-center text-sm text-[var(--text-secondary)]">
             …
           </p>
         ) : !me ? (
@@ -433,8 +548,8 @@ export default function EmpleoPage() {
           </p>
         ) : (
           <>
-            {/* Contadores */}
-            <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+            {/* Contadores en una línea */}
+            <div className="mt-6 flex flex-wrap gap-2">
               {[
                 { label: t("empleo.newOffers"), value: counters.newOffers },
                 {
@@ -442,40 +557,41 @@ export default function EmpleoPage() {
                   value: counters.activeApps,
                 },
                 { label: t("empleo.interviews"), value: counters.interviews },
-                { label: t("empleo.followUpOverdue"), value: counters.overdue },
+                {
+                  label: t("empleo.followUpOverdue"),
+                  value: counters.overdue,
+                  alert: counters.overdue > 0,
+                },
                 { label: t("empleo.followUpSoon"), value: counters.soon },
               ].map((c) => (
-                <div key={c.label} className="ds-card p-4 text-center">
-                  <p className="text-2xl font-black text-[var(--text-primary)]">
+                <span
+                  key={c.label}
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)]"
+                >
+                  <strong
+                    className={`text-sm font-black tabular-nums ${c.alert ? "text-red-500" : "text-[var(--text-primary)]"}`}
+                  >
                     {c.value}
-                  </p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    {c.label}
-                  </p>
-                </div>
+                  </strong>
+                  {c.label}
+                </span>
               ))}
             </div>
 
-            <input
-              className={`${inputCls} mt-8`}
-              placeholder={t("empleo.searchPlaceholder")}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {formError && (
-              <p className="mt-3 text-sm text-red-500">{formError}</p>
-            )}
-            {notice && (
-              <p className="mt-3 text-sm text-emerald-600">{notice}</p>
-            )}
-
-            {/* Ofertas */}
-            <section className="mt-10">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {sectionHead(t("empleo.offers"), visibleOffers.length)}
-                <div className="flex flex-wrap items-center gap-2">
+            {/* Filtros */}
+            <div className="ds-card sticky top-20 z-10 mt-4 p-3">
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+                <input
+                  aria-label={t("empleo.searchPlaceholder")}
+                  className={`${inputCls} flex-1 !py-2`}
+                  placeholder={t("empleo.searchPlaceholder")}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
                   <select
-                    className={`${inputCls} !w-auto !py-2`}
+                    aria-label={t("empleo.fieldStatus")}
+                    className={filterCls}
                     value={offerFilter}
                     onChange={(e) => setOfferFilter(e.target.value)}
                   >
@@ -486,29 +602,103 @@ export default function EmpleoPage() {
                       </option>
                     ))}
                   </select>
-                  <button
-                    className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
-                    type="button"
-                    onClick={() => {
-                      setShowOfferForm((v) => !v);
-                      setEditingOffer(null);
-                    }}
+                  <select
+                    aria-label={t("empleo.modality")}
+                    className={filterCls}
+                    value={offerModality}
+                    onChange={(e) => setOfferModality(e.target.value)}
                   >
-                    + {t("empleo.add")}
-                  </button>
+                    <option value="">{t("empleo.allModalities")}</option>
+                    {MODALITIES.map((m) => (
+                      <option key={m} value={m}>
+                        {t(`empleo.modality_${m}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t("empleo.fieldSource")}
+                    className={filterCls}
+                    value={offerSource}
+                    onChange={(e) => setOfferSource(e.target.value)}
+                  >
+                    <option value="">{t("empleo.allSources")}</option>
+                    {offerSources.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t("empleo.fieldCompany")}
+                    className={filterCls}
+                    value={offerCompany}
+                    onChange={(e) => setOfferCompany(e.target.value)}
+                  >
+                    <option value="">{t("empleo.allCompanies")}</option>
+                    {offerCompanies.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={t("empleo.sortLabel")}
+                    className={filterCls}
+                    value={offerSort}
+                    onChange={(e) => setOfferSort(e.target.value as OfferSort)}
+                  >
+                    <option value="date-desc">
+                      {t("empleo.sortDateDesc")}
+                    </option>
+                    <option value="date-asc">{t("empleo.sortDateAsc")}</option>
+                    <option value="company">{t("empleo.sortCompany")}</option>
+                  </select>
+                  {hasActiveFilters && (
+                    <button
+                      className="text-xs font-bold text-[var(--accent)] hover:underline"
+                      type="button"
+                      onClick={clearFilters}
+                    >
+                      {t("empleo.clearFilters")}
+                    </button>
+                  )}
                 </div>
+              </div>
+            </div>
+
+            {formError && (
+              <p className="mt-3 text-sm text-red-500">{formError}</p>
+            )}
+            {notice && (
+              <p className="mt-3 text-sm text-emerald-600">{notice}</p>
+            )}
+
+            {/* Ofertas */}
+            <section className="mt-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {sectionHead(t("empleo.offers"), visibleOffers.length)}
+                <button
+                  className="ds-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
+                  type="button"
+                  onClick={() => {
+                    setShowOfferForm((v) => !v);
+                    setEditingOffer(null);
+                  }}
+                >
+                  + {t("empleo.add")}
+                </button>
               </div>
 
               {showOfferForm && (
                 <form
-                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  className="ds-card mt-3 grid gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-3"
                   onSubmit={submitOffer}
                 >
                   <label className={labelCls}>
                     {t("empleo.fieldTitle")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={oTitle}
                       onChange={(e) => setOTitle(e.target.value)}
                     />
@@ -517,7 +707,7 @@ export default function EmpleoPage() {
                     {t("empleo.fieldCompany")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={oCompany}
                       onChange={(e) => setOCompany(e.target.value)}
@@ -526,15 +716,39 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldLocation")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={oLocation}
                       onChange={(e) => setOLocation(e.target.value)}
                     />
                   </label>
                   <label className={labelCls}>
+                    {t("empleo.modality")}
+                    <select
+                      className={`${inputCls} mt-1 !py-2`}
+                      value={oModality}
+                      onChange={(e) => setOModality(e.target.value)}
+                    >
+                      <option value="">—</option>
+                      {MODALITIES.map((m) => (
+                        <option key={m} value={m}>
+                          {t(`empleo.modality_${m}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.salary")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      placeholder="45–55k €"
+                      value={oSalary}
+                      onChange={(e) => setOSalary(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
                     {t("empleo.fieldDate")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       type="date"
                       value={oDate}
                       onChange={(e) => setODate(e.target.value)}
@@ -543,7 +757,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldStatus")}
                     <select
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={oStatus}
                       onChange={(e) => setOStatus(e.target.value)}
                     >
@@ -557,7 +771,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldSource")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={oSource}
                       onChange={(e) => setOSource(e.target.value)}
@@ -566,100 +780,74 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldUrl")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       type="url"
                       value={oUrl}
                       onChange={(e) => setOUrl(e.target.value)}
                     />
                   </label>
                   <label className={labelCls}>
+                    {t("empleo.technologies")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      placeholder="React, Node.js, PostgreSQL"
+                      value={oTechs}
+                      onChange={(e) => setOTechs(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.languages")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      placeholder="Español, Inglés B2"
+                      value={oLangs}
+                      onChange={(e) => setOLangs(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.experience")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      placeholder="3+ años"
+                      value={oExperience}
+                      onChange={(e) => setOExperience(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.contractType")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      placeholder="Indefinido"
+                      value={oContract}
+                      onChange={(e) => setOContract(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
                     {t("empleo.fieldFit")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={oFit}
                       onChange={(e) => setOFit(e.target.value)}
                     />
                   </label>
-                  <label className={`${labelCls} sm:col-span-2`}>
+                  <label className={`${labelCls} sm:col-span-2 lg:col-span-3`}>
                     {t("empleo.fieldNotes")}
                     <textarea
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       rows={2}
                       value={oNotes}
                       onChange={(e) => setONotes(e.target.value)}
                     />
                   </label>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className={labelCls}>
-                      {t("empleo.modality")}
-                      <select
-                        className={`${inputCls} mt-1`}
-                        value={oModality}
-                        onChange={(e) => setOModality(e.target.value)}
-                      >
-                        <option value="">—</option>
-                        {MODALITIES.map((m) => (
-                          <option key={m} value={m}>
-                            {t(`empleo.modality_${m}`)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className={labelCls}>
-                      {t("empleo.salary")}
-                      <input
-                        className={`${inputCls} mt-1`}
-                        placeholder="45–55k €"
-                        value={oSalary}
-                        onChange={(e) => setOSalary(e.target.value)}
-                      />
-                    </label>
-                    <label className={labelCls}>
-                      {t("empleo.technologies")}
-                      <input
-                        className={`${inputCls} mt-1`}
-                        placeholder="React, Node.js, PostgreSQL"
-                        value={oTechs}
-                        onChange={(e) => setOTechs(e.target.value)}
-                      />
-                    </label>
-                    <label className={labelCls}>
-                      {t("empleo.languages")}
-                      <input
-                        className={`${inputCls} mt-1`}
-                        placeholder="Español, Inglés B2"
-                        value={oLangs}
-                        onChange={(e) => setOLangs(e.target.value)}
-                      />
-                    </label>
-                    <label className={labelCls}>
-                      {t("empleo.experience")}
-                      <input
-                        className={`${inputCls} mt-1`}
-                        placeholder="3+ años"
-                        value={oExperience}
-                        onChange={(e) => setOExperience(e.target.value)}
-                      />
-                    </label>
-                    <label className={labelCls}>
-                      {t("empleo.contractType")}
-                      <input
-                        className={`${inputCls} mt-1`}
-                        placeholder="Indefinido"
-                        value={oContract}
-                        onChange={(e) => setOContract(e.target.value)}
-                      />
-                    </label>
-                  </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
                     <button
-                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      className="ds-btn-primary rounded-full px-4 py-2 text-xs font-bold"
                       type="submit"
                     >
                       {editingOffer ? t("empleo.save") : t("empleo.add")}
                     </button>
                     <button
-                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      className="text-xs font-bold text-[var(--text-secondary)] hover:underline"
                       type="button"
                       onClick={() => {
                         setShowOfferForm(false);
@@ -672,21 +860,126 @@ export default function EmpleoPage() {
                 </form>
               )}
 
-              <div className="mt-4 space-y-3">
+              <div className="ds-card mt-3 divide-y divide-[var(--border-default)] overflow-hidden">
                 {visibleOffers.length === 0 && (
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  <p className="px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
                     {t("empleo.emptyList")}
                   </p>
                 )}
                 {visibleOffers.map((o) => (
-                  <article key={o.id} className="ds-card p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
-                        {o.title}
-                      </h3>
-                      <div className="flex shrink-0 gap-2">
+                  <div
+                    key={o.id}
+                    className="px-4 py-3 transition-colors hover:bg-[var(--bg-surface)]"
+                  >
+                    <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-2 h-2 w-2 shrink-0 rounded-full ${STATUS_COLORS[o.status] ?? "bg-zinc-400"}`}
+                      />
+                      <div className="min-w-0 basis-full flex-1 sm:basis-auto">
+                        <p
+                          className="line-clamp-2 text-[15px] font-bold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:truncate"
+                          title={o.title}
+                        >
+                          {o.title}
+                          <span className="font-semibold text-[var(--text-secondary)]">
+                            {" "}
+                            · {o.company}
+                          </span>
+                        </p>
+                        <p
+                          className="truncate text-xs text-[var(--text-muted)]"
+                          title={offerMeta(o)}
+                        >
+                          {offerMeta(o)}
+                        </p>
+                        {offerHasDetail(o) && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-xs font-bold text-[var(--accent)] hover:underline">
+                              {t("empleo.detail")}
+                            </summary>
+                            <div className="space-y-1.5 pb-1 pt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                              {o.fit && <p>{o.fit}</p>}
+                              {o.salary && (
+                                <p>
+                                  <strong className="text-[var(--text-primary)]">
+                                    {t("empleo.salary")}:
+                                  </strong>{" "}
+                                  {o.salary}
+                                </p>
+                              )}
+                              {o.technologies?.length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {o.technologies.map((tech) => (
+                                    <span
+                                      key={tech}
+                                      className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]"
+                                    >
+                                      {tech}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {o.languages?.length > 0 && (
+                                <p>
+                                  <strong className="text-[var(--text-primary)]">
+                                    {t("empleo.languages")}:
+                                  </strong>{" "}
+                                  {o.languages.join(", ")}
+                                </p>
+                              )}
+                              {o.experience && (
+                                <p>
+                                  <strong className="text-[var(--text-primary)]">
+                                    {t("empleo.experience")}:
+                                  </strong>{" "}
+                                  {o.experience}
+                                </p>
+                              )}
+                              {o.contract_type && (
+                                <p>
+                                  <strong className="text-[var(--text-primary)]">
+                                    {t("empleo.contractType")}:
+                                  </strong>{" "}
+                                  {o.contract_type}
+                                </p>
+                              )}
+                              {o.notes && (
+                                <p className="whitespace-pre-line">{o.notes}</p>
+                              )}
+                              {o.url && (
+                                <p>
+                                  <a
+                                    className="font-semibold text-[var(--accent)] hover:underline"
+                                    href={o.url}
+                                    rel="noopener noreferrer"
+                                    target="_blank"
+                                  >
+                                    {t("empleo.fieldUrl")} ↗
+                                  </a>
+                                </p>
+                              )}
+                            </div>
+                          </details>
+                        )}
+                      </div>
+                      <div className="flex basis-full flex-wrap items-center gap-2 sm:basis-auto sm:shrink-0">
+                        <select
+                          aria-label={t("empleo.fieldStatus")}
+                          className={`${filterCls} !py-1.5`}
+                          value={o.status}
+                          onChange={(e) =>
+                            void quickStatus("offer", o.id, e.target.value)
+                          }
+                        >
+                          {OFFER_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {statusLabel(s)}
+                            </option>
+                          ))}
+                        </select>
                         <button
-                          className="text-xs font-bold text-[var(--accent)] hover:underline"
+                          className={editBtnCls}
                           type="button"
                           onClick={() => {
                             setEditingOffer(o.id);
@@ -713,7 +1006,7 @@ export default function EmpleoPage() {
                           {t("empleo.edit")}
                         </button>
                         <button
-                          className="text-xs font-bold text-red-500 hover:underline"
+                          className={delBtnCls}
                           type="button"
                           onClick={() =>
                             void deleteOffer(o.id).then(() => void loadAll())
@@ -723,108 +1016,19 @@ export default function EmpleoPage() {
                         </button>
                       </div>
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
-                      {o.company}
-                      {o.location ? ` · ${o.location}` : ""}
-                      {o.modality
-                        ? ` · ${t(`empleo.modality_${o.modality}`)}`
-                        : o.remote
-                          ? " · Remoto"
-                          : ""}{" "}
-                      · {fmtDate(o.published_date)}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {statusBadge(o.status)}
-                      {sourceChip(o.source)}
-                    </div>
-                    {o.fit && (
-                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                        {o.fit}
-                      </p>
-                    )}
-                    {o.salary && (
-                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                        {t("empleo.salary")}: {o.salary}
-                      </p>
-                    )}
-                    {o.technologies?.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {o.technologies.map((tech) => (
-                          <span key={tech} className="ds-badge">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {o.languages?.length > 0 && (
-                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                        {t("empleo.languages")}: {o.languages.join(", ")}
-                      </p>
-                    )}
-                    {o.experience && (
-                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                        {t("empleo.experience")}: {o.experience}
-                      </p>
-                    )}
-                    {o.contract_type && (
-                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                        {t("empleo.contractType")}: {o.contract_type}
-                      </p>
-                    )}
-                    {o.application_status && (
-                      <p className="mt-2 text-xs font-bold text-[var(--text-secondary)]">
-                        {t(`empleo.app_${o.application_status}`)}
-                        {o.application_requested_at
-                          ? ` · ${t("empleo.appRequestedAt")} ${dateFmt.format(new Date(o.application_requested_at))}`
-                          : ""}
-                        {o.application_result
-                          ? ` — ${o.application_result}`
-                          : ""}
-                      </p>
-                    )}
-                    {!o.application_status && (
-                      <button
-                        className="ds-btn-primary mt-3 px-4 py-2 text-xs font-semibold !rounded-full"
-                        type="button"
-                        onClick={() =>
-                          void updateOffer(o.id, {
-                            application_status: "pendiente",
-                            application_requested_at: new Date().toISOString(),
-                          })
-                            .then(() => void loadAll())
-                            .catch(() => setFormError(t("empleo.errorLoad")))
-                        }
-                      >
-                        {t("empleo.applyForMe")}
-                      </button>
-                    )}
-                    {o.notes && (
-                      <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-secondary)]">
-                        {o.notes}
-                      </p>
-                    )}
-                    {o.url && (
-                      <a
-                        className="mt-2 inline-block break-all text-sm font-semibold text-[var(--accent)] hover:underline"
-                        href={o.url}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
-                        {o.url}
-                      </a>
-                    )}
-                  </article>
+                  </div>
                 ))}
               </div>
             </section>
 
             {/* Candidaturas */}
-            <section className="mt-12">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <section className="mt-10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {sectionHead(t("empleo.applications"), visibleApps.length)}
                 <div className="flex flex-wrap items-center gap-2">
                   <select
-                    className={`${inputCls} !w-auto !py-2`}
+                    aria-label={t("empleo.fieldStatus")}
+                    className={filterCls}
                     value={appFilter}
                     onChange={(e) => setAppFilter(e.target.value)}
                   >
@@ -836,7 +1040,7 @@ export default function EmpleoPage() {
                     ))}
                   </select>
                   <button
-                    className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
+                    className="ds-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
                     type="button"
                     onClick={() => {
                       setShowAppForm((v) => !v);
@@ -850,14 +1054,14 @@ export default function EmpleoPage() {
 
               {showAppForm && (
                 <form
-                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  className="ds-card mt-3 grid gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-3"
                   onSubmit={submitApp}
                 >
                   <label className={labelCls}>
                     {t("empleo.fieldCompany")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={aCompany}
                       onChange={(e) => setACompany(e.target.value)}
@@ -867,7 +1071,7 @@ export default function EmpleoPage() {
                     {t("empleo.fieldRole")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={aRole}
                       onChange={(e) => setARole(e.target.value)}
                     />
@@ -875,7 +1079,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldAppliedAt")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       type="date"
                       value={aDate}
                       onChange={(e) => setADate(e.target.value)}
@@ -884,7 +1088,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldStatus")}
                     <select
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={aStatus}
                       onChange={(e) => setAStatus(e.target.value)}
                     >
@@ -898,7 +1102,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldSource")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={aSource}
                       onChange={(e) => setASource(e.target.value)}
@@ -907,30 +1111,30 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldFollowUp")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       type="date"
                       value={aFollow}
                       onChange={(e) => setAFollow(e.target.value)}
                     />
                   </label>
-                  <label className={`${labelCls} sm:col-span-2`}>
+                  <label className={`${labelCls} sm:col-span-2 lg:col-span-3`}>
                     {t("empleo.fieldNotes")}
                     <textarea
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       rows={2}
                       value={aNotes}
                       onChange={(e) => setANotes(e.target.value)}
                     />
                   </label>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
                     <button
-                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      className="ds-btn-primary rounded-full px-4 py-2 text-xs font-bold"
                       type="submit"
                     >
                       {editingApp ? t("empleo.save") : t("empleo.add")}
                     </button>
                     <button
-                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      className="text-xs font-bold text-[var(--text-secondary)] hover:underline"
                       type="button"
                       onClick={() => {
                         setShowAppForm(false);
@@ -943,9 +1147,9 @@ export default function EmpleoPage() {
                 </form>
               )}
 
-              <div className="mt-4 space-y-3">
+              <div className="ds-card mt-3 divide-y divide-[var(--border-default)] overflow-hidden">
                 {visibleApps.length === 0 && (
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  <p className="px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
                     {t("empleo.emptyList")}
                   </p>
                 )}
@@ -960,19 +1164,81 @@ export default function EmpleoPage() {
                       "prueba",
                       "oferta",
                     ].includes(a.status);
+                  const meta = [
+                    `${t("empleo.fieldAppliedAt")}: ${fmtDate(a.applied_at)}`,
+                    a.source || "",
+                    a.next_follow_up
+                      ? `${t("empleo.fieldFollowUp")}: ${fmtDate(a.next_follow_up)}`
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ");
 
                   return (
-                    <article key={a.id} className="ds-card p-5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
-                          {a.role_title}{" "}
-                          <span className="font-bold text-[var(--text-secondary)]">
-                            @ {a.company}
-                          </span>
-                        </h3>
-                        <div className="flex shrink-0 gap-2">
+                    <div
+                      key={a.id}
+                      className="px-4 py-3 transition-colors hover:bg-[var(--bg-surface)]"
+                    >
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`mt-2 h-2 w-2 shrink-0 rounded-full ${STATUS_COLORS[a.status] ?? "bg-zinc-400"}`}
+                        />
+                        <div className="min-w-0 basis-full flex-1 sm:basis-auto">
+                          <p
+                            className="line-clamp-2 text-[15px] font-bold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:truncate"
+                            title={`${a.role_title} @ ${a.company}`}
+                          >
+                            {a.role_title}
+                            <span className="font-semibold text-[var(--text-secondary)]">
+                              {" "}
+                              · {a.company}
+                            </span>
+                          </p>
+                          <p
+                            className="truncate text-xs text-[var(--text-muted)]"
+                            title={meta}
+                          >
+                            <span
+                              className={
+                                overdue ? "font-bold text-red-500" : undefined
+                              }
+                            >
+                              {meta}
+                            </span>
+                          </p>
+                          {a.notes && (
+                            <details className="mt-1">
+                              <summary className="cursor-pointer text-xs font-bold text-[var(--accent)] hover:underline">
+                                {t("empleo.detail")}
+                              </summary>
+                              <p className="whitespace-pre-line pb-1 pt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                                {a.notes}
+                              </p>
+                            </details>
+                          )}
+                        </div>
+                        <div className="flex basis-full flex-wrap items-center gap-2 sm:basis-auto sm:shrink-0">
+                          <select
+                            aria-label={t("empleo.fieldStatus")}
+                            className={`${filterCls} !py-1.5`}
+                            value={a.status}
+                            onChange={(e) =>
+                              void quickStatus(
+                                "application",
+                                a.id,
+                                e.target.value,
+                              )
+                            }
+                          >
+                            {APPLICATION_STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {statusLabel(s)}
+                              </option>
+                            ))}
+                          </select>
                           <button
-                            className="text-xs font-bold text-[var(--accent)] hover:underline"
+                            className={editBtnCls}
                             type="button"
                             onClick={() => {
                               setEditingApp(a.id);
@@ -989,7 +1255,7 @@ export default function EmpleoPage() {
                             {t("empleo.edit")}
                           </button>
                           <button
-                            className="text-xs font-bold text-red-500 hover:underline"
+                            className={delBtnCls}
                             type="button"
                             onClick={() =>
                               void deleteApplication(a.id).then(
@@ -1001,38 +1267,18 @@ export default function EmpleoPage() {
                           </button>
                         </div>
                       </div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {statusBadge(a.status)}
-                        {sourceChip(a.source)}
-                        <span className="ds-badge">
-                          {t("empleo.fieldAppliedAt")}: {fmtDate(a.applied_at)}
-                        </span>
-                        {a.next_follow_up && (
-                          <span
-                            className={`ds-badge ${overdue ? "!border-red-500 !text-red-500" : ""}`}
-                          >
-                            {t("empleo.fieldFollowUp")}:{" "}
-                            {fmtDate(a.next_follow_up)}
-                          </span>
-                        )}
-                      </div>
-                      {a.notes && (
-                        <p className="mt-2 whitespace-pre-line text-sm text-[var(--text-secondary)]">
-                          {a.notes}
-                        </p>
-                      )}
-                    </article>
+                    </div>
                   );
                 })}
               </div>
             </section>
 
             {/* Reclutadores */}
-            <section className="mt-12">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <section className="mt-10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {sectionHead(t("empleo.recruiters"), visibleRecs.length)}
                 <button
-                  className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
+                  className="ds-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
                   type="button"
                   onClick={() => {
                     setShowRecForm((v) => !v);
@@ -1045,14 +1291,14 @@ export default function EmpleoPage() {
 
               {showRecForm && (
                 <form
-                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  className="ds-card mt-3 grid gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-3"
                   onSubmit={submitRec}
                 >
                   <label className={labelCls}>
                     {t("empleo.fieldName")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       value={rName}
                       onChange={(e) => setRName(e.target.value)}
                     />
@@ -1061,7 +1307,7 @@ export default function EmpleoPage() {
                     {t("empleo.fieldCompany")}
                     <input
                       required
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={rCompany}
                       onChange={(e) => setRCompany(e.target.value)}
@@ -1070,7 +1316,7 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldDate")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       type="date"
                       value={rDate}
                       onChange={(e) => setRDate(e.target.value)}
@@ -1079,39 +1325,39 @@ export default function EmpleoPage() {
                   <label className={labelCls}>
                     {t("empleo.fieldChannel")}
                     <input
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       list="src-list"
                       value={rChannel}
                       onChange={(e) => setRChannel(e.target.value)}
                     />
                   </label>
-                  <label className={`${labelCls} sm:col-span-2`}>
+                  <label className={`${labelCls} sm:col-span-2 lg:col-span-3`}>
                     {t("empleo.fieldRequest")}
                     <textarea
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       rows={2}
                       value={rRequest}
                       onChange={(e) => setRRequest(e.target.value)}
                     />
                   </label>
-                  <label className={`${labelCls} sm:col-span-2`}>
+                  <label className={`${labelCls} sm:col-span-2 lg:col-span-3`}>
                     {t("empleo.fieldNotes")}
                     <textarea
-                      className={`${inputCls} mt-1`}
+                      className={`${inputCls} mt-1 !py-2`}
                       rows={2}
                       value={rNotes}
                       onChange={(e) => setRNotes(e.target.value)}
                     />
                   </label>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
                     <button
-                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      className="ds-btn-primary rounded-full px-4 py-2 text-xs font-bold"
                       type="submit"
                     >
                       {editingRec ? t("empleo.save") : t("empleo.add")}
                     </button>
                     <button
-                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      className="text-xs font-bold text-[var(--text-secondary)] hover:underline"
                       type="button"
                       onClick={() => {
                         setShowRecForm(false);
@@ -1124,118 +1370,153 @@ export default function EmpleoPage() {
                 </form>
               )}
 
-              <div className="mt-4 space-y-3">
+              <div className="ds-card mt-3 divide-y divide-[var(--border-default)] overflow-hidden">
                 {visibleRecs.length === 0 && (
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  <p className="px-4 py-6 text-center text-sm text-[var(--text-secondary)]">
                     {t("empleo.emptyList")}
                   </p>
                 )}
-                {visibleRecs.map((r) => (
-                  <article key={r.id} className="ds-card p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
-                        {r.name}{" "}
-                        <span className="font-bold text-[var(--text-secondary)]">
-                          @ {r.company}
-                        </span>
-                      </h3>
-                      <div className="flex shrink-0 gap-2">
-                        <button
-                          className="text-xs font-bold text-[var(--accent)] hover:underline"
-                          type="button"
-                          onClick={() => {
-                            setEditingRec(r.id);
-                            setRName(r.name);
-                            setRCompany(r.company);
-                            setRDate(r.contacted_at ?? "");
-                            setRChannel(r.channel ?? "");
-                            setRRequest(r.request);
-                            setRNotes(r.notes);
-                            setShowRecForm(true);
-                          }}
-                        >
-                          {t("empleo.edit")}
-                        </button>
-                        <button
-                          className="text-xs font-bold text-red-500 hover:underline"
-                          type="button"
-                          onClick={() =>
-                            void deleteRecruiter(r.id).then(
-                              () => void loadAll(),
-                            )
-                          }
-                        >
-                          {t("empleo.delete")}
-                        </button>
+                {visibleRecs.map((r) => {
+                  const meta = [
+                    r.channel || "",
+                    fmtDate(r.contacted_at),
+                    r.request ? r.request.split("\n")[0] : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ");
+
+                  return (
+                    <div
+                      key={r.id}
+                      className="px-4 py-3 transition-colors hover:bg-[var(--bg-surface)]"
+                    >
+                      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5">
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--text-muted)]"
+                        />
+                        <div className="min-w-0 basis-full flex-1 sm:basis-auto">
+                          <p
+                            className="line-clamp-2 text-[15px] font-bold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere] sm:truncate"
+                            title={`${r.name} @ ${r.company}`}
+                          >
+                            {r.name}
+                            <span className="font-semibold text-[var(--text-secondary)]">
+                              {" "}
+                              · {r.company}
+                            </span>
+                          </p>
+                          <p
+                            className="truncate text-xs text-[var(--text-muted)]"
+                            title={meta}
+                          >
+                            {meta}
+                          </p>
+                          {(r.request || r.notes) && (
+                            <details className="mt-1">
+                              <summary className="cursor-pointer text-xs font-bold text-[var(--accent)] hover:underline">
+                                {t("empleo.detail")}
+                              </summary>
+                              <div className="space-y-1.5 pb-1 pt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                                {r.request && (
+                                  <p className="whitespace-pre-line">
+                                    {r.request}
+                                  </p>
+                                )}
+                                {r.notes && (
+                                  <p className="whitespace-pre-line">
+                                    {r.notes}
+                                  </p>
+                                )}
+                              </div>
+                            </details>
+                          )}
+                        </div>
+                        <div className="flex basis-full flex-wrap items-center gap-2 sm:basis-auto sm:shrink-0">
+                          <button
+                            className={editBtnCls}
+                            type="button"
+                            onClick={() => {
+                              setEditingRec(r.id);
+                              setRName(r.name);
+                              setRCompany(r.company);
+                              setRDate(r.contacted_at ?? "");
+                              setRChannel(r.channel ?? "");
+                              setRRequest(r.request);
+                              setRNotes(r.notes);
+                              setShowRecForm(true);
+                            }}
+                          >
+                            {t("empleo.edit")}
+                          </button>
+                          <button
+                            className={delBtnCls}
+                            type="button"
+                            onClick={() =>
+                              void deleteRecruiter(r.id).then(
+                                () => void loadAll(),
+                              )
+                            }
+                          >
+                            {t("empleo.delete")}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {sourceChip(r.channel)}
-                      <span className="ds-badge">
-                        {fmtDate(r.contacted_at)}
-                      </span>
-                    </div>
-                    {r.request && (
-                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                        {r.request}
-                      </p>
-                    )}
-                    {r.notes && (
-                      <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-secondary)]">
-                        {r.notes}
-                      </p>
-                    )}
-                  </article>
-                ))}
+                  );
+                })}
               </div>
             </section>
 
-            <section className="ds-card mt-12 p-6">
-              <h2 className="text-lg font-black text-[var(--text-primary)]">
-                {t("empleo.chipsTitle")}
-              </h2>
-              <form
-                className="mt-4 flex flex-wrap gap-2"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!chipName.trim()) return;
-                  try {
-                    await createChip(chipName.trim());
-                    setChipName("");
-                    setNotice(t("empleo.createdOk"));
-                    void loadAll();
-                  } catch {
-                    setFormError(t("empleo.errorLoad"));
-                  }
-                }}
-              >
-                <input
-                  className={`${inputCls} max-w-xs flex-1`}
-                  placeholder={t("empleo.chipsPlaceholder")}
-                  value={chipName}
-                  onChange={(e) => setChipName(e.target.value)}
-                />
-                <button
-                  className="ds-btn-primary px-4 py-2.5 text-sm font-semibold !rounded-full"
-                  type="submit"
+            {/* Chips compactos */}
+            <section className="ds-card mt-8 p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-sm font-black text-[var(--text-primary)]">
+                  {t("empleo.chipsTitle")}
+                </h2>
+                <form
+                  className="flex flex-wrap gap-2"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!chipName.trim()) return;
+                    try {
+                      await createChip(chipName.trim());
+                      setChipName("");
+                      setNotice(t("empleo.createdOk"));
+                      void loadAll();
+                    } catch {
+                      setFormError(t("empleo.errorLoad"));
+                    }
+                  }}
                 >
-                  + {t("empleo.chipsAdd")}
-                </button>
-              </form>
-              <div className="mt-4 flex flex-wrap gap-2">
+                  <input
+                    className={`${inputCls} !w-52 !py-1.5 text-xs`}
+                    placeholder={t("empleo.chipsPlaceholder")}
+                    value={chipName}
+                    onChange={(e) => setChipName(e.target.value)}
+                  />
+                  <button
+                    className="ds-btn-primary rounded-full px-3.5 py-1.5 text-xs font-bold"
+                    type="submit"
+                  >
+                    + {t("empleo.chipsAdd")}
+                  </button>
+                </form>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {chipNames.map((name) => {
                   const found = chips.find((c) => c.name === name);
 
                   return (
                     <span
                       key={name}
-                      className="ds-badge inline-flex items-center gap-1.5"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)]"
                     >
                       {name}
                       {found && (
                         <button
                           aria-label={`${t("empleo.delete")} ${name}`}
-                          className="font-black text-red-500 hover:opacity-70"
+                          className="font-black leading-none text-red-500 hover:opacity-70"
                           type="button"
                           onClick={() =>
                             void deleteChip(found.id)
