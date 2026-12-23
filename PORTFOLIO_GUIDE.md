@@ -2,7 +2,7 @@
 
 Guía técnica profunda del portfolio personal (Next.js Pages Router + backend Express/Supabase): modelo de datos, componentes clave, sistema de publicaciones, i18n, despliegue y troubleshooting. Para una visión rápida, ver el [README](./README.md); para trabajar con un agente de IA, ver [CLAUDE.md](./CLAUDE.md).
 
-![Collage de Partimos construido con capturas reales de la app](public/images/projects/partimos/collage-cover.jpg)
+![Página principal del portfolio de Adrián Escribano: navegación, hero con foto y título Full Stack Developer](public/images/portfolio/home-cover.jpg)
 
 ## Índice
 

@@ -20,6 +20,20 @@ export interface ProjectVersion {
   title: string;
   motivation: string;
   changes: string[];
+  /** Versión interna de la app en esa rama (app.json), p. ej. "0.3.7" */
+  appVersion?: string;
+  /** Rama git que documenta la versión (evidencia del historial) */
+  branch?: string;
+  /** Periodo real de trabajo según los commits de la rama */
+  period?: string;
+  /** Métricas verificables de la rama (commits, rutas, tests…), misma etiqueta entre versiones para la comparativa */
+  stats?: { label: string; value: string }[];
+  /** Changelog detallado agrupado por áreas (sustituye a `changes` en la vista de pestañas) */
+  sections?: { heading: string; items: string[] }[];
+  /** Limitaciones conocidas y notas de captura de esa versión */
+  notes?: string[];
+  /** Enlaces de evidencia (ramas del repo público, etc.) */
+  links?: { label: string; href: string }[];
   stackDelta?: string;
   images?: string[];
   /** Pie de foto para las capturas de la versión */
@@ -493,6 +507,7 @@ export const projects: ProjectMeta[] = [
       "Más allá de los grupos, Partimos es un hub financiero personal: cuentas multimoneda con consolidado convertido, patrimonio neto, inversiones con retorno total, presupuestos con ritmo diario, gastos recurrentes programados, metas de ahorro, calendario de pagos, estadísticas con drill-down y un mapa de calor del gasto. Las herramientas (calculadoras, conversor, TAE) viven a un toque desde el inicio.",
       "En lo social suma amigos por QR o teléfono, deudas manuales entre contactos, retos cooperativos del mes, reacciones y «te lo devuelvo» en los gastos, chat por grupo y un asistente con chat local-first que solo ejecuta acciones tras tu aprobación. La búsqueda global encuentra movimientos, metas y notas con ranking por relevancia.",
       "Por dentro: Expo 57 con React Native y Expo Router, backend Node con API propia (auth con JWT, refresh y 2FA sin tokens en la URL), cifrado AES-GCM por usuario, PWA instalable con fallback offline, skeletons y ErrorBoundary en cada sección, i18n completo es/en y accesibilidad cuidada (44 px, foco visible, Dynamic Type). Se distribuye como builds instalables para Android e iOS y como PWA web servida desde el mismo código.",
+      "Evolución documentada con evidencia del repo (ramas v1, v2, v3 y revisalo-v4 de Partimos-App, junio-diciembre de 2026): de 465 commits y 67 pantallas en V1 a 857 commits y 95 pantallas en el snapshot de V4 capturado el 3 de diciembre —y 887 commits al cierre de la rama v4 el 16 de diciembre—, con los tests pasando de 26 a 159 ficheros. Cada pestaña incluye el periodo real de commits, la versión interna (app.json), métricas de la rama, el changelog agrupado por áreas y las limitaciones conocidas; las capturas son reales, ejecutando cada versión en Expo Go dentro del simulador de iOS con la misma cuenta de pruebas.",
     ],
     role: "Autor",
     yearLabel: "2026 · Android / iOS / PWA",
@@ -524,7 +539,7 @@ export const projects: ProjectMeta[] = [
         platform: "iOS · Android",
         title: "La base completa (app 0.3.7)",
         motivation:
-          "Primera versión completa de Partimos: el núcleo de gastos compartidos funcional de principio a fin, todavía con el lenguaje visual violeta original.",
+          "Primera versión completa de Partimos: el núcleo de gastos compartidos funcional de principio a fin, todavía con el lenguaje visual violeta original. Arranque el 24 de junio de 2026 desde un template Expo/HeroUI y sprint principal en septiembre (453 de sus 465 commits), cerrando el 25 de septiembre como app 0.3.7 con todo el producto ya navegable: grupos, finanzas, inversiones, herramientas y publicación web/PWA desde el mismo código.",
         changes: [
           "Auth con Supabase + backend propio: sesión persistente, refresh proactivo y verificación en dos pasos",
           "Grupos, gastos compartidos y saldos automáticos: crear grupo, añadir gasto, repartir y liquidar",
@@ -538,6 +553,72 @@ export const projects: ProjectMeta[] = [
           "Widgets de Android funcionales con datos reales, push en vivo y toque que abre la app",
           "ErrorBoundary global con reintento y pantalla de Estado de conexión para diagnosticar datos ausentes",
           "17 fuentes lazy (se cargan al elegirlas, coste cero en el arranque) y canon visual con accesibilidad crítica",
+        ],
+        appVersion: "0.3.7",
+        branch: "v1",
+        period: "24 jun — 25 sep 2026",
+        stats: [
+          { label: "Commits acumulados", value: "465" },
+          { label: "Commits del salto", value: "465 (base)" },
+          { label: "Rutas (ficheros)", value: "67" },
+          { label: "Tests (ficheros)", value: "26" },
+          { label: "Ficheros en repo", value: "742" },
+          { label: "Dependencias", value: "87" },
+        ],
+        sections: [
+          {
+            heading: "Base técnica y arranque",
+            items: [
+              "Proyecto creado el 24-06-2026 (commit inicial desde create-heroui-native-app): Expo ~57.0.23, React Native 0.86.3, React 19.2.3, Expo Router ^57 con typedRoutes activadas y 15 plugins Expo (notificaciones, secure-store, autenticación biométrica y Apple, splash violeta #F5F3FF)",
+              "Theme Engine y Design System propios desde el primer día («Theme Engine + Design System foundation» y rebuild completo de pantallas), estado global Zustand ^5 y datos en Supabase ^2.108 con backend Node propio",
+              "Arquitectura todavía monolítica en src/app (67 ficheros de ruta, sin extracción a features salvo groups, investments y notifications)",
+            ],
+          },
+          {
+            heading: "Auth, seguridad y sesión",
+            items: [
+              "Auth con Supabase + backend propio: sesión persistente, refresh proactivo con lock multi-pestaña y store crash-safe, stepper de registro/olvido y verificación en dos pasos (2FA) en pantalla propia",
+              "Acceso rápido protegido: bloqueo por PIN (pin-lock) y biometría con expo-secure-store/expo-local-authentication; completar perfil tras el registro (complete-profile)",
+              "Login localizado es/en con toggle de contraseña visible y rediseño completo del flujo de acceso en esta fase",
+            ],
+          },
+          {
+            heading: "Grupos y gastos compartidos (el núcleo)",
+            items: [
+              "Grupos, gastos compartidos y saldos automáticos de principio a fin: crear grupo, añadir gasto, repartirlo (igual, por porcentaje o cantidades exactas) y liquidar quién debe a quién sin hojas de cálculo",
+              "Detalle de grupo con miembros, actividad y gastos; escaneo de QR (scan-qr) y de recibo (scan-receipt), split y reparto de propina (tip-split) como herramientas del flujo de gasto",
+              "Amigos con código QR, notificaciones integradas y recordatorios de actividad del grupo",
+            ],
+          },
+          {
+            heading: "Finanzas personales e inversiones",
+            items: [
+              "Finanzas completas: cuentas propias con sparklines, paleta de 30 colores e importación CSV universal con auto-mapeo, tarjetas y categorías",
+              "Calendario de pagos, heatmap de gasto y puntuación de salud financiera con tendencia mensual; presupuestos, metas, gastos recurrentes y suscripciones ya presentes como rutas",
+              "Inversiones dentro del backend: hero con retorno total, coste aportado y operaciones en detalle y lista; preferencias unificadas con deduplicación, guard anti-ceros y parseo de cantidades con 8 decimales",
+              "Patrimonio que suma cuentas e inversiones y las desglosa, con el mismo total visible en el widget de cuentas",
+            ],
+          },
+          {
+            heading: "Herramientas, plataforma y calidad",
+            items: [
+              "Herramientas v2: hub de 19 pantallas con destacadas fijables, recientes, favoritas y borradores; conversor de moneda, informes mensuales y exportación CSV",
+              "PWA presente desde V1 (alcance pwa en 10 commits) con la misma base de código que móvil; widgets de Android funcionales con datos reales, push en vivo y toque que abre la app",
+              "Red de seguridad: ErrorBoundary global con reintento, pantalla de Estado de conexión para diagnosticar datos ausentes, 17 fuentes lazy (se cargan al elegirlas, coste cero en el arranque) y canon visual con accesibilidad crítica",
+              "Calidad medida: 26 ficheros de test, i18n es/en transversal (10 commits con alcance i18n) y builds instalables para Android e iOS",
+            ],
+          },
+        ],
+        notes: [
+          "Snapshot de cierre: rama v1, último commit el 25-09-2026 («Subida»); la app interna es la 0.3.7 de app.json.",
+          "Identidad visual original: violeta #7C3AED en notificaciones y splash #F5F3FF — el contraste directo con el monocromo/rojo de V4 se aprecia comparando las capturas.",
+          "Las capturas de esta pestaña se tomaron ejecutando la rama v1 en Expo Go (simulador de iOS, SDK 57) con cuenta de pruebas, no desde el binario de distribución.",
+        ],
+        links: [
+          {
+            label: "Ver rama v1 en GitHub",
+            href: "https://github.com/adrian-9559/Partimos-App/tree/v1",
+          },
         ],
         stackDelta: "Expo 57 · Supabase · Backend API · Zustand",
         images: [
@@ -555,7 +636,7 @@ export const projects: ProjectMeta[] = [
         platform: "iOS · Android",
         title: "Home premium y finanzas personales",
         motivation:
-          "La home pasa a ser un hub: el balance del mes en un carrusel de tres páginas y las herramientas a un toque, con la capa de cumplimiento que pide publicar.",
+          "La home pasa a ser un hub: el balance del mes en un carrusel de tres páginas y las herramientas a un toque, con la capa de cumplimiento que pide publicar. Salto corto y quirúrgico sobre V1 (21 commits, 16 de ellos con alcance home) entre el 25 de septiembre y el 16 de octubre de 2026: la pantalla de inicio se rehace dos veces (Home 5.0 limpia → Home 6.0 premium) y la app sube de la 0.3.7 a la 0.4.0 incorporando consentimiento, borrado de cuenta y disclaimers exigibles en tienda.",
         changes: [
           "Carrusel de gasto mensual en 3 páginas (ritmo, reparto y proyección) con chip de neto mensual",
           "Parrilla de herramientas, objetivos de ahorro y pase visual completo de la home",
@@ -565,6 +646,62 @@ export const projects: ProjectMeta[] = [
           "Selector de periodo como desplegable y gráfica bicolor de ingresos/gastos en el balance",
           "Cifras más compactas y saludo simple con el nombre, sin títulos duplicados",
           "Home 5.0 limpia y notificaciones 2.0 como paso previo al pase premium",
+        ],
+        appVersion: "0.4.0",
+        branch: "v2",
+        period: "25 sep — 16 oct 2026",
+        stats: [
+          { label: "Commits acumulados", value: "486" },
+          { label: "Commits del salto", value: "+21" },
+          { label: "Rutas (ficheros)", value: "83" },
+          { label: "Tests (ficheros)", value: "44" },
+          { label: "Ficheros en repo", value: "988" },
+          { label: "Dependencias", value: "89" },
+        ],
+        sections: [
+          {
+            heading: "Home premium (el foco del salto)",
+            items: [
+              "Dos iteraciones completas: primero «Home 5.0 clean minimal + Notifs 2.0» y después «Home 6.0 premium completo con datos reales», culminando en el pase visual completo de la pantalla de inicio",
+              "Carrusel de gasto mensual en 3 páginas (ritmo, reparto y proyección) con chip de neto mensual compacto y selector de periodo como desplegable",
+              "Gráfica bicolor de ingresos/gastos en el balance, cifras más compactas y saludo simple con el nombre, sin títulos duplicados ni la sección «Tu estilo»",
+              "Parrilla de herramientas, objetivos de ahorro visibles en la home y datos reales en toda la pantalla: fuera cada texto o símbolo hardcodeado, verificado commit a commit",
+            ],
+          },
+          {
+            heading: "Cumplimiento para publicar (Play)",
+            items: [
+              "Consentimiento en el registro, borrado público de cuenta, disclaimer financiero y reporte de contenido (UGC): la capa legal que exigen las tiendas, en dos commits con alcance play",
+              "Calculadora TAE con disclaimer informativo visible, para que ninguna cifra de ahorro se lea como asesoramiento financiero",
+            ],
+          },
+          {
+            heading: "16 pantallas nuevas y modularización",
+            items: [
+              "Rutas nuevas: pestaña «Más», alta rápida de gasto (quick-add y add-expense), detalle de gasto, miembros del grupo, préstamos, informe anual, importar tarjeta, onboarding, bienvenida, búsqueda global, ajustes, accesos directos, estadísticas, panel de privacidad y metas de ahorro",
+              "Primera gran refactor por dominios: de 3 carpetas en src/features a 14 (admin, finance, friends, groups, help, home, investments, legal, notifications, notifs, profile, social, tools, widgets), extrayendo la home a features/home",
+              "El repo crece de 742 a 988 ficheros y la pantalla estrella pasa a organizar 83 rutas, aunque el núcleo de grupos apenas se toca: V2 es un salto de presentación y cumplimiento, no de motor",
+            ],
+          },
+          {
+            heading: "Calidad y dependencias",
+            items: [
+              "Tests: de 26 a 44 ficheros (+18 en el salto), cubriendo la nueva home y los flujos añadidos",
+              "Dependencias: 87 → 89 (se suma expo-linear-gradient y @babel/preset-react) con parches menores alineados de expo-notifications, expo-widgets, expo-camera y expo-image-picker dentro del mismo SDK 57",
+              "Versión interna: 0.3.7 → 0.4.0 en app.json, manteniendo los 15 plugins Expo y el splash violeta de V1",
+            ],
+          },
+        ],
+        notes: [
+          "Cierre de rama: 16-10-2026 con el disclaimer de la calculadora TAE; incluye un snapshot «current work from main» que integra la rama feat/home-premium-6.0.",
+          "El diff V1→V2 es grande en ficheros (543) por la reorganización en features, pero el salto funcional se concentra en home y cumplimiento: solo 21 commits propios.",
+          "Capturas reales en Expo Go (simulador de iOS, SDK 57) ejecutando la rama v2 con la misma cuenta de pruebas que en V1.",
+        ],
+        links: [
+          {
+            label: "Ver rama v2 en GitHub",
+            href: "https://github.com/adrian-9559/Partimos-App/tree/v2",
+          },
         ],
         stackDelta: "Expo 57 · Supabase · Backend API",
         images: [
@@ -582,7 +719,7 @@ export const projects: ProjectMeta[] = [
         platform: "iOS · Android · PWA",
         title: "Asistente, contactos y finanzas en dos vistas",
         motivation:
-          "El salto grande (368 commits): Partimos deja de ser solo grupos y se convierte en el hub financiero personal, con asistente incluido.",
+          "El salto grande (368 commits): Partimos deja de ser solo grupos y se convierte en el hub financiero personal, con asistente incluido. Casi todo el trabajo ocurre en noviembre de 2026 (361 commits; cierre el 26-11): grupos a fondo con chat y liquidación parcial, finanzas en dos vistas con patrimonio, contactos con deudas manuales, panel admin completo, seguridad endurecida (OAuth sin tokens en la URL, Sentry) y la suite de tests cuadruplicada. Es la versión que define el producto actual.",
         changes: [
           "Contactos: deudas manuales con emparejamiento por teléfono",
           "Finanzas en 2 vistas (hub extraído a features/finance) y cuentas multimoneda con consolidado convertido",
@@ -600,6 +737,74 @@ export const projects: ProjectMeta[] = [
           "Transferencias programadas con destino, conciliación de movimientos y evolución a 30 días en cuentas",
           "Diseño: NumericHero editorial en patrimonio, tintes AA verificados (matriz 20×4) y set SVG propio en finanzas",
         ],
+        appVersion: "0.4.0",
+        branch: "v3",
+        period: "16 oct — 26 nov 2026",
+        stats: [
+          { label: "Commits acumulados", value: "854" },
+          { label: "Commits del salto", value: "+368" },
+          { label: "Rutas (ficheros)", value: "95" },
+          { label: "Tests (ficheros)", value: "154" },
+          { label: "Ficheros en repo", value: "1098" },
+          { label: "Dependencias", value: "93" },
+        ],
+        sections: [
+          {
+            heading: "Grupos a fondo (32 commits con alcance grupos)",
+            items: [
+              "Agrupar gastos por día o semana, barras de reparto por miembro, liquidación parcial con resto visible y presets de «míos sin liquidar» sobre el detalle de grupo",
+              "Termómetro del grupo que premia aportar y liquidar; reto cooperativo mensual con barra en vivo y liga karma (ruta nueva karma-league)",
+              "Vida social del gasto: reacciones con significado, «te lo devuelvo» en 1 toque y tarjeta «Lo que pasó» con deep-link a actividad",
+              "Chat por grupo como ruta propia (grupos/[id]/chat, 6 commits de chat) e invitaciones por enlace con token (invite/[token])",
+            ],
+          },
+          {
+            heading: "Finanzas: hub personal en dos vistas",
+            items: [
+              "Finanzas reorganizadas en 2 vistas con el hub extraído a features/finance; cuentas multimoneda con consolidado convertido a la moneda base",
+              "Patrimonio neto como pantalla propia (patrimonio) con vista Cuaderno (LedgerRow con número de asiento, reglas y firmas) y NumericHero editorial",
+              "Presupuestos con ritmo diario y proyección de cierre; patrones por categoría con sugerencia al añadir un gasto y plantillas frecuentes en 1 toque",
+              "Transferencias programadas con destino, conciliación de movimientos y evolución a 30 días en cuentas; cierre de mes guiado, resumen ejecutivo mensual (monthDigest) y tarjeta del mes estilo cuaderno para compartir",
+              "Saldo total rediseñado desde cero con identidad propia y unificado entre inicio y finanzas (BalanceHero), tras varias iteraciones de heroe sólido/metalizado registradas en el historial",
+            ],
+          },
+          {
+            heading: "Contactos, búsqueda y asistente",
+            items: [
+              "Contactos: deudas manuales entre personas con emparejamiento por teléfono (rutas nuevas contacts y debts) y perfil público de usuario (user/[id])",
+              "Búsqueda global con ranking por relevancia sobre metas, notas y movimientos, con memoria y contexto en herramientas",
+              "Asistente con chat local-first: propone acciones y solo las ejecuta tras tu aprobación explícita, con cabecera flotante y acciones rápidas en el input (ruta assistant)",
+            ],
+          },
+          {
+            heading: "Admin y seguridad de plataforma",
+            items: [
+              "Panel admin completo (20 commits con alcance admin): de 5 a 11 pantallas —apikeys, auditoría, contacto, amistades, salud del servicio y notificaciones— además de usuarios, grupos y analíticas previos",
+              "Intercepción de seguridad: OAuth sin tokens en la URL y HTTP fail-closed; exportaciones bloqueadas al revalidar la sesión y velos de carga tras el contenido",
+              "Dependencias: 89 → 93 con Sentry (@sentry/react-native), expo-calendar, expo-image y expo-video; plugins Expo 15 → 19 y splash con fondo #F4F3EF (adiós violeta de arranque)",
+              "PWA reforzada con service worker, fallback offline con banner de sincronización visible y push; reglas de contraseña en vivo con ticks en registro y reset, AppInput único de 48px y feedback de errores por campo",
+            ],
+          },
+          {
+            heading: "Diseño y calidad",
+            items: [
+              "Sistema visual afinado: tintes AA verificados con matriz 20×4, set SVG propio en finanzas y transiciones de burbuja/reveal entre el saldo y el informe sin refrescos parpadeantes",
+              "Tests: de 44 a 154 ficheros (+111 en el salto), la mayor ampliación de la suite del proyecto, cubriendo finanzas, grupos, asistente y formularios",
+              "El repo llega a 95 rutas y 1098 ficheros manteniendo Expo 57/React Native 0.86: el salto es de producto y cobertura, no de framework",
+            ],
+          },
+        ],
+        notes: [
+          "Cierre de rama: 26-11-2026 («mejoras de usabilidad en formularios y feedback de errores»). Ojo: app.json se mantiene en 0.4.0 durante todo el salto —la versión interna no subió aunque el producto sí—.",
+          "Primera captura de esta pestaña: la bienvenida, no el login. Al ejecutar V3 en Expo Go (dev) el guard de navegación oscilaba entre bienvenida y login («Maximum update depth exceeded», expo-router) y bloqueaba el acceso; el resto de capturas son reales con la misma cuenta de pruebas. Bug real de la rama, corregido después en la rama v4 (fix de bienvenida como ruta real sin desmontar el Stack).",
+          "La búsqueda global nació como ruta en V2; en V3 gana el ranking por relevancia y el contexto en herramientas.",
+        ],
+        links: [
+          {
+            label: "Ver rama v3 en GitHub",
+            href: "https://github.com/adrian-9559/Partimos-App/tree/v3",
+          },
+        ],
         stackDelta: "Expo 57 · Supabase · PWA · Zustand",
         images: [
           "/images/projects/partimos/v3-welcome.jpg",
@@ -616,7 +821,7 @@ export const projects: ProjectMeta[] = [
         platform: "iOS · Android · PWA",
         title: "Rediseño: tokens monocromos, acento rojo y pill",
         motivation:
-          "La identidad se afila: fuera el violeta y el azul, entra el monocromo con un único acento rojo (#D71921) y geometría pill en botones y tarjetas.",
+          "La identidad se afila: fuera el violeta y el azul, entra el monocromo con un único acento rojo (#D71921) y geometría pill en botones y tarjetas. El snapshot capturado (rama revisalo-v4, 3 de diciembre de 2026) son solo 3 commits sobre V3 —precisamente porque el cambio es de tokens, no pantalla a pantalla—, y la rama v4 continuó puliendo hasta el 16 de diciembre (887 commits) con auditoría de accesibilidad, migración a expo-image y tests de render, cambios que se documentan abajo y no salen en las capturas.",
         changes: [
           "Tokens monocromos con acento rojo #D71921 en toda la app",
           "Geometría pill en controles y superficies",
@@ -625,6 +830,59 @@ export const projects: ProjectMeta[] = [
           "Paleta monocroma con un único acento (rojo #D71921) aplicado de forma consistente en botones, tabs, badges y gráficos",
           "Tipografía técnica: cifras en fuente mono, bold real y escala editorial en titulares y saldos",
           "Presets de movimiento compartidos (150/200/300 ms) para que toda la app se sienta igual",
+        ],
+        appVersion: "0.4.0",
+        branch: "revisalo-v4 (capturas) · v4 (cierre)",
+        period: "26 nov — 16 dic 2026",
+        stats: [
+          { label: "Commits acumulados", value: "857 → 887" },
+          { label: "Commits del salto", value: "+3 (+30 pulido)" },
+          { label: "Rutas (ficheros)", value: "95" },
+          { label: "Tests (ficheros)", value: "155 → 159" },
+          { label: "Ficheros en repo", value: "1100" },
+          { label: "Dependencias", value: "93" },
+        ],
+        sections: [
+          {
+            heading: "Rediseño por tokens (snapshot del 3 de diciembre)",
+            items: [
+              "Tokens monocromos con un único acento rojo #D71921 aplicado de forma consistente en botones, tabs, badges y gráficos: fuera el violeta de V1 y los azules de V3 (el splash pasa de #F4F3EF a blanco #FFFFFF)",
+              "Geometría pill en controles y superficies (botones y tarjetas con radio completo) como lenguaje único de forma en toda la app",
+              "Solo 23 ficheros en el diff V3→V4 capturado (547 inserciones): el cambio entero vive en la capa de tokens, sin tocar pantalla a pantalla",
+            ],
+          },
+          {
+            heading: "Defaults técnicos",
+            items: [
+              "Tipografía técnica: cifras en fuente mono, bold real y escala editorial en titulares y saldos («Defaults estilo técnico: mono en cifras, bold real y presets de motion»)",
+              "Presets de movimiento compartidos de 150/200/300 ms para que toda la app se sienta igual al tacto",
+              "Test de contrato que fija los defaults de diseño («Test de contrato: fija los defaults de diseño v3») para que el sistema visual no se desvíe con el tiempo; la suite pasa de 154 a 155 ficheros en el snapshot",
+            ],
+          },
+          {
+            heading: "Pulido posterior en rama v4 (4–16 dic, no en capturas)",
+            items: [
+              "Auditoría de accesibilidad global: roles/labels con objetivos de 44pt, live regions, foco en sheets, Dynamic Type al 130 %, respeto a reduce-motion del sistema y contraste de papel verificado",
+              "Migración completa a expo-image (fuera los últimos Image de React Native, resizeMode → contentFit) y tests de render RNTL con jest-expo y mocks nativos, con el workflow de CI pendiente del permiso workflows del repo (deuda documentada en el propio historial)",
+              "Widget de grupo en Finanzas con alta en el servicio de widgets y catálogo propio; PDF anual con portada editorial y resumen visual, normalizando el contrato camelCase del backend que pintaba NaN",
+              "Correcciones de uso real: bienvenida como ruta real sin desmontar el Stack (cierra el bucle de navegación visto en V3), barra inferior original con sombra y muesca central, cabecera compacta con sombreado al hacer scroll, contador de gastos de grupo duplicado, círculos decorativos a squircle y sombras suaves por tokens sin brillo rojo",
+            ],
+          },
+        ],
+        notes: [
+          "Las capturas de esta pestaña son del snapshot revisalo-v4 (03-12-2026, 857 commits) ejecutado en Expo Go (simulador de iOS, SDK 57). Los 30 commits posteriores de la rama v4 (cierre 16-12-2026, 887 commits, 159 tests) se documentan en la última sección pero no aparecen en las imágenes.",
+          "Capturas tomadas en modo dev de Expo Go: el bundle de producción web de Expo 57 presentó un error de chunks lazy («Unable to determine the production URL… 'location' variable is not defined») al intentar capturar la build; en nativo el login de V4 sí se ejecutó y capturó con la misma cuenta de pruebas.",
+          "La versión interna se mantiene en 0.4.0 (app.json): V4 es un cambio de identidad y pulido sobre el producto de V3, sin bump de versión ni rutas nuevas (95 en ambas).",
+        ],
+        links: [
+          {
+            label: "Ver rama v4 en GitHub",
+            href: "https://github.com/adrian-9559/Partimos-App/tree/v4",
+          },
+          {
+            label: "Ver snapshot revisalo-v4 (capturas)",
+            href: "https://github.com/adrian-9559/Partimos-App/tree/revisalo-v4",
+          },
         ],
         stackDelta: "Expo 57 · Supabase · Backend API",
         images: [
@@ -644,6 +902,8 @@ export const projects: ProjectMeta[] = [
       "Un rediseño por tokens + test de contrato (V4) cambia toda la app sin tocar pantalla a pantalla.",
       "El guard de navegación debe ser idempotente: un redirect que oscila entre bienvenida y login bloquea la pantalla de acceso.",
       "Offline-first con frescura visible: caché por sección con reintento y skeletons conservando la forma evitan pantallas en blanco.",
+      "Medir cada salto (commits, rutas, tests) convierte el «se hizo mucho» en evidencia revisable: V3 no sumó 368 commits por volumen, sino por abrir chat, contactos, admin y finanzas a la vez con la suite creciendo de 44 a 154 ficheros.",
+      "Un test de contrato de diseño cuesta un fichero y ahorra años de deriva visual: los defaults de V4 (mono en cifras, pill, acento único) quedaron fijados por máquina, no por memoria.",
     ],
     featured: true,
   },

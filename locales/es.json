@@ -2844,9 +2844,9 @@
 		"edit": "Editar perfil",
 		"editProfile": "Editar perfil",
 		"fullName": "Nombre completo",
-		"greeting": "Hola, {name} 👋",
+		"greeting": "Hola, {name}",
 		"location": "Ubicación",
-		"memberSince": "📅 Miembro desde {year}",
+		"memberSince": "Miembro desde {year}",
 		"panelBtn": "Panel",
 		"quickActions": "Acciones rápidas",
 		"saveError": "Error al actualizar el perfil",
@@ -2868,8 +2868,9 @@
 		"statTools": "Herramientas",
 		"statTutorials": "Tutoriales",
 		"title": "Mi perfil",
-		"viewAll": "Ver todos →",
-		"website": "Sitio web"
+		"viewAll": "Ver todos",
+		"website": "Sitio web",
+		"contentTitle": "Contenido del portfolio"
 	},
 	"repositories": {
 		"accessToken": "Token de acceso (opcional — para repos privados)",

@@ -42,30 +42,73 @@ export default function VersionTimeline({ versions, projectTitle }: Props) {
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {v.motivation}
               </p>
-              <ul className="mt-4 space-y-2">
-                {v.changes.map((change) => (
-                  <li
-                    key={change}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+              {v.stats && v.stats.length > 0 && (
+                <p className="mt-3 text-xs font-semibold text-[var(--text-muted)]">
+                  {v.stats.map((s) => `${s.label}: ${s.value}`).join(" · ")}
+                  {v.branch ? ` · Rama: ${v.branch}` : ""}
+                  {v.period ? ` · ${v.period}` : ""}
+                </p>
+              )}
+              {v.sections && v.sections.length > 0 ? (
+                <div className="mt-4 space-y-4">
+                  {v.sections.map((section) => (
+                    <div key={section.heading}>
+                      <h4 className="text-xs font-black uppercase tracking-wide text-[var(--text-primary)]">
+                        {section.heading}
+                      </h4>
+                      <ul className="mt-2 space-y-2">
+                        {section.items.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                          >
+                            <svg
+                              aria-hidden="true"
+                              className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                d="M5 13l4 4L19 7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.5}
+                              />
+                            </svg>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {v.changes.map((change) => (
+                    <li
+                      key={change}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
                     >
-                      <path
-                        d="M5 13l4 4L19 7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2.5}
-                      />
-                    </svg>
-                    <span>{change}</span>
-                  </li>
-                ))}
-              </ul>
+                      <svg
+                        aria-hidden="true"
+                        className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--accent)]"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          d="M5 13l4 4L19 7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2.5}
+                        />
+                      </svg>
+                      <span>{change}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {v.stackDelta && (
                 <p className="mt-4 inline-block rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)]">
                   {v.stackDelta}
