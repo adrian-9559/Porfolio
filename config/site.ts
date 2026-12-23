@@ -19,6 +19,11 @@ export const siteConfig = {
       href: "/projects",
     },
     {
+      key: "nav.publications",
+      label: "Publicaciones",
+      href: "/publicaciones",
+    },
+    {
       key: "nav.docs",
       label: "Documentación",
       href: "/docs",
@@ -46,6 +51,11 @@ export const siteConfig = {
       href: "/projects",
     },
     {
+      key: "nav.publications",
+      label: "Publicaciones",
+      href: "/publicaciones",
+    },
+    {
       key: "nav.docs",
       label: "Documentación",
       href: "/docs",
@@ -63,7 +73,7 @@ export const siteConfig = {
   ],
   links: {
     github: "https://github.com/adrian-9559/",
-    linkedin: "https://www.linkedin.com/in/adrián-escribano-pérez",
+    linkedin: "https://www.linkedin.com/in/adrian-escribano-perez/",
     instagram: "https://instagram.com/adrian_9559",
     maps: "https://maps.app.goo.gl/hgc8t5ktpxL6onhX6",
   },

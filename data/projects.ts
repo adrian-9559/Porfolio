@@ -68,7 +68,7 @@ export const projects: ProjectMeta[] = [
     tagline:
       "Arcade lunar con multijugador online en tiempo real sobre Unity WebGL",
     description: [
-      "Lunar Lander (Transcendence) es el proyecto final del tronco común de 42: un arcade vectorial de aterrizaje lunar con una aplicación web completa alrededor — login, dos modos de juego (ENDLESS en solitario y RACE online en tiempo real), perfil de piloto, logros, ranking, historial de partidas, amigos y chat en tiempo real.",
+      "Lunar Lander (Transcendence) es el proyecto final del tronco común de 42, desarrollado en equipo de 4 personas — Irene Diaz Carmona, Adrián García Torrente, Simón García Barea y Adrián Escribano —: un arcade vectorial de aterrizaje lunar con una aplicación web completa alrededor — login, dos modos de juego (ENDLESS en solitario y RACE online en tiempo real), perfil de piloto, logros, ranking, historial de partidas, amigos y chat en tiempo real.",
       "El repositorio padre orquesta dos submódulos: un backend Express 5 + TypeScript con servidores WebSocket de chat y carrera (un árbitro autoritativo en servidor), y un frontend Next.js 16 que embebe el juego Unity WebGL y hace de puente seguro con cookies httpOnly. Producción en Vercel + Render + Supabase, con Postgres 17 y Drizzle ORM.",
     ],
     role: "Technical Lead / Arquitecto + Backend y base de datos (equipo de 4)",
@@ -86,6 +86,7 @@ export const projects: ProjectMeta[] = [
     ],
     category: "web",
     github: "https://github.com/adrian-9559/Transcendence",
+    demo: "https://transcendence-frontend-vert.vercel.app/",
     cover: {
       src: "/images/projects/transcendence/01-landing.png",
       alt: "Landing arcade de Lunar Lander con el menú principal del juego",
@@ -230,6 +231,137 @@ export const projects: ProjectMeta[] = [
       "Un árbitro en servidor vale más que mil validaciones en cliente: semilla compartida + veredicto autoritativo hacen la carrera justa bajo latencia y desconexiones.",
       "La cookie httpOnly en el dominio web es la decisión de seguridad más rentable: el token nunca toca JavaScript del navegador.",
       "Los invitados no son un caso degenerado: diseñar su identidad efímera desde el principio evitó dos sistemas de juego paralelos.",
+    ],
+    featured: true,
+  },
+  {
+    slug: "asa-organics",
+    title: "ASA Organics",
+    tagline:
+      "Web bilingüe de salón de alisado orgánico: servicios, catálogo y captación por WhatsApp",
+    description: [
+      "Web corporativa de ASA Organics by Zol, salón de alisado orgánico y cuidado capilar en Polanco (CDMX): bioliso, keratina con caviar, tratamientos, color y beauty. La web presenta los servicios con una página por tratamiento, el catálogo de productos con fichas propias, la historia del salón, el blog y el contacto directo por WhatsApp, en español e inglés con Polylang.",
+      "El contenido lo mantiene el equipo del salón sin programar: editar con Elementor en las páginas maquetadas y editor clásico con estructura protegida en las de servicio y producto. Un panel propio, ASA Ajustes, concentra los datos de contacto, el chat de WhatsApp, el anuncio promocional con vigencia, el modo mantenimiento, los usuarios y los roles editables, todo sin tocar código.",
+      "La capa técnica es mínima pero a medida: 15 mu-plugins propios conviven con Astra y Elementor sin modificarlos — login en /login/ con destino según rol, página /cuenta/, consentimiento de cookies por categorías con bloqueo server-side de terceros, pre-relleno de WhatsApp con casilla de consentimiento, schema JSON-LD de BeautySalon y productos, redirects 301 y endurecimiento. La portada pasó de 12 MB a 6 MB en escritorio (2,6 MB en móvil) recomprimiendo vídeo e imágenes.",
+      "Operación en producción (asaorganics.mx, Hostinger) con flujo local-first obligatorio: todo cambio se prueba en local (MariaDB + servidor PHP con router para permalinks limpios), con copias de la base de datos y del contenido antes de tocar producción. El trabajo quedó documentado en dos manuales —usuario (14 páginas) y desarrollador (41)—, con más de 60 capturas, para que el equipo pueda mantener la web sin depender del técnico en el día a día.",
+    ],
+    role: "Desarrollo WordPress · Personalización a medida",
+    yearLabel: "2026 · WordPress en producción",
+    stack: [
+      "WordPress 7.1",
+      "Elementor Pro",
+      "Astra",
+      "Polylang",
+      "PHP (mu-plugins)",
+      "LiteSpeed",
+      "Hostinger",
+    ],
+    category: "web",
+    demo: "https://asaorganics.mx",
+    github: "https://github.com/adrian-9559/asaorganics",
+    cover: {
+      src: "/images/projects/asa-organics/cover.jpg",
+      alt: "Portada de asaorganics.mx",
+      caption:
+        "Portada de asaorganics.mx — captura real de la web en producción",
+      kind: "screenshot",
+    },
+    gallery: [
+      {
+        src: "/images/projects/asa-organics/productos.jpg",
+        alt: "Catálogo de productos ASA Organics",
+        caption: "Catálogo de productos: 5 fichas con diseño propio",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/ficha.jpg",
+        alt: "Ficha de producto ASA Organics",
+        caption:
+          "Ficha de producto: hero, beneficios, ingredientes y rutina «Completa tu rutina»",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/bioliso.jpg",
+        alt: "Página del servicio Bioliso",
+        caption:
+          "Página de servicio editada sin Elementor, con estructura protegida",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/consentimiento.jpg",
+        alt: "Modal de consentimiento de cookies",
+        caption:
+          "Consentimiento por categorías con bloqueo server-side de terceros",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/admin.jpg",
+        alt: "Escritorio de administración de WordPress",
+        caption:
+          "Administración: escritorio, plantillas y accesos propios del sistema ASA",
+        kind: "screenshot",
+      },
+    ],
+    versions: [
+      {
+        label: "Fase 1",
+        date: "2026",
+        title: "Web corporativa bilingüe",
+        motivation:
+          "Presentar el salón y captar clientes desde Google: servicios con página propia, productos y contacto directo, en español e inglés desde el primer día.",
+        changes: [
+          "21 páginas publicadas: home, servicios, tratamientos, bioliso, renovación capilar, terapias, color y estilo, beauty, quién somos, blog y contacto",
+          "Catálogo de 5 productos con fichas de diseño propio (hero, beneficios, ingredientes y rutina guiada)",
+          "Bilingüe ES/EN con Polylang: menús, portada gemela y detección de idioma del navegador",
+          "Cabecera y pie como plantillas Elementor únicas (#1134 / #1122) para cambiar logo, menú o datos en toda la web a la vez",
+          "Reseñas de Google integradas (Trustindex), Instagram y chat de WhatsApp con mensaje pre-rellenado",
+          "Contratación del dominio asaorganics.mx y del hosting, instalación y configuración completa de WordPress hasta producción",
+        ],
+        stackDelta: "WordPress 7.1 · Astra · Elementor Pro · Polylang",
+        images: ["/images/projects/asa-organics/servicios.jpg"],
+      },
+      {
+        label: "Fase 2",
+        date: "2026",
+        title: "Sistema propio ASA (mu-plugins)",
+        motivation:
+          "El equipo del salón necesitaba autonomía sin riesgo: crear productos, cambiar datos o captar leads sin tocar la estructura ni el código.",
+        changes: [
+          "Login propio en /login/ con límite de intentos y destino según el rol (administrador a ASA Ajustes, equipo al escritorio, resto a /cuenta/)",
+          "ASA Ajustes integrado en /cuenta/: contacto, horario, WhatsApp, anuncio promocional con vigencia y cuenta atrás, mantenimiento con página diseñada y 503",
+          "Gestión de usuarios y roles editables: altas, bajas, fichas por cuenta y permisos por rol sin tocar al administrador",
+          "Panel Productos: crear y editar fichas desde formulario (foto obligatoria, secciones y tira «Completa tu rutina» automática) sin tocar HTML",
+          "Consentimiento de cookies por categorías (técnicas, preferencias, analíticas y contenido externo) con bloqueo server-side y modal accesible con focus-trap",
+          "Modal de WhatsApp con casilla de consentimiento: el botón Aceptar abre el chat con el mensaje ya escrito",
+        ],
+        stackDelta:
+          "PHP · 15 mu-plugins propios · sin tocar Elementor ni BD de contenido",
+        images: ["/images/projects/asa-organics/login.jpg"],
+      },
+      {
+        label: "Fase 3",
+        date: "nov 2026",
+        title: "Rendimiento, SEO y hardening",
+        motivation:
+          "Con el contenido estabilizado, el trabajo pasa a cargar rápido en hosting compartido, posicionar en Google y cerrar la superficie de ataque.",
+        changes: [
+          "Portada de 12 MB a 6 MB en escritorio y 2,6 MB en móvil: vídeo re-codificado (6,4→2,5 MB), fuera las fuentes variables de 1,7 MB y slides a versiones ligeras",
+          "SEO único con AIOSEO (fuera Yoast duplicado): titles, OG images, sitemap limpio sin /index.php/ y un H1 por página",
+          "Schema JSON-LD propio sin duplicar al plugin SEO: BeautySalon con NAP y geo de Polanco, Product en fichas y Article en el blog",
+          "Redirects 301 de las URLs antiguas /index.php/ a limpias y de los artículos retirados al índice del blog",
+          "Endurecimiento (asa-hardening) y login protegido con rate-limit; LiteSpeed Cache + optimización de imágenes",
+          "Flujo local-first con copias previas en cada despliegue y checklist de verificación por mu-plugin (lint PHP, 3 estados de consentimiento, E2E en navegador)",
+        ],
+        stackDelta: "LiteSpeed Cache · Site Kit · AIOSEO · Hostinger",
+        images: ["/images/projects/asa-organics/consentimiento.jpg"],
+      },
+    ],
+    lessons: [
+      "Editar sin romper: separar los campos seguros (panel propio) de la estructura visual (diseño a código) ahorra incidencias con equipos no técnicos.",
+      "Un login propio por roles aterriza a cada persona donde le toca y evita el escritorio estándar para quien no lo necesita.",
+      "En hosting compartido, el rendimiento se gana con LiteSpeed, imágenes ligeras y fuera fuentes/peso muerto (12 MB → 6 MB sin tocar el diseño).",
+      "Documentar con manuales y capturas (usuario + desarrollador) convierte el traspaso en autonomía real del cliente.",
+      "El bilingüismo hay que decidirlo pronto: Polylang tardío duplica menús, páginas y mantenimiento.",
     ],
     featured: true,
   },
@@ -512,135 +644,6 @@ export const projects: ProjectMeta[] = [
       "Un rediseño por tokens + test de contrato (V4) cambia toda la app sin tocar pantalla a pantalla.",
       "El guard de navegación debe ser idempotente: un redirect que oscila entre bienvenida y login bloquea la pantalla de acceso.",
       "Offline-first con frescura visible: caché por sección con reintento y skeletons conservando la forma evitan pantallas en blanco.",
-    ],
-    featured: true,
-  },
-  {
-    slug: "asa-organics",
-    title: "ASA Organics",
-    tagline:
-      "Web bilingüe de salón de alisado orgánico: servicios, catálogo y captación por WhatsApp",
-    description: [
-      "Web corporativa de ASA Organics by Zol, salón de alisado orgánico y cuidado capilar en Polanco (CDMX): bioliso, keratina con caviar, tratamientos, color y beauty. La web presenta los servicios con una página por tratamiento, el catálogo de productos con fichas propias, la historia del salón, el blog y el contacto directo por WhatsApp, en español e inglés con Polylang.",
-      "El contenido lo mantiene el equipo del salón sin programar: editar con Elementor en las páginas maquetadas y editor clásico con estructura protegida en las de servicio y producto. Un panel propio, ASA Ajustes, concentra los datos de contacto, el chat de WhatsApp, el anuncio promocional con vigencia, el modo mantenimiento, los usuarios y los roles editables, todo sin tocar código.",
-      "La capa técnica es mínima pero a medida: 15 mu-plugins propios conviven con Astra y Elementor sin modificarlos — login en /login/ con destino según rol, página /cuenta/, consentimiento de cookies por categorías con bloqueo server-side de terceros, pre-relleno de WhatsApp con casilla de consentimiento, schema JSON-LD de BeautySalon y productos, redirects 301 y endurecimiento. La portada pasó de 12 MB a 6 MB en escritorio (2,6 MB en móvil) recomprimiendo vídeo e imágenes.",
-      "Operación en producción (asaorganics.mx, Hostinger) con flujo local-first obligatorio: todo cambio se prueba en local (MariaDB + servidor PHP con router para permalinks limpios), con copias de la base de datos y del contenido antes de tocar producción. El trabajo quedó documentado en dos manuales —usuario (14 páginas) y desarrollador (41)—, con más de 60 capturas, para que el equipo pueda mantener la web sin depender del técnico en el día a día.",
-    ],
-    role: "Desarrollo WordPress · Personalización a medida",
-    yearLabel: "2026 · WordPress en producción",
-    stack: [
-      "WordPress 7.1",
-      "Elementor Pro",
-      "Astra",
-      "Polylang",
-      "PHP (mu-plugins)",
-      "LiteSpeed",
-      "Hostinger",
-    ],
-    category: "web",
-    demo: "https://asaorganics.mx",
-    cover: {
-      src: "/images/projects/asa-organics/cover.jpg",
-      alt: "Portada de asaorganics.mx",
-      caption:
-        "Portada de asaorganics.mx — captura real de la web en producción",
-      kind: "screenshot",
-    },
-    gallery: [
-      {
-        src: "/images/projects/asa-organics/productos.jpg",
-        alt: "Catálogo de productos ASA Organics",
-        caption: "Catálogo de productos: 5 fichas con diseño propio",
-        kind: "screenshot",
-      },
-      {
-        src: "/images/projects/asa-organics/ficha.jpg",
-        alt: "Ficha de producto ASA Organics",
-        caption:
-          "Ficha de producto: hero, beneficios, ingredientes y rutina «Completa tu rutina»",
-        kind: "screenshot",
-      },
-      {
-        src: "/images/projects/asa-organics/bioliso.jpg",
-        alt: "Página del servicio Bioliso",
-        caption:
-          "Página de servicio editada sin Elementor, con estructura protegida",
-        kind: "screenshot",
-      },
-      {
-        src: "/images/projects/asa-organics/consentimiento.jpg",
-        alt: "Modal de consentimiento de cookies",
-        caption:
-          "Consentimiento por categorías con bloqueo server-side de terceros",
-        kind: "screenshot",
-      },
-      {
-        src: "/images/projects/asa-organics/admin.jpg",
-        alt: "Escritorio de administración de WordPress",
-        caption:
-          "Administración: escritorio, plantillas y accesos propios del sistema ASA",
-        kind: "screenshot",
-      },
-    ],
-    versions: [
-      {
-        label: "Fase 1",
-        date: "2026",
-        title: "Web corporativa bilingüe",
-        motivation:
-          "Presentar el salón y captar clientes desde Google: servicios con página propia, productos y contacto directo, en español e inglés desde el primer día.",
-        changes: [
-          "21 páginas publicadas: home, servicios, tratamientos, bioliso, renovación capilar, terapias, color y estilo, beauty, quién somos, blog y contacto",
-          "Catálogo de 5 productos con fichas de diseño propio (hero, beneficios, ingredientes y rutina guiada)",
-          "Bilingüe ES/EN con Polylang: menús, portada gemela y detección de idioma del navegador",
-          "Cabecera y pie como plantillas Elementor únicas (#1134 / #1122) para cambiar logo, menú o datos en toda la web a la vez",
-          "Reseñas de Google integradas (Trustindex), Instagram y chat de WhatsApp con mensaje pre-rellenado",
-        ],
-        stackDelta: "WordPress 7.1 · Astra · Elementor Pro · Polylang",
-        images: ["/images/projects/asa-organics/servicios.jpg"],
-      },
-      {
-        label: "Fase 2",
-        date: "2026",
-        title: "Sistema propio ASA (mu-plugins)",
-        motivation:
-          "El equipo del salón necesitaba autonomía sin riesgo: crear productos, cambiar datos o captar leads sin tocar la estructura ni el código.",
-        changes: [
-          "Login propio en /login/ con límite de intentos y destino según el rol (administrador a ASA Ajustes, equipo al escritorio, resto a /cuenta/)",
-          "ASA Ajustes integrado en /cuenta/: contacto, horario, WhatsApp, anuncio promocional con vigencia y cuenta atrás, mantenimiento con página diseñada y 503",
-          "Gestión de usuarios y roles editables: altas, bajas, fichas por cuenta y permisos por rol sin tocar al administrador",
-          "Panel Productos: crear y editar fichas desde formulario (foto obligatoria, secciones y tira «Completa tu rutina» automática) sin tocar HTML",
-          "Consentimiento de cookies por categorías (técnicas, preferencias, analíticas y contenido externo) con bloqueo server-side y modal accesible con focus-trap",
-          "Modal de WhatsApp con casilla de consentimiento: el botón Aceptar abre el chat con el mensaje ya escrito",
-        ],
-        stackDelta:
-          "PHP · 15 mu-plugins propios · sin tocar Elementor ni BD de contenido",
-        images: ["/images/projects/asa-organics/login.jpg"],
-      },
-      {
-        label: "Fase 3",
-        date: "nov 2026",
-        title: "Rendimiento, SEO y hardening",
-        motivation:
-          "Con el contenido estabilizado, el trabajo pasa a cargar rápido en hosting compartido, posicionar en Google y cerrar la superficie de ataque.",
-        changes: [
-          "Portada de 12 MB a 6 MB en escritorio y 2,6 MB en móvil: vídeo re-codificado (6,4→2,5 MB), fuera las fuentes variables de 1,7 MB y slides a versiones ligeras",
-          "SEO único con AIOSEO (fuera Yoast duplicado): titles, OG images, sitemap limpio sin /index.php/ y un H1 por página",
-          "Schema JSON-LD propio sin duplicar al plugin SEO: BeautySalon con NAP y geo de Polanco, Product en fichas y Article en el blog",
-          "Redirects 301 de las URLs antiguas /index.php/ a limpias y de los artículos retirados al índice del blog",
-          "Endurecimiento (asa-hardening) y login protegido con rate-limit; LiteSpeed Cache + optimización de imágenes",
-          "Flujo local-first con copias previas en cada despliegue y checklist de verificación por mu-plugin (lint PHP, 3 estados de consentimiento, E2E en navegador)",
-        ],
-        stackDelta: "LiteSpeed Cache · Site Kit · AIOSEO · Hostinger",
-        images: ["/images/projects/asa-organics/consentimiento.jpg"],
-      },
-    ],
-    lessons: [
-      "Editar sin romper: separar los campos seguros (panel propio) de la estructura visual (diseño a código) ahorra incidencias con equipos no técnicos.",
-      "Un login propio por roles aterriza a cada persona donde le toca y evita el escritorio estándar para quien no lo necesita.",
-      "En hosting compartido, el rendimiento se gana con LiteSpeed, imágenes ligeras y fuera fuentes/peso muerto (12 MB → 6 MB sin tocar el diseño).",
-      "Documentar con manuales y capturas (usuario + desarrollador) convierte el traspaso en autonomía real del cliente.",
-      "El bilingüismo hay que decidirlo pronto: Polylang tardío duplica menús, páginas y mantenimiento.",
     ],
     featured: true,
   },

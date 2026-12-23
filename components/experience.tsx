@@ -23,7 +23,7 @@ const TIMELINE: TimelineItem[] = [
     titleKey: "tl2024Title",
     descKey: "tl2024Desc",
     gradient: "from-emerald-500 to-teal-600",
-    techs: ["Spring Boot", "Java", "REST APIs"],
+    techs: ["Angular", "Java · Spring Boot", "PHP · Laravel", "MySQL"],
   },
   {
     year: "2023",
@@ -37,7 +37,7 @@ const TIMELINE: TimelineItem[] = [
     titleKey: "tl2022Title",
     descKey: "tl2022Desc",
     gradient: "from-cyan-500 to-blue-600",
-    techs: ["React", "Node.js", "Linux"],
+    techs: ["Soporte IT", "WordPress", "Redes", "Sistemas"],
   },
   {
     year: "2021",

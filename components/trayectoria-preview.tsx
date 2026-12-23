@@ -21,7 +21,7 @@ const TIMELINE = [
     year: "2024",
     titleKey: "home.tray2024Title",
     descKey: "home.tray2024Desc",
-    tags: ["Spring Boot", "Java", "REST APIs"],
+    tags: ["Angular", "Java · Spring Boot", "PHP · Laravel", "MySQL"],
     icon: <IconCpu className="w-4 h-4" />,
   },
   {
@@ -35,7 +35,7 @@ const TIMELINE = [
     year: "2022",
     titleKey: "home.tray2022Title",
     descKey: "home.tray2022Desc",
-    tags: ["React", "Node.js", "Linux"],
+    tags: ["Soporte IT", "WordPress", "Redes", "Sistemas"],
     icon: <IconNodejs className="w-4 h-4" />,
   },
   {
