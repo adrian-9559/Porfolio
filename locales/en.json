@@ -3357,7 +3357,8 @@
 		"saveBtn": "Save changes",
 		"linkedInPost": "LinkedIn post",
 		"allTags": "All",
-		"tagPage": "Posts tagged"
+		"tagPage": "Posts tagged",
+		"guideLink": "Component guide for authors"
 	},
 	"empleo": {
 		"badge": "Jobs (private)",

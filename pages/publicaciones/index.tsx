@@ -62,7 +62,7 @@ export default function PublicacionesPage() {
         description={t("publications.subtitle")}
         title={t("publications.badge")}
       />
-      <div className="mx-auto w-full max-w-4xl px-4 py-14 md:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20">
         <ScrollReveal>
           <div className="space-y-3 text-center">
             <span className="ds-badge ds-badge-accent">
@@ -76,6 +76,14 @@ export default function PublicacionesPage() {
             </h1>
             <p className="mx-auto max-w-2xl leading-relaxed text-[var(--text-secondary)]">
               {t("publications.subtitle")}
+            </p>
+            <p>
+              <a
+                className="text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
+                href="/publicaciones/guia"
+              >
+                {t("publications.guideLink")} →
+              </a>
             </p>
           </div>
         </ScrollReveal>
@@ -97,14 +105,21 @@ export default function PublicacionesPage() {
           </div>
         )}
 
-        <div className="mt-10 space-y-6">
+        <div className="mt-10">
           {loading && (
-            <div aria-busy="true" className="space-y-6">
+            <div
+              aria-busy="true"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {[0, 1, 2].map((i) => (
-                <div key={i} className="ds-card animate-pulse p-6">
-                  <div className="h-5 w-1/3 rounded bg-[var(--bg-surface)]" />
-                  <div className="mt-4 h-4 w-full rounded bg-[var(--bg-surface)]" />
-                  <div className="mt-2 h-4 w-2/3 rounded bg-[var(--bg-surface)]" />
+                <div key={i} className="ds-card animate-pulse overflow-hidden">
+                  <div className="aspect-[16/9] w-full bg-[var(--bg-surface)]" />
+                  <div className="p-6">
+                    <div className="h-4 w-1/3 rounded bg-[var(--bg-surface)]" />
+                    <div className="mt-3 h-5 w-4/5 rounded bg-[var(--bg-surface)]" />
+                    <div className="mt-3 h-4 w-full rounded bg-[var(--bg-surface)]" />
+                    <div className="mt-2 h-4 w-2/3 rounded bg-[var(--bg-surface)]" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -122,11 +137,22 @@ export default function PublicacionesPage() {
             </p>
           )}
 
-          {visible.map((post, i) => (
-            <ScrollReveal key={post.id} delay={Math.min(i * 80, 240)}>
-              <PublicationCard post={post} />
-            </ScrollReveal>
-          ))}
+          {!loading && !error && visible.length > 0 && (
+            <>
+              {!activeTag && visible[0] && (
+                <ScrollReveal>
+                  <PublicationCard post={visible[0]} variant="featured" />
+                </ScrollReveal>
+              )}
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {(activeTag ? visible : visible.slice(1)).map((post, i) => (
+                  <ScrollReveal key={post.id} delay={Math.min(i * 80, 240)}>
+                    <PublicationCard post={post} />
+                  </ScrollReveal>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </DefaultLayout>

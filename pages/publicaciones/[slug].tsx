@@ -11,7 +11,9 @@ import {
   registerView,
   type PublicationDetail,
 } from "@/lib/publications";
-import PublicationMarkdown from "@/components/PublicationMarkdown";
+import PublicationBody, {
+  cleanPublicationText,
+} from "@/components/publications/PublicationBody";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { siteConfig } from "@/config/site";
 
@@ -94,7 +96,7 @@ export default function PublicacionPage() {
         ogType="article"
         title={post?.title ?? t("publications.badge")}
       />
-      <div className="mx-auto w-full max-w-3xl px-4 py-14 md:py-20">
+      <div className="mx-auto w-full max-w-4xl px-4 py-14 md:py-20">
         {loading && (
           <div aria-busy="true" className="animate-pulse space-y-4">
             <div className="h-8 w-2/3 rounded bg-[var(--bg-surface)]" />
@@ -121,43 +123,86 @@ export default function PublicacionPage() {
         {post && (
           <>
             <ScrollReveal>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <span>{dateFmt.format(new Date(post.published_at))}</span>
-                <span aria-hidden>·</span>
-                <span>
-                  {t("publications.minutesRead", { n: post.reading_minutes })}
-                </span>
-                {post.status === "draft" && (
-                  <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
-                    {t("publications.statusDraft")}
-                  </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  className="text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
+                  href="/publicaciones"
+                >
+                  ← {t("publications.backToList")}
+                </Link>
+                {post.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {post.tags.map((tag) => (
+                      <Link
+                        key={tag}
+                        className="ds-badge border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
+                        href={`/publicaciones/etiqueta/${encodeURIComponent(tag)}`}
+                      >
+                        {tag}
+                      </Link>
+                    ))}
+                  </div>
                 )}
               </div>
+
               <h1
-                className="mt-3 text-3xl font-black leading-tight text-[var(--text-primary)] md:text-5xl"
+                className="mt-6 text-3xl font-black leading-tight text-[var(--text-primary)] md:text-5xl"
                 style={{ letterSpacing: "-0.03em" }}
               >
                 {post.title}
               </h1>
+
+              {cleanPublicationText(post.excerpt) && (
+                <p className="mt-4 text-lg leading-relaxed text-[var(--text-secondary)]">
+                  {cleanPublicationText(post.excerpt)}
+                </p>
+              )}
               {updated && (
-                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                <p className="mt-2 text-xs text-[var(--text-secondary)]">
                   {t("publications.updatedOn", { date: updated })}
                 </p>
               )}
+
+              <div className="ds-card mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-sm text-[var(--text-secondary)]">
+                <span>
+                  <strong className="font-bold text-[var(--text-primary)]">
+                    {dateFmt.format(new Date(post.published_at))}
+                  </strong>
+                </span>
+                <span>
+                  {t("publications.minutesRead", { n: post.reading_minutes })}
+                </span>
+                <span>
+                  {post.views} {t("publications.viewsLabel")}
+                </span>
+                {post.pinned && (
+                  <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    {t("publications.pinned")}
+                  </span>
+                )}
+                {post.status === "draft" && (
+                  <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    {t("publications.statusDraft")}
+                  </span>
+                )}
+              </div>
+
               {post.image_url && (
-                <img
-                  alt=""
-                  className="mt-6 w-full rounded-2xl object-cover"
-                  sizes="(max-width: 768px) 100vw, 768px"
-                  src={post.image_url}
-                  srcSet={post.image_srcset ?? undefined}
-                />
+                <figure className="mt-8">
+                  <img
+                    alt={post.title}
+                    className="aspect-[21/9] w-full rounded-3xl border border-[var(--border-default)] object-cover"
+                    sizes="(max-width: 768px) 100vw, 896px"
+                    src={post.image_url}
+                    srcSet={post.image_srcset ?? undefined}
+                  />
+                </figure>
               )}
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
               <div className="mt-8">
-                <PublicationMarkdown body={post.body} />
+                <PublicationBody body={post.body} />
               </div>
             </ScrollReveal>
 
@@ -184,20 +229,6 @@ export default function PublicacionPage() {
                   ))}
                 </ul>
               </section>
-            )}
-
-            {post.tags.length > 0 && (
-              <div className="mt-8 flex flex-wrap gap-1.5">
-                {post.tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    className="ds-badge hover:text-[var(--accent)] no-underline"
-                    href={`/publicaciones/etiqueta/${encodeURIComponent(tag)}`}
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
             )}
 
             {post.linkedin_url && (
@@ -244,12 +275,20 @@ export default function PublicacionPage() {
               </nav>
             )}
 
-            <Link
-              className="mt-10 inline-block text-sm font-semibold text-[var(--accent)] hover:underline no-underline"
-              href="/publicaciones"
-            >
-              ← {t("publications.backToList")}
-            </Link>
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                className="inline-block text-sm font-semibold text-[var(--accent)] hover:underline no-underline"
+                href="/publicaciones"
+              >
+                ← {t("publications.backToList")}
+              </Link>
+              <Link
+                className="inline-block text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
+                href="/publicaciones/guia"
+              >
+                {t("publications.guideLink")} →
+              </Link>
+            </div>
           </>
         )}
       </div>
