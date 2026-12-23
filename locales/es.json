@@ -3377,6 +3377,9 @@
 		"app_aplicada": "Aplicada",
 		"app_error": "Error al aplicar",
 		"appResult": "Resultado",
-		"appRequestedAt": "Solicitada el"
+		"appRequestedAt": "Solicitada el",
+		"chipsTitle": "Empresas y orígenes (chips)",
+		"chipsPlaceholder": "Nueva empresa u origen…",
+		"chipsAdd": "Añadir chip"
 	}
 }
