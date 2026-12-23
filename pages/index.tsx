@@ -3,6 +3,7 @@ import DocsHighlights from "@/components/docs-highlights";
 import CTA from "@/components/cta";
 import Hero from "@/components/Hero";
 import Projects from "@/components/projects";
+import PublicationsPreview from "@/components/publications-preview";
 import Seo from "@/components/Seo";
 import ToolsPreview from "@/components/tools-preview";
 import TrayectoriaPreview from "@/components/trayectoria-preview";
@@ -38,6 +39,7 @@ export default function IndexPage() {
         <AboutPreview />
         <TrayectoriaPreview />
         <Projects onlyFeatured />
+        <PublicationsPreview />
         <DocsHighlights />
         <ToolsPreview />
         <CTA />
