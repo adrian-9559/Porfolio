@@ -3362,7 +3362,9 @@
 		"linkedInPost": "Post de LinkedIn",
 		"allTags": "Todas",
 		"tagPage": "Publicaciones con la etiqueta",
-		"guideLink": "Guía de componentes para autores"
+		"guideLink": "Guía de componentes para autores",
+		"sessionLabel": "Sesión actual",
+		"noRoles": "sin roles"
 	},
 	"empleo": {
 		"badge": "Empleo (privado)",

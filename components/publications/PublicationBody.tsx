@@ -645,7 +645,7 @@ function renderComponent(
           className={
             secondary
               ? "ds-btn-secondary inline-flex rounded-full px-6 py-3 text-sm font-bold text-[var(--text-primary)] no-underline"
-              : "ds-btn-primary inline-flex rounded-full px-6 py-3 text-sm font-bold text-white no-underline"
+              : "ds-btn-primary inline-flex rounded-full px-6 py-3 text-sm font-bold no-underline"
           }
           href={href}
           rel={external ? "noopener noreferrer" : undefined}
