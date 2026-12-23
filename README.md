@@ -4,9 +4,9 @@ Portafolio personal y plataforma de contenido de **Adrián Escribano** (Full Sta
 
 **En producción:** [adrianescribano.vercel.app](https://adrianescribano.vercel.app) · Backend en Render · Datos en Supabase
 
-![Collage de Partimos: detalle de grupo, accesos de V2 y V4 y home de V3](public/images/projects/partimos/collage-cover.jpg)
+![Página principal del portfolio de Adrián Escribano: navegación, hero con foto y título Full Stack Developer](public/images/portfolio/home-cover.jpg)
 
-> Collage de capturas reales de [Partimos](#proyectos-destacados), la app de gastos compartidos documentada por versiones (V1–V4) en este portfolio.
+> Captura real de la home del portfolio en producción ([adrianescribano.vercel.app](https://adrianescribano.vercel.app)), a 1600 px. Las capturas de los proyectos documentados están en sus fichas enlazadas más abajo.
 
 ---
 
