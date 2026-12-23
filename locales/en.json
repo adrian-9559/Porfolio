@@ -3347,6 +3347,22 @@
 		"status_sin_respuesta": "No reply",
 		"errorLoad": "Job data could not be loaded.",
 		"createdOk": "Saved.",
-		"deletedOk": "Deleted."
+		"deletedOk": "Deleted.",
+		"modality": "Modality",
+		"modality_remoto": "Remote",
+		"modality_hibrido": "Hybrid",
+		"modality_presencial": "On-site",
+		"salary": "Salary",
+		"technologies": "Technologies (comma separated)",
+		"languages": "Languages (comma separated)",
+		"experience": "Experience required",
+		"contractType": "Contract type",
+		"applyForMe": "Apply for me",
+		"app_pendiente": "Application pending",
+		"app_en_curso": "Applying…",
+		"app_aplicada": "Applied",
+		"app_error": "Application error",
+		"appResult": "Result",
+		"appRequestedAt": "Requested on"
 	}
 }

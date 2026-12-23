@@ -3361,6 +3361,22 @@
 		"status_sin_respuesta": "Sin respuesta",
 		"errorLoad": "No se pudieron cargar los datos de empleo.",
 		"createdOk": "Guardado.",
-		"deletedOk": "Eliminado."
+		"deletedOk": "Eliminado.",
+		"modality": "Modalidad",
+		"modality_remoto": "Remoto",
+		"modality_hibrido": "Híbrido",
+		"modality_presencial": "Presencial",
+		"salary": "Sueldo",
+		"technologies": "Tecnologías (separadas por comas)",
+		"languages": "Idiomas (separados por comas)",
+		"experience": "Experiencia pedida",
+		"contractType": "Tipo de contrato",
+		"applyForMe": "Aplicar por mí",
+		"app_pendiente": "Aplicación pendiente",
+		"app_en_curso": "Aplicando…",
+		"app_aplicada": "Aplicada",
+		"app_error": "Error al aplicar",
+		"appResult": "Resultado",
+		"appRequestedAt": "Solicitada el"
 	}
 }
