@@ -79,10 +79,38 @@ function parseTagAt(input: string, start: number): TagParse | null {
   if (!m) return null;
   const attrsRaw = m[2].replace(/\s+$/, "");
   const selfClosing = /\/\s*$/.test(attrsRaw);
+  const props = parseAttrs(attrsRaw.replace(/\/\s*$/, ""));
+
+  // Gallery estilo JSX: images={{src:"…",alt:"…"}} puede llevar espacios;
+  // el parser genérico cortaría el valor. Se extrae el bloque balanceado.
+  const imgIdx = m[2].indexOf("images=");
+
+  if (imgIdx !== -1) {
+    const braceStart = m[2].indexOf("{", imgIdx);
+
+    if (braceStart !== -1) {
+      let depth = 0;
+      let inQuote = false;
+
+      for (let j = braceStart; j < m[2].length; j++) {
+        const ch = m[2][j];
+
+        if (ch === '"') inQuote = !inQuote;
+        if (!inQuote && ch === "{") depth += 1;
+        if (!inQuote && ch === "}") {
+          depth -= 1;
+          if (depth === 0) {
+            props.images = m[2].slice(braceStart, j + 1);
+            break;
+          }
+        }
+      }
+    }
+  }
 
   return {
     name: m[1],
-    props: parseAttrs(attrsRaw.replace(/\/\s*$/, "")),
+    props,
     selfClosing,
     contentStart: start + m[0].length,
   };
@@ -228,40 +256,75 @@ function CopyCodeButton({ text }: { text: string }) {
   );
 }
 
-const CALLOUT_STYLES: Record<string, { bar: string; icon: React.ReactNode }> = {
-  info: {
-    bar: "border-[var(--accent)]",
-    icon: <path d="M12 8h.01M12 11v5" strokeLinecap="round" strokeWidth={2} />,
-  },
-  success: {
-    bar: "border-[var(--color-success)]",
-    icon: (
-      <path
-        d="M5 13l4 4L19 7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-      />
-    ),
-  },
-  warning: {
-    bar: "border-[var(--color-warning)]",
-    icon: (
-      <path
-        d="M12 8v4m0 4h.01M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.8}
-      />
-    ),
-  },
-  error: {
-    bar: "border-[var(--color-danger)]",
-    icon: (
-      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" strokeWidth={2} />
-    ),
-  },
-};
+const CALLOUT_STYLES: Record<string, { color: string; icon: React.ReactNode }> =
+  {
+    info: {
+      color: "var(--accent)",
+      icon: (
+        <>
+          <circle cx="12" cy="12" r="9" strokeWidth={1.8} />
+          <path d="M12 11v5M12 8h.01" strokeLinecap="round" strokeWidth={2} />
+        </>
+      ),
+    },
+    success: {
+      color: "var(--color-success)",
+      icon: (
+        <path
+          d="M5 13l4 4L19 7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+        />
+      ),
+    },
+    warning: {
+      color: "var(--color-warning)",
+      icon: (
+        <path
+          d="M12 8v4m0 4h.01M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.8}
+        />
+      ),
+    },
+    error: {
+      color: "var(--color-danger)",
+      icon: (
+        <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" strokeWidth={2} />
+      ),
+    },
+  };
+
+function plainText(nodes: BodyNode[]): string {
+  return nodes
+    .map((n) => (n.type === "text" ? n.value : plainText(n.children)))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseGalleryProp(
+  raw: string,
+): { src: string; alt: string; caption: string }[] {
+  const out: { src: string; alt: string; caption: string }[] = [];
+  const re = /\{([^}]*)\}/g;
+  let m: RegExpExecArray | null;
+
+  while ((m = re.exec(raw))) {
+    const obj: Record<string, string> = {};
+    const kv = /(\w+)\s*:\s*"([^"]*)"/g;
+    let q: RegExpExecArray | null;
+
+    while ((q = kv.exec(m[1]))) obj[q[1]] = q[2];
+    const src = safeUrl(obj.src || obj.url || "");
+
+    if (src) out.push({ src, alt: obj.alt || "", caption: obj.caption || "" });
+  }
+
+  return out;
+}
 
 function renderComponent(
   node: Extract<BodyNode, { type: "component" }>,
@@ -280,7 +343,8 @@ function renderComponent(
       return (
         <aside
           key={key}
-          className={`my-6 flex gap-3 rounded-r-2xl border border-[var(--border-default)] border-l-4 bg-[var(--bg-surface)] px-5 py-4 ${style.bar}`}
+          className="my-6 flex gap-3 rounded-r-2xl border border-[var(--border-default)] border-l-4 bg-[var(--bg-surface)] px-5 py-4"
+          style={{ borderLeftColor: style.color }}
         >
           <svg
             aria-hidden="true"
@@ -324,11 +388,12 @@ function renderComponent(
     }
 
     case "ImageBlock": {
-      const src = safeUrl(strProp(props, "src"));
+      const src = safeUrl(strProp(props, "src", strProp(props, "image")));
 
       if (!src) return null;
       const caption = strProp(props, "caption");
-      const size = strProp(props, "size", "md");
+      const sizeRaw = strProp(props, "size", strProp(props, "width", "md"));
+      const size = sizeRaw === "wide" ? "lg" : sizeRaw;
       const widthCls =
         size === "sm"
           ? "max-w-md"
@@ -340,7 +405,7 @@ function renderComponent(
         <figure key={key} className={`mx-auto my-6 w-full ${widthCls}`}>
           <img
             alt={strProp(props, "alt")}
-            className="w-full rounded-2xl border border-[var(--border-default)] object-cover"
+            className="max-h-[560px] w-full rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] object-contain"
             loading="lazy"
             src={src}
           />
@@ -354,7 +419,7 @@ function renderComponent(
     }
 
     case "HeroBlock": {
-      const src = safeUrl(strProp(props, "src"));
+      const src = safeUrl(strProp(props, "src", strProp(props, "image")));
       const title = strProp(props, "title");
       const subtitle = strProp(props, "subtitle");
 
@@ -383,7 +448,7 @@ function renderComponent(
     }
 
     case "Gallery": {
-      const lines = (node.raw ?? "")
+      const fromLines = (node.raw ?? "")
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean)
@@ -395,13 +460,24 @@ function renderComponent(
           return { src: safeUrl(srcRaw), alt, caption };
         })
         .filter((i) => i.src);
+      const fromProp = strProp(props, "images")
+        ? parseGalleryProp(strProp(props, "images"))
+        : [];
+      const lines = fromProp.length > 0 ? fromProp : fromLines;
 
       if (lines.length === 0) return null;
       const caption = strProp(props, "caption");
+      const colsRaw = strProp(props, "columns").replace(/[{}]/g, "").trim();
+      const gridCls =
+        colsRaw === "2"
+          ? "sm:grid-cols-2 lg:grid-cols-2"
+          : colsRaw === "4"
+            ? "sm:grid-cols-2 lg:grid-cols-4"
+            : "sm:grid-cols-2 lg:grid-cols-3";
 
       return (
         <figure key={key} className="my-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`grid grid-cols-1 gap-4 ${gridCls}`}>
             {lines.map((img, i) => (
               <figure key={`${img.src}-${i}`}>
                 <img
@@ -446,9 +522,9 @@ function renderComponent(
           {items.map((s, i) => (
             <div
               key={i}
-              className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5"
+              className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4"
             >
-              <p className="text-3xl font-black tracking-tight text-[var(--text-primary)]">
+              <p className="text-2xl font-black leading-tight tracking-tight text-[var(--text-primary)] [overflow-wrap:anywhere] md:text-3xl">
                 {strProp(s.props, "value")}
               </p>
               <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
@@ -558,19 +634,25 @@ function renderComponent(
 
       if (!href) return null;
       const external = /^https?:\/\//i.test(href);
-      const label = strProp(props, "label");
+      const label = strProp(props, "label") || plainText(node.children);
+
+      if (!label) return null;
+      const secondary = strProp(props, "variant") === "secondary";
 
       return (
-        <div key={key} className="my-6">
-          <a
-            className="ds-btn-primary inline-flex rounded-full px-6 py-3 text-sm font-semibold no-underline"
-            href={href}
-            rel={external ? "noopener noreferrer" : undefined}
-            target={external ? "_blank" : undefined}
-          >
-            {label || children} →
-          </a>
-        </div>
+        <a
+          key={key}
+          className={
+            secondary
+              ? "ds-btn-secondary inline-flex rounded-full px-6 py-3 text-sm font-bold text-[var(--text-primary)] no-underline"
+              : "ds-btn-primary inline-flex rounded-full px-6 py-3 text-sm font-bold text-white no-underline"
+          }
+          href={href}
+          rel={external ? "noopener noreferrer" : undefined}
+          target={external ? "_blank" : undefined}
+        >
+          <span>{label} →</span>
+        </a>
       );
     }
 
@@ -601,18 +683,70 @@ function renderComponent(
 export default function PublicationBody({ body }: { body: string }) {
   const nodes = useMemo(() => parseNodes(body), [body]);
 
-  const renderNodes = (list: BodyNode[], prefix: string): React.ReactNode =>
-    list.map((node, i) => {
+  const renderNodes = (list: BodyNode[], prefix: string): React.ReactNode => {
+    const out: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < list.length) {
+      const node = list[i];
       const key = `${prefix}-${i}`;
 
-      if (node.type === "text") {
-        if (!node.value.trim()) return null;
+      if (node.type === "component" && node.name === "ButtonLink") {
+        const group: React.ReactNode[] = [];
 
-        return <PublicationMarkdown key={key} body={node.value} />;
+        for (;;) {
+          group.push(
+            renderComponent(
+              list[i] as Extract<BodyNode, { type: "component" }>,
+              `${prefix}-${i}`,
+              renderNodes,
+            ),
+          );
+          i += 1;
+
+          // Saltar el whitespace entre botones para agruparlos en una fila
+          let j = i;
+
+          while (
+            j < list.length &&
+            list[j].type === "text" &&
+            !(list[j] as Extract<BodyNode, { type: "text" }>).value.trim()
+          ) {
+            j += 1;
+          }
+          if (
+            j < list.length &&
+            list[j].type === "component" &&
+            (list[j] as Extract<BodyNode, { type: "component" }>).name ===
+              "ButtonLink"
+          ) {
+            i = j;
+            continue;
+          }
+          break;
+        }
+        out.push(
+          <div key={key} className="my-6 flex flex-wrap gap-3">
+            {group}
+          </div>,
+        );
+        continue;
       }
 
-      return renderComponent(node, key, renderNodes);
-    });
+      if (node.type === "text") {
+        if (node.value.trim()) {
+          out.push(<PublicationMarkdown key={key} body={node.value} />);
+        }
+        i += 1;
+        continue;
+      }
+
+      out.push(renderComponent(node, key, renderNodes));
+      i += 1;
+    }
+
+    return out;
+  };
 
   return <div className="publication-body">{renderNodes(nodes, "nodo")}</div>;
 }
@@ -688,7 +822,7 @@ export const PUBLICATION_COMPONENTS: PublicationComponentDoc[] = [
         name: "src",
         type: "string (URL)",
         required: true,
-        description: "URL de la imagen.",
+        description: "URL de la imagen (alias aceptado: image).",
       },
       {
         name: "alt",
@@ -718,7 +852,7 @@ export const PUBLICATION_COMPONENTS: PublicationComponentDoc[] = [
         name: "src",
         type: "string (URL)",
         required: true,
-        description: "URL de la imagen (mejor 21:9).",
+        description: "URL de la imagen (mejor 21:9). Alias aceptado: image.",
       },
       { name: "title", type: "string", description: "Titular bajo la imagen." },
       {
@@ -740,6 +874,17 @@ export const PUBLICATION_COMPONENTS: PublicationComponentDoc[] = [
         name: "caption",
         type: "string",
         description: "Pie general bajo la galería.",
+      },
+      {
+        name: "images",
+        type: "objeto[] (alternativo)",
+        description:
+          'JSX: images={{src:"…",alt:"…",caption:"…"}} en vez de líneas de hijos.',
+      },
+      {
+        name: "columns",
+        type: "2 | 3 | 4",
+        description: "Columnas en escritorio (defecto: 3).",
       },
     ],
   },
@@ -832,6 +977,11 @@ export const PUBLICATION_COMPONENTS: PublicationComponentDoc[] = [
         name: "label",
         type: "string",
         description: "Texto del botón (o como hijo).",
+      },
+      {
+        name: "variant",
+        type: "primary | secondary",
+        description: "Secundario = contorno neutro (defecto: primary sólido).",
       },
     ],
   },
