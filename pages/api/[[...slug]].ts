@@ -89,6 +89,11 @@ export default async function handler(
       "accept-language",
       "user-agent",
       "x-requested-with",
+      // Agentes externos (Muse/Jarvis) llaman al dominio público con
+      // `Authorization: Bearer pat_…`; sin reenviarla el backend la pierde
+      // y responde "Session expired".
+      "authorization",
+      "idempotency-key",
     ];
 
     for (const h of forwarded) {
