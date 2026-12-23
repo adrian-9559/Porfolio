@@ -2498,7 +2498,11 @@
 		"title": "",
 		"titleAccent": "Developer",
 		"viewProjects": "Ver mis proyectos →",
-		"yearsExp": "Años exp."
+		"yearsExp": "Años exp.",
+		"cvModalDesc": "Elige el idioma del currículum que quieres descargar.",
+		"cvSpanish": "Español",
+		"cvEnglish": "English",
+		"cvCancel": "Cancelar"
 	},
 	"home": {
 		"aboutBadge": "Sobre mí",

@@ -118,7 +118,7 @@ frontend/web/Porfolio/            ← este paquete (Next.js)
 ├── config/site.ts                # Nombre, nav, enlaces sociales y contacto
 ├── layouts/default.tsx           # Layout global (header, footer, enlaces)
 ├── public/
-│   ├── cv/                       # Adrian_Escribano_CV.pdf (+ _EN si existe)
+│   ├── cv/                       # Adrian_Escribano_CV.pdf (ES) + Adrian_Escribano_CV_EN.pdf (EN)
 │   └── images/projects/         # Capturas optimizadas (partimos/, asa-organics/, notch/, …)
 └── styles/                       # Tokens ds-*, tema y utilidades globales
 
@@ -176,7 +176,7 @@ Formulario rehecho con validación alineada al backend (honeypot, `subject` sepa
 
 ### CV
 
-El Hero y la página de contacto enlazan la descarga. El fichero español vive en `public/cv/Adrian_Escribano_CV.pdf`; el botón detecta el idioma de la interfaz y, si existe `public/cv/Adrian_Escribano_CV_EN.pdf`, descarga la versión inglesa (si no, cae a la española). Para añadir la versión EN: soltar el PDF optimizado de una página con ese nombre exacto, sin tocar código.
+El Hero y la página `/CV` enlazan la descarga a través de `CvDownloadModal`: al pulsar se pregunta el idioma y cada opción descarga su PDF (`public/cv/Adrian_Escribano_CV.pdf` en español, `public/cv/Adrian_Escribano_CV_EN.pdf` en inglés, ambos de una página). Para actualizar el CV basta sustituir esos dos ficheros, sin tocar código.
 
 ## Sistema de publicaciones (LinkedIn)
 
