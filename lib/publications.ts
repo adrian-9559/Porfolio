@@ -1,9 +1,24 @@
+export interface SourceLink {
+  title: string;
+  url: string;
+}
+
 export interface Publication {
   id: string;
+  slug: string;
   title: string;
   body: string;
+  excerpt: string;
   linkedin_url: string | null;
   image_url: string | null;
+  image_srcset: string | null;
+  tags: string[];
+  sources: SourceLink[];
+  series: string | null;
+  status: "draft" | "published";
+  pinned: boolean;
+  views: number;
+  reading_minutes: number;
   published_at: string;
   created_by: string | null;
   created_at: string;
@@ -13,8 +28,38 @@ export interface Publication {
 export interface PublicationInput {
   title: string;
   body: string;
+  excerpt?: string;
   linkedin_url?: string;
   image_url?: string;
+  image_srcset?: string;
+  slug?: string;
+  tags?: string[];
+  sources?: SourceLink[];
+  series?: string;
+  status?: "draft" | "published";
+  pinned?: boolean;
+  published_at?: string;
+}
+
+export interface PublicationDetail {
+  publication: Publication;
+  prev: Publication | null;
+  next: Publication | null;
+}
+
+export interface UploadedImage {
+  url: string;
+  srcset: string;
+  width: number;
+  height: number;
+}
+
+export interface ApiToken {
+  id: string;
+  token?: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
 }
 
 export interface MeUser {
@@ -44,8 +89,35 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   return json.data;
 }
 
-export async function fetchPublications(): Promise<Publication[]> {
-  return apiJson<Publication[]>("/publications");
+export async function fetchPublications(opts?: {
+  tag?: string;
+  series?: string;
+  status?: string;
+}): Promise<Publication[]> {
+  const qs = new URLSearchParams();
+
+  if (opts?.tag) qs.set("tag", opts.tag);
+  if (opts?.series) qs.set("series", opts.series);
+  if (opts?.status) qs.set("status", opts.status);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+
+  return apiJson<Publication[]>(`/publications${suffix}`);
+}
+
+export async function fetchPublicationBySlug(
+  slug: string,
+): Promise<PublicationDetail> {
+  return apiJson<PublicationDetail>(
+    `/publications/${encodeURIComponent(slug)}`,
+  );
+}
+
+export async function registerView(slug: string): Promise<void> {
+  try {
+    await apiJson(`/publications/${encodeURIComponent(slug)}/view`, {
+      method: "POST",
+    });
+  } catch {}
 }
 
 export async function loginPublisher(
@@ -83,12 +155,68 @@ export async function createPublication(
   });
 }
 
+export async function updatePublication(
+  id: string,
+  input: Partial<PublicationInput>,
+): Promise<Publication> {
+  return apiJson<Publication>(`/publications/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
 export async function deletePublication(id: string): Promise<void> {
   await apiJson<{ deleted: boolean }>(`/publications/${id}`, {
     method: "DELETE",
   });
 }
 
+export async function uploadCover(file: File): Promise<UploadedImage> {
+  const form = new FormData();
+
+  form.append("image", file);
+  const res = await fetch("/api/publications/upload", {
+    method: "POST",
+    credentials: "include",
+    body: form,
+  });
+  const json = (await res
+    .json()
+    .catch(() => null)) as ApiEnvelope<UploadedImage> | null;
+
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.error ?? `HTTP ${res.status}`);
+  }
+
+  return json.data;
+}
+
+export async function createApiToken(name: string): Promise<ApiToken> {
+  return apiJson<ApiToken>("/publications/tokens", {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function listApiTokens(): Promise<ApiToken[]> {
+  return apiJson<ApiToken[]>("/publications/tokens");
+}
+
+export async function revokeApiToken(id: string): Promise<void> {
+  await apiJson(`/publications/tokens/${id}`, { method: "DELETE" });
+}
+
 export function canPublish(me: MeUser | null): boolean {
   return !!me && (me.roles.includes("publisher") || me.roles.includes("admin"));
+}
+
+export function slugify(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
 }
