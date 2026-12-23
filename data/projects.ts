@@ -375,67 +375,105 @@ export const projects: ProjectMeta[] = [
     gallery: [],
     versions: [
       {
-        label: "0.1.2",
-        date: "29 jun 2026",
-        platform: "iOS · .ipa 11 MB",
-        title: "Primer build iOS",
+        label: "V1",
+        date: "sep 2026",
+        platform: "iOS · Android",
+        title: "La base completa (app 0.3.7)",
         motivation:
-          "Primer artefacto instalable para probar Partimos en un iPhone real: validar el núcleo (grupos, gastos y saldos) con usuarios de verdad antes de pulir la tienda.",
+          "Primera versión completa de Partimos: el núcleo de gastos compartidos funcional de principio a fin, todavía con el lenguaje visual violeta original.",
         changes: [
-          ".ipa firmada (com.portfolio.partimos, CFBundleShortVersionString 0.1.2) lista para instalar en dispositivo",
-          "Grupos y gastos compartidos con saldos automáticos como base funcional",
-          "Escaneo de QR de amigos con cámara (expo-camera: «Partimos necesita acceso a la cámara para escanear QR de amigos»)",
-          "Notificaciones push configuradas (expo-notifications) y splash con el logo sobre fondo #0f0f23",
-          "Backend en Supabase (auth + datos), el mismo que consume Android",
+          "Auth con Supabase + backend propio: sesión persistente, refresh proactivo y verificación en dos pasos",
+          "Grupos, gastos compartidos y saldos automáticos: crear grupo, añadir gasto, repartir y liquidar",
+          "Finanzas personales e inversiones con preferencias unificadas",
+          "Amigos con código QR, notificaciones y herramientas del día a día",
+          "Login localizado (es/en) con toggle de contraseña visible",
         ],
-        stackDelta: "Expo Router · Supabase · expo-camera",
-        images: ["/images/projects/partimos/v012-login.jpg"],
-        imagesCaption:
-          "Captura real de la app en Expo Go · simulador de iOS (base de código 0.1.x)",
-      },
-      {
-        label: "0.1.3",
-        date: "29 jun 2026",
-        platform: "Android · .apk",
-        title: "Build Android",
-        motivation:
-          "La misma experiencia en Android el mismo día de lanzamiento: que el grupo no se parta por el sistema operativo de cada móvil.",
-        changes: [
-          ".apk de lanzamiento (slug «tricount», versionCode 13) con el mismo núcleo JS que iOS",
-          "Icono adaptativo con el logo sobre fondo #0f0f23 — el mismo splash que en iOS",
-          "Modelos MLKit de códigos de barras incluidos en el APK para el escaneo QR",
-          "Permisos declarados de cámara y audio para el escáner de QR",
-        ],
-        stackDelta: "Expo · MLKit barcode scanning",
-        images: ["/images/projects/partimos/v013-registro.jpg"],
-        imagesCaption:
-          "La interfaz es la misma que en iOS (mismo JS): captura real en Expo Go · simulador de iOS (base de código 0.1.x)",
-      },
-      {
-        label: "0.1.5",
-        date: "29 jun 2026",
-        platform: "iOS · .ipa 11 MB — latest",
-        title: "iOS actualizada + canal latest",
-        motivation:
-          "Iteración con el dispositivo en la mano: la build vigente pasa a distribuirse por el canal «latest» para tener siempre la versión actual sin reconstruir.",
-        changes: [
-          ".ipa 0.1.5 (CFBundleShortVersionString 0.1.5) como build actual de iOS",
-          "Canal latest como referencia única de versión vigente, junto al APK de Android",
-          "Misma base funcional que la 0.1.2 (grupos, gastos, QR, Supabase): el bundle JS es prácticamente gemelo, así que entre ambas el trabajo fue de pulido y distribución, no de pantallas nuevas",
-        ],
-        stackDelta: "Expo Router · Supabase",
+        stackDelta: "Expo 57 · Supabase · Backend API · Zustand",
         images: [
-          "/images/projects/partimos/v015-home.jpg",
-          "/images/projects/partimos/v015-grupos.jpg",
-          "/images/projects/partimos/v015-detalle.jpg",
-          "/images/projects/partimos/v015-gasto.jpg",
+          "/images/projects/partimos/v1-login.jpg",
+          "/images/projects/partimos/v1-home.jpg",
+          "/images/projects/partimos/v1-grupos.jpg",
+          "/images/projects/partimos/v1-detalle.jpg",
         ],
         imagesCaption:
-          "Capturas reales de la app en Expo Go · simulador de iOS (base de código 0.1.x): inicio, grupos, detalle con gasto y nuevo gasto",
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V2",
+        date: "oct 2026",
+        platform: "iOS · Android",
+        title: "Home premium y finanzas personales",
+        motivation:
+          "La home pasa a ser un hub: el balance del mes en un carrusel de tres páginas y las herramientas a un toque, con la capa de cumplimiento que pide publicar.",
+        changes: [
+          "Carrusel de gasto mensual en 3 páginas (ritmo, reparto y proyección) con chip de neto mensual",
+          "Parrilla de herramientas, objetivos de ahorro y pase visual completo de la home",
+          "Datos reales en toda la home, sin textos ni símbolos hardcodeados",
+          "Calculadora TAE con disclaimer informativo",
+          "Consentimiento en el registro, borrado público de cuenta, disclaimer financiero y reporte de contenido (UGC)",
+        ],
+        stackDelta: "Expo 57 · Supabase · Backend API",
+        images: [
+          "/images/projects/partimos/v2-login.jpg",
+          "/images/projects/partimos/v2-home.jpg",
+          "/images/projects/partimos/v2-grupos.jpg",
+          "/images/projects/partimos/v2-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V3",
+        date: "nov 2026",
+        platform: "iOS · Android · PWA",
+        title: "Asistente, contactos y finanzas en dos vistas",
+        motivation:
+          "El salto grande (368 commits): Partimos deja de ser solo grupos y se convierte en el hub financiero personal, con asistente incluido.",
+        changes: [
+          "Contactos: deudas manuales con emparejamiento por teléfono",
+          "Finanzas en 2 vistas (hub extraído a features/finance) y cuentas multimoneda con consolidado convertido",
+          "Búsqueda global con ranking por relevancia: metas, notas y movimientos",
+          "Asistente con chat local-first y aprobación explícita de las acciones",
+          "Plantillas de gasto frecuentes por categoría en 1 toque y memoria con contexto en herramientas",
+          "PWA con service worker, fallback offline y push; saldo total rediseñado desde cero",
+          "UX: formularios más claros y feedback de errores por campo",
+        ],
+        stackDelta: "Expo 57 · Supabase · PWA · Zustand",
+        images: [
+          "/images/projects/partimos/v3-welcome.jpg",
+          "/images/projects/partimos/v3-home.jpg",
+          "/images/projects/partimos/v3-grupos.jpg",
+          "/images/projects/partimos/v3-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): bienvenida, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V4",
+        date: "dic 2026",
+        platform: "iOS · Android · PWA",
+        title: "Rediseño: tokens monocromos, acento rojo y pill",
+        motivation:
+          "La identidad se afila: fuera el violeta y el azul, entra el monocromo con un único acento rojo (#D71921) y geometría pill en botones y tarjetas.",
+        changes: [
+          "Tokens monocromos con acento rojo #D71921 en toda la app",
+          "Geometría pill en controles y superficies",
+          "Defaults técnicos: cifras en mono, bold real y presets de movimiento",
+          "Test de contrato que fija los defaults de diseño para que no se desvíen",
+        ],
+        stackDelta: "Expo 57 · Supabase · Backend API",
+        images: [
+          "/images/projects/partimos/v4-login.jpg",
+          "/images/projects/partimos/v4-home.jpg",
+          "/images/projects/partimos/v4-grupos.jpg",
+          "/images/projects/partimos/v4-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
       },
     ],
     lessons: [
-      "Distribuir builds reales pronto (aunque sean 0.1.x) enseña más que debatir el diseño en abstracto.",
+      "Distribuir builds reales pronto (aunque sea en v1) enseña más que debatir el diseño en abstracto.",
       "El estado global (Zustand) sencillo gana a la arquitectura heroica cuando la app tiene tres pantallas calientes.",
     ],
     featured: true,
