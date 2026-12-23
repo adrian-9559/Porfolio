@@ -16,7 +16,6 @@ import {
   IconGit,
   IconIssues,
   IconSkills,
-  IconServices,
   IconMenu,
   IconLogs,
   IconFriendships,
@@ -26,8 +25,8 @@ import {
   IconKey,
   IconTaxonomy,
   IconAIHub,
+  IconBriefcase,
   IconDocs,
-  IconClose,
 } from "@/components/ui/Icons";
 
 export type AdminSection =
@@ -59,24 +58,99 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", labelKey: "admin.dashboard", icon: <IconDashboard />, group: "general" },
-  { id: "users", labelKey: "admin.users", icon: <IconUsers />, group: "general" },
-  { id: "roles", labelKey: "admin.roles", icon: <IconShield />, group: "general" },
+  {
+    id: "dashboard",
+    labelKey: "admin.dashboard",
+    icon: <IconDashboard />,
+    group: "general",
+  },
+  {
+    id: "users",
+    labelKey: "admin.users",
+    icon: <IconUsers />,
+    group: "general",
+  },
+  {
+    id: "roles",
+    labelKey: "admin.roles",
+    icon: <IconShield />,
+    group: "general",
+  },
   { id: "blog", labelKey: "admin.blog", icon: <IconBlog />, group: "content" },
-  { id: "taxonomy", labelKey: "admin.taxonomy", icon: <IconTaxonomy />, group: "content" },
-  { id: "notifications", labelKey: "admin.notifications", icon: <IconBell />, group: "comms" },
-  { id: "contact", labelKey: "admin.messages", icon: <IconMail />, group: "comms" },
-  { id: "repositories", labelKey: "admin.repositories", icon: <IconGit />, group: "tools" },
-  { id: "issues", labelKey: "admin.issues", icon: <IconIssues />, group: "tools" },
+  {
+    id: "taxonomy",
+    labelKey: "admin.taxonomy",
+    icon: <IconTaxonomy />,
+    group: "content",
+  },
+  {
+    id: "notifications",
+    labelKey: "admin.notifications",
+    icon: <IconBell />,
+    group: "comms",
+  },
+  {
+    id: "contact",
+    labelKey: "admin.messages",
+    icon: <IconMail />,
+    group: "comms",
+  },
+  {
+    id: "repositories",
+    labelKey: "admin.repositories",
+    icon: <IconGit />,
+    group: "tools",
+  },
+  {
+    id: "issues",
+    labelKey: "admin.issues",
+    icon: <IconIssues />,
+    group: "tools",
+  },
   { id: "ideas", labelKey: "admin.ideas", icon: <IconIdeas />, group: "tools" },
-  { id: "traffic", labelKey: "admin.traffic", icon: <IconTraffic />, group: "analytics" },
-  { id: "logs", labelKey: "admin.logs", icon: <IconLogs />, group: "analytics" },
-  { id: "friendships", labelKey: "admin.friendships", icon: <IconFriendships />, group: "social" },
-  { id: "skills", labelKey: "admin.skills", icon: <IconSkills />, group: "system" },
-  { id: "ai-hub", labelKey: "admin.aiHub", icon: <IconAIHub />, group: "system" },
-  { id: "api-keys", labelKey: "admin.apiKeys", icon: <IconKey />, group: "system" },
+  {
+    id: "traffic",
+    labelKey: "admin.traffic",
+    icon: <IconTraffic />,
+    group: "analytics",
+  },
+  {
+    id: "logs",
+    labelKey: "admin.logs",
+    icon: <IconLogs />,
+    group: "analytics",
+  },
+  {
+    id: "friendships",
+    labelKey: "admin.friendships",
+    icon: <IconFriendships />,
+    group: "social",
+  },
+  {
+    id: "skills",
+    labelKey: "admin.skills",
+    icon: <IconSkills />,
+    group: "system",
+  },
+  {
+    id: "ai-hub",
+    labelKey: "admin.aiHub",
+    icon: <IconAIHub />,
+    group: "system",
+  },
+  {
+    id: "api-keys",
+    labelKey: "admin.apiKeys",
+    icon: <IconKey />,
+    group: "system",
+  },
   { id: "apps", labelKey: "admin.apps", icon: <IconApps />, group: "system" },
-  { id: "mobile-apps", labelKey: "admin.mobileAppsTitle", icon: <IconApps />, group: "system" },
+  {
+    id: "mobile-apps",
+    labelKey: "admin.mobileAppsTitle",
+    icon: <IconApps />,
+    group: "system",
+  },
   { id: "docs", labelKey: "admin.docs", icon: <IconDocs />, group: "system" },
 ];
 
@@ -153,11 +227,26 @@ export function AdminShell({
       )}
 
       {/* Sidebar */}
-      <aside className={`admin-sidebar ${mobileOpen ? "admin-sidebar-open" : ""}`}>
+      <aside
+        className={`admin-sidebar ${mobileOpen ? "admin-sidebar-open" : ""}`}
+      >
         {/* Brand */}
-        <Link href="/admin" className="admin-sidebar-brand" onClick={() => handleNav("dashboard")}>
+        <Link
+          className="admin-sidebar-brand"
+          href="/admin"
+          onClick={() => handleNav("dashboard")}
+        >
           <div className="admin-sidebar-brand-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="18"
+            >
               <path d="M12 2L2 7l10 5 10-5-10-5z" />
               <path d="M2 17l10 5 10-5" />
               <path d="M2 12l10 5 10-5" />
@@ -173,6 +262,7 @@ export function AdminShell({
         <nav className="admin-sidebar-nav">
           {GROUPS.map((g) => {
             const items = NAV_ITEMS.filter((n) => n.group === g.id);
+
             if (items.length === 0) return null;
 
             return (
@@ -190,6 +280,18 @@ export function AdminShell({
                     {t(NAV_LABELS[item.id] ?? item.id)}
                   </button>
                 ))}
+                {g.id === "system" && (
+                  <Link
+                    className="admin-sidebar-item no-underline"
+                    href="/empleo"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <span className="admin-sidebar-item-icon">
+                      <IconBriefcase />
+                    </span>
+                    {t("dashboard.sidebarEmpleo")}
+                  </Link>
+                )}
               </div>
             );
           })}
@@ -211,14 +313,18 @@ export function AdminShell({
           <div className="admin-header-inner">
             <div className="admin-header-left">
               <button
+                aria-label="Open menu"
                 className="admin-header-menu-btn"
                 onClick={() => setMobileOpen(true)}
-                aria-label="Open menu"
               >
                 <IconMenu className="w-5 h-5" />
               </button>
               <nav className="admin-header-breadcrumb">
-                <Link href="/admin" className="admin-breadcrumb-item" onClick={() => handleNav("dashboard")}>
+                <Link
+                  className="admin-breadcrumb-item"
+                  href="/admin"
+                  onClick={() => handleNav("dashboard")}
+                >
                   {t("admin.panel")}
                 </Link>
                 <span className="admin-breadcrumb-sep">/</span>
@@ -228,15 +334,15 @@ export function AdminShell({
               </nav>
             </div>
             <div className="admin-header-right">
-              <button className="admin-header-icon-btn" aria-label="Notifications">
+              <button
+                aria-label="Notifications"
+                className="admin-header-icon-btn"
+              >
                 <IconBell className="w-4 h-4" />
                 <span className="admin-header-notif-badge">3</span>
               </button>
               <ThemeSwitch />
-              <Link
-                href="/"
-                className="admin-header-home-link"
-              >
+              <Link className="admin-header-home-link" href="/">
                 {t("nav.home")}
               </Link>
             </div>
@@ -244,9 +350,7 @@ export function AdminShell({
         </header>
 
         {/* Page content */}
-        <div className="admin-content">
-          {children}
-        </div>
+        <div className="admin-content">{children}</div>
       </div>
     </div>
   );
@@ -325,10 +429,14 @@ export function AdminPanel({
       {(title || actions) && (
         <div className="admin-panel-header">
           {title && <div className="admin-panel-title">{title}</div>}
-          {actions && <div className="admin-panel-header-actions">{actions}</div>}
+          {actions && (
+            <div className="admin-panel-header-actions">{actions}</div>
+          )}
         </div>
       )}
-      <div className={compact ? "admin-panel-body-compact" : "admin-panel-body"}>
+      <div
+        className={compact ? "admin-panel-body-compact" : "admin-panel-body"}
+      >
         {children}
       </div>
     </div>

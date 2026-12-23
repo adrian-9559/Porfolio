@@ -59,7 +59,7 @@ export default function AboutPreview() {
   const { t } = useT();
 
   return (
-    <section className="relative" id="about-preview">
+    <section className="relative scroll-mt-28" id="about-preview">
       <div className="space-y-16">
         {/* Header */}
         <ScrollReveal>

@@ -222,11 +222,11 @@ export function AdminDashboard({
     return (
       <div>
         <AdminPageHeader
-          title={t("admin.dashboard")}
           description={t("admin.dashboardDesc")}
+          title={t("admin.dashboard")}
         />
         <div className="space-y-6">
-          <AdminStatGrid cols={4}>
+          <AdminStatGrid cols={3}>
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="admin-skeleton h-24 w-full rounded-xl" />
             ))}
@@ -257,8 +257,8 @@ export function AdminDashboard({
   return (
     <div>
       <AdminPageHeader
-        title={t("admin.dashboard")}
         description={t("admin.dashboardDesc")}
+        title={t("admin.dashboard")}
       />
 
       {/* Row 1 — Primary Stats */}
@@ -266,25 +266,20 @@ export function AdminDashboard({
         <div className="mb-6">
           <AdminStatGrid cols={4}>
             <AdminStat
-              label={t("admin.users")}
-              value={stats.users}
-              sub={t("admin.subAdmin", { n: stats.admins })}
               accent
+              label={t("admin.users")}
+              sub={t("admin.subAdmin", { n: stats.admins })}
+              value={stats.users}
             />
             <AdminStat
               label={t("admin.notifications")}
-              value={stats.notifications}
               sub={t("admin.subUnread", { n: stats.notificationsUnread })}
+              value={stats.notifications}
             />
             <AdminStat
               label={t("admin.messages")}
-              value={stats.contactMessages}
               sub={t("admin.subPending", { n: stats.contactUnread })}
-            />
-            <AdminStat
-              label={t("admin.agents")}
-              value={stats.agents}
-              sub={`${stats.workflows} ${t("admin.subWorkflows", { n: stats.workflows }).split(" ")[1] ?? "workflows"}`}
+              value={stats.contactMessages}
             />
           </AdminStatGrid>
         </div>
@@ -321,29 +316,28 @@ export function AdminDashboard({
                 />
               </div>
               {/* Status breakdown — only rendered if there's data */}
-              {issueStats &&
-                Object.keys(issueStats.byStatus).length > 0 && (
-                  <div>
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                      {t("admin.issuesByStatus")}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {Object.entries(issueStats.byStatus).map(
-                        ([status, count]) => (
-                          <span
-                            key={status}
-                            className="admin-badge"
-                            style={{
-                              borderLeft: `3px solid ${ISSUE_STATUS_COLORS[status] ?? "var(--text-muted)"}`,
-                            }}
-                          >
-                            {status}: {count}
-                          </span>
-                        ),
-                      )}
-                    </div>
+              {issueStats && Object.keys(issueStats.byStatus).length > 0 && (
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                    {t("admin.issuesByStatus")}
                   </div>
-                )}
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(issueStats.byStatus).map(
+                      ([status, count]) => (
+                        <span
+                          key={status}
+                          className="admin-badge"
+                          style={{
+                            borderLeft: `3px solid ${ISSUE_STATUS_COLORS[status] ?? "var(--text-muted)"}`,
+                          }}
+                        >
+                          {status}: {count}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </AdminPanel>
         </div>
@@ -351,10 +345,7 @@ export function AdminDashboard({
         {/* Ideas panel */}
         <div className="lg:col-span-1">
           <AdminPanel title={t("admin.ideas")}>
-            <AdminStat
-              label={t("admin.ideas")}
-              value={ideaStats?.total ?? 0}
-            />
+            <AdminStat label={t("admin.ideas")} value={ideaStats?.total ?? 0} />
             {ideaStats && Object.keys(ideaStats.byStatus).length > 0 && (
               <div className="mt-3 space-y-1.5">
                 {Object.entries(ideaStats.byStatus).map(([status, count]) => (
@@ -387,8 +378,8 @@ export function AdminDashboard({
           <AdminPanel title={t("admin.systemHealth")}>
             {healthError ? (
               <AdminEmptyState
-                title={t("admin.healthUnavailable")}
                 description={t("admin.healthConnectionError")}
+                title={t("admin.healthUnavailable")}
               />
             ) : health ? (
               <div className="space-y-3">
@@ -473,8 +464,8 @@ export function AdminDashboard({
           <AdminPanel title={t("admin.recentActivity")}>
             {activityFeed.length === 0 ? (
               <AdminEmptyState
-                title={t("admin.noActivity")}
                 description={t("admin.noActivityHint")}
+                title={t("admin.noActivity")}
               />
             ) : (
               <div className="space-y-0.5">
@@ -522,17 +513,17 @@ export function AdminDashboard({
 
       {/* Row 5 — Recent Users */}
       <AdminPanel
-        title={t("admin.recentUsers")}
         actions={
           <span className="text-[11px] text-[var(--text-muted)]">
             {t("admin.usersShown", { n: recentUsers.length })}
           </span>
         }
+        title={t("admin.recentUsers")}
       >
         {recentUsers.length === 0 ? (
           <AdminEmptyState
-            title={t("admin.noUsers")}
             description={t("admin.noUsersHint")}
+            title={t("admin.noUsers")}
           />
         ) : (
           <div className="divide-y divide-[var(--border-default)]">
@@ -559,10 +550,7 @@ export function AdminDashboard({
                 </div>
                 <div className="flex gap-1 flex-wrap justify-end">
                   {u.roles.map((r) => (
-                    <span
-                      key={r.id}
-                      className="admin-badge admin-badge-info"
-                    >
+                    <span key={r.id} className="admin-badge admin-badge-info">
                       {r.name}
                     </span>
                   ))}

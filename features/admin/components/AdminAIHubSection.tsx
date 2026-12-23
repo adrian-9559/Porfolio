@@ -3,8 +3,6 @@ import type { AIHubMCP, AIHubSkill, AIHubModel } from "@/types/aiHub";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 
-import { useT } from "@/hooks/useT";
-import { aiHubService } from "@/services/aiHubService";
 import {
   AdminPageHeader,
   AdminStatGrid,
@@ -15,6 +13,9 @@ import {
   AdminFilterChip,
 } from "./AdminShell";
 import { SearchInput, Btn, Input } from "./AdminShared";
+
+import { useT } from "@/hooks/useT";
+import { aiHubService } from "@/services/aiHubService";
 
 type Tab = "mcps" | "skills" | "models";
 
@@ -120,6 +121,7 @@ export function AdminAIHubSection() {
         aiHubService.listSkills(),
         aiHubService.listModels(),
       ]);
+
       setMCPs(m);
       setSkills(s);
       setModels(mo);
@@ -221,21 +223,28 @@ export function AdminAIHubSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="AI Hub"
-        description={`${mcps.length} MCPs · ${skills.length} Skills · ${models.length} Models`}
         actions={
           <Btn onClick={openCreate}>
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24">
+            <svg
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
               <path d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             {t("admin.create")}
           </Btn>
         }
+        description={`${mcps.length} MCPs · ${skills.length} Skills · ${models.length} Models`}
+        title="AI Hub"
       />
 
       {/* Stats */}
       <AdminStatGrid cols={3}>
-        <AdminStat label="MCPs" value={mcps.length} accent />
+        <AdminStat accent label="MCPs" value={mcps.length} />
         <AdminStat label="Skills" value={skills.length} />
         <AdminStat label="Models" value={models.length} />
       </AdminStatGrid>
@@ -266,9 +275,9 @@ export function AdminAIHubSection() {
       {/* Search + Category Filter */}
       <div className="flex flex-col gap-3">
         <SearchInput
+          placeholder={t("admin.searchByName")}
           value={search}
           onChange={setSearch}
-          placeholder={t("admin.searchAgent")}
         />
 
         {tab === "skills" && (
@@ -282,7 +291,10 @@ export function AdminAIHubSection() {
                 {c.key !== "all" && (
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
-                    style={{ background: CATEGORY_DOT_COLORS[c.key] ?? "var(--text-muted)" }}
+                    style={{
+                      background:
+                        CATEGORY_DOT_COLORS[c.key] ?? "var(--text-muted)",
+                    }}
                   />
                 )}
                 {c.label}
@@ -308,18 +320,46 @@ export function AdminAIHubSection() {
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-light)] text-[var(--accent)]">
                           {mcp.type.toUpperCase()}
                         </span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${STATUS_COLORS[mcp.status] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${STATUS_COLORS[mcp.status] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}
+                        >
                           {mcp.status}
                         </span>
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <button className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]" type="button" onClick={() => openEdit(mcp)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]"
+                          type="button"
+                          onClick={() => openEdit(mcp)}
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                           </svg>
                         </button>
-                        <button className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10" type="button" onClick={() => setDeletingId(deletingId === mcp.id ? null : mcp.id)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10"
+                          type="button"
+                          onClick={() =>
+                            setDeletingId(deletingId === mcp.id ? null : mcp.id)
+                          }
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                           </svg>
                         </button>
@@ -338,10 +378,18 @@ export function AdminAIHubSection() {
                     )}
                     {deletingId === mcp.id && (
                       <div className="flex items-center gap-2 mt-1">
-                        <Btn variant="danger" size="sm" onClick={() => handleDelete(mcp.id)}>
+                        <Btn
+                          size="sm"
+                          variant="danger"
+                          onClick={() => handleDelete(mcp.id)}
+                        >
                           {t("admin.delete")}
                         </Btn>
-                        <Btn variant="ghost" size="sm" onClick={() => setDeletingId(null)}>
+                        <Btn
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setDeletingId(null)}
+                        >
                           {t("admin.cancel")}
                         </Btn>
                       </div>
@@ -362,20 +410,52 @@ export function AdminAIHubSection() {
                       <div className="flex items-center gap-2 min-w-0">
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
-                          style={{ background: CATEGORY_DOT_COLORS[skill.category] ?? "var(--text-muted)" }}
+                          style={{
+                            background:
+                              CATEGORY_DOT_COLORS[skill.category] ??
+                              "var(--text-muted)",
+                          }}
                         />
                         <span className="text-[10px] font-medium text-[var(--text-muted)]">
                           {skill.category}
                         </span>
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <button className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]" type="button" onClick={() => openEdit(skill)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]"
+                          type="button"
+                          onClick={() => openEdit(skill)}
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                           </svg>
                         </button>
-                        <button className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10" type="button" onClick={() => setDeletingId(deletingId === skill.id ? null : skill.id)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10"
+                          type="button"
+                          onClick={() =>
+                            setDeletingId(
+                              deletingId === skill.id ? null : skill.id,
+                            )
+                          }
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                           </svg>
                         </button>
@@ -401,10 +481,18 @@ export function AdminAIHubSection() {
                     )}
                     {deletingId === skill.id && (
                       <div className="flex items-center gap-2 mt-1">
-                        <Btn variant="danger" size="sm" onClick={() => handleDelete(skill.id)}>
+                        <Btn
+                          size="sm"
+                          variant="danger"
+                          onClick={() => handleDelete(skill.id)}
+                        >
                           {t("admin.delete")}
                         </Btn>
-                        <Btn variant="ghost" size="sm" onClick={() => setDeletingId(null)}>
+                        <Btn
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setDeletingId(null)}
+                        >
                           {t("admin.cancel")}
                         </Btn>
                       </div>
@@ -423,15 +511,23 @@ export function AdminAIHubSection() {
                   <div className="flex flex-col gap-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap min-w-0">
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${PROVIDER_COLORS[model.provider] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${PROVIDER_COLORS[model.provider] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}
+                        >
                           {model.provider}
                         </span>
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${STATUS_COLORS[model.status] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${STATUS_COLORS[model.status] ?? "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}
+                        >
                           {model.status}
                         </span>
                         {model.is_default && (
                           <span className="flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">
-                            <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                            <svg
+                              className="w-2.5 h-2.5"
+                              fill="currentColor"
+                              viewBox="0 0 24 24"
+                            >
                               <path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" />
                             </svg>
                             Default
@@ -439,13 +535,41 @@ export function AdminAIHubSection() {
                         )}
                       </div>
                       <div className="flex gap-1 shrink-0">
-                        <button className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]" type="button" onClick={() => openEdit(model)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded hover:bg-[var(--bg-hover)]"
+                          type="button"
+                          onClick={() => openEdit(model)}
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
                           </svg>
                         </button>
-                        <button className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10" type="button" onClick={() => setDeletingId(deletingId === model.id ? null : model.id)}>
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                        <button
+                          className="text-[var(--text-muted)] hover:text-red-400 transition-colors p-1 rounded hover:bg-red-500/10"
+                          type="button"
+                          onClick={() =>
+                            setDeletingId(
+                              deletingId === model.id ? null : model.id,
+                            )
+                          }
+                        >
+                          <svg
+                            className="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                          >
                             <path d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                           </svg>
                         </button>
@@ -462,29 +586,45 @@ export function AdminAIHubSection() {
                     {model.capabilities.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {model.capabilities.map((cap) => (
-                          <span key={cap} className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-secondary)]">
+                          <span
+                            key={cap}
+                            className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-secondary)]"
+                          >
                             {cap}
                           </span>
                         ))}
                       </div>
                     )}
                     <div className="flex items-center gap-3 text-[10px] text-[var(--text-muted)]">
-                      {model.context_window != null && model.context_window > 0 && (
-                        <span>{(model.context_window / 1000).toFixed(0)}K ctx</span>
-                      )}
-                      {model.pricing_input != null && model.pricing_input > 0 && (
-                        <span>${model.pricing_input}/1M in</span>
-                      )}
-                      {model.pricing_output != null && model.pricing_output > 0 && (
-                        <span>${model.pricing_output}/1M out</span>
-                      )}
+                      {model.context_window != null &&
+                        model.context_window > 0 && (
+                          <span>
+                            {(model.context_window / 1000).toFixed(0)}K ctx
+                          </span>
+                        )}
+                      {model.pricing_input != null &&
+                        model.pricing_input > 0 && (
+                          <span>${model.pricing_input}/1M in</span>
+                        )}
+                      {model.pricing_output != null &&
+                        model.pricing_output > 0 && (
+                          <span>${model.pricing_output}/1M out</span>
+                        )}
                     </div>
                     {deletingId === model.id && (
                       <div className="flex items-center gap-2 mt-1">
-                        <Btn variant="danger" size="sm" onClick={() => handleDelete(model.id)}>
+                        <Btn
+                          size="sm"
+                          variant="danger"
+                          onClick={() => handleDelete(model.id)}
+                        >
                           {t("admin.delete")}
                         </Btn>
-                        <Btn variant="ghost" size="sm" onClick={() => setDeletingId(null)}>
+                        <Btn
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setDeletingId(null)}
+                        >
                           {t("admin.cancel")}
                         </Btn>
                       </div>
@@ -500,8 +640,8 @@ export function AdminAIHubSection() {
       {/* Empty state */}
       {!loading && currentFiltered.length === 0 && (
         <AdminEmptyState
-          title={t("admin.noElements")}
           description={t("admin.noElementsHint")}
+          title={t("admin.noElements")}
         />
       )}
 
@@ -512,39 +652,139 @@ export function AdminAIHubSection() {
             <div className="p-6 space-y-4">
               <h3 className="text-lg font-bold text-[var(--text-primary)]">
                 {editItem ? t("admin.editBtn") : t("admin.create")}{" "}
-                {tab === "mcps" ? "MCP" : tab === "skills" ? "Skill" : t("admin.model")}
+                {tab === "mcps"
+                  ? "MCP"
+                  : tab === "skills"
+                    ? "Skill"
+                    : t("admin.model")}
               </h3>
 
               {tab === "mcps" && (
                 <>
-                  <Field label={t("admin.tableName")} value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-                  <Field label={t("admin.appDescription")} value={form.description ?? ""} onChange={(v) => setForm({ ...form, description: v })} />
-                  <SelectField label={t("admin.type")} options={MCP_TYPES} value={form.type} onChange={(v) => setForm({ ...form, type: v })} />
-                  <SelectField label={t("admin.status")} options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }, { value: "error", label: "Error" }]} value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
-                  <Field label={t("admin.details")} value={form.details ?? ""} onChange={(v) => setForm({ ...form, details: v })} />
+                  <Field
+                    label={t("admin.tableName")}
+                    value={form.name}
+                    onChange={(v) => setForm({ ...form, name: v })}
+                  />
+                  <Field
+                    label={t("admin.appDescription")}
+                    value={form.description ?? ""}
+                    onChange={(v) => setForm({ ...form, description: v })}
+                  />
+                  <SelectField
+                    label={t("admin.type")}
+                    options={MCP_TYPES}
+                    value={form.type}
+                    onChange={(v) => setForm({ ...form, type: v })}
+                  />
+                  <SelectField
+                    label={t("admin.status")}
+                    options={[
+                      { value: "active", label: "Active" },
+                      { value: "inactive", label: "Inactive" },
+                      { value: "error", label: "Error" },
+                    ]}
+                    value={form.status}
+                    onChange={(v) => setForm({ ...form, status: v })}
+                  />
+                  <Field
+                    label={t("admin.details")}
+                    value={form.details ?? ""}
+                    onChange={(v) => setForm({ ...form, details: v })}
+                  />
                 </>
               )}
 
               {tab === "skills" && (
                 <>
-                  <Field label={t("admin.tableName")} value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-                  <Field label={t("admin.appDescription")} value={form.description ?? ""} onChange={(v) => setForm({ ...form, description: v })} />
-                  <SelectField label={t("admin.category")} options={SKILL_CATEGORIES.filter((c) => c.key !== "all").map((c) => ({ value: c.key, label: c.label }))} value={form.category} onChange={(v) => setForm({ ...form, category: v })} />
+                  <Field
+                    label={t("admin.tableName")}
+                    value={form.name}
+                    onChange={(v) => setForm({ ...form, name: v })}
+                  />
+                  <Field
+                    label={t("admin.appDescription")}
+                    value={form.description ?? ""}
+                    onChange={(v) => setForm({ ...form, description: v })}
+                  />
+                  <SelectField
+                    label={t("admin.category")}
+                    options={SKILL_CATEGORIES.filter(
+                      (c) => c.key !== "all",
+                    ).map((c) => ({ value: c.key, label: c.label }))}
+                    value={form.category}
+                    onChange={(v) => setForm({ ...form, category: v })}
+                  />
                 </>
               )}
 
               {tab === "models" && (
                 <>
-                  <Field label={t("admin.tableName")} value={form.name} onChange={(v) => setForm({ ...form, name: v })} />
-                  <Field label="Provider" value={form.provider} onChange={(v) => setForm({ ...form, provider: v })} />
-                  <Field label="Model ID" value={form.model_id ?? ""} onChange={(v) => setForm({ ...form, model_id: v })} />
-                  <SelectField label={t("admin.type")} options={[{ value: "cloud", label: "Cloud" }, { value: "local", label: "Local" }, { value: "hybrid", label: "Hybrid" }]} value={form.type} onChange={(v) => setForm({ ...form, type: v })} />
-                  <SelectField label={t("admin.status")} options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }, { value: "deprecated", label: "Deprecated" }]} value={form.status} onChange={(v) => setForm({ ...form, status: v })} />
-                  <Field label="Context Window" value={String(form.context_window ?? 0)} onChange={(v) => setForm({ ...form, context_window: parseInt(v) || 0 })} />
-                  <Field label={t("admin.priceInput")} value={String(form.pricing_input ?? 0)} onChange={(v) => setForm({ ...form, pricing_input: parseFloat(v) || 0 })} />
-                  <Field label={t("admin.priceOutput")} value={String(form.pricing_output ?? 0)} onChange={(v) => setForm({ ...form, pricing_output: parseFloat(v) || 0 })} />
+                  <Field
+                    label={t("admin.tableName")}
+                    value={form.name}
+                    onChange={(v) => setForm({ ...form, name: v })}
+                  />
+                  <Field
+                    label="Provider"
+                    value={form.provider}
+                    onChange={(v) => setForm({ ...form, provider: v })}
+                  />
+                  <Field
+                    label="Model ID"
+                    value={form.model_id ?? ""}
+                    onChange={(v) => setForm({ ...form, model_id: v })}
+                  />
+                  <SelectField
+                    label={t("admin.type")}
+                    options={[
+                      { value: "cloud", label: "Cloud" },
+                      { value: "local", label: "Local" },
+                      { value: "hybrid", label: "Hybrid" },
+                    ]}
+                    value={form.type}
+                    onChange={(v) => setForm({ ...form, type: v })}
+                  />
+                  <SelectField
+                    label={t("admin.status")}
+                    options={[
+                      { value: "active", label: "Active" },
+                      { value: "inactive", label: "Inactive" },
+                      { value: "deprecated", label: "Deprecated" },
+                    ]}
+                    value={form.status}
+                    onChange={(v) => setForm({ ...form, status: v })}
+                  />
+                  <Field
+                    label="Context Window"
+                    value={String(form.context_window ?? 0)}
+                    onChange={(v) =>
+                      setForm({ ...form, context_window: parseInt(v) || 0 })
+                    }
+                  />
+                  <Field
+                    label={t("admin.priceInput")}
+                    value={String(form.pricing_input ?? 0)}
+                    onChange={(v) =>
+                      setForm({ ...form, pricing_input: parseFloat(v) || 0 })
+                    }
+                  />
+                  <Field
+                    label={t("admin.priceOutput")}
+                    value={String(form.pricing_output ?? 0)}
+                    onChange={(v) =>
+                      setForm({ ...form, pricing_output: parseFloat(v) || 0 })
+                    }
+                  />
                   <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
-                    <input checked={form.is_default ?? false} className="rounded" type="checkbox" onChange={(e) => setForm({ ...form, is_default: e.target.checked })} />
+                    <input
+                      checked={form.is_default ?? false}
+                      className="rounded"
+                      type="checkbox"
+                      onChange={(e) =>
+                        setForm({ ...form, is_default: e.target.checked })
+                      }
+                    />
                     {t("admin.defaultModel")}
                   </label>
                 </>
@@ -556,11 +796,15 @@ export function AdminAIHubSection() {
                 {t("admin.cancel")}
               </Btn>
               <Btn
-                variant="primary"
                 disabled={saving || !form.name}
+                variant="primary"
                 onClick={handleSave}
               >
-                {saving ? "..." : editItem ? t("admin.save") : t("admin.create")}
+                {saving
+                  ? "..."
+                  : editItem
+                    ? t("admin.save")
+                    : t("admin.create")}
               </Btn>
             </div>
           </div>

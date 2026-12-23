@@ -93,13 +93,18 @@ export default function Hero() {
 
   const handleDownloadCV = async () => {
     let file = "/cv/Adrian_Escribano_CV.pdf";
+
     if (locale === "en") {
       try {
-        const res = await fetch("/cv/Adrian_Escribano_CV_EN.pdf", { method: "HEAD" });
+        const res = await fetch("/cv/Adrian_Escribano_CV_EN.pdf", {
+          method: "HEAD",
+        });
+
         if (res.ok) file = "/cv/Adrian_Escribano_CV_EN.pdf";
       } catch {}
     }
     const link = document.createElement("a");
+
     link.href = file;
     link.download = file.split("/").pop() ?? "Adrian_Escribano_CV.pdf";
     document.body.appendChild(link);
@@ -146,8 +151,8 @@ export default function Hero() {
         <ScrollReveal className="relative mx-auto" delay={100}>
           {/* Floating colored dots around photo */}
           <div
-            className="absolute -inset-x-6 -inset-y-6 pointer-events-none"
             aria-hidden
+            className="absolute -inset-x-6 -inset-y-6 pointer-events-none"
           >
             <div
               className="absolute w-3 h-3 rounded-full animate-float-slow"
@@ -294,7 +299,7 @@ export default function Hero() {
         <ScrollReveal className="pt-8" delay={500}>
           <Link
             className="inline-flex flex-col items-center gap-1 hover:opacity-80 transition-colors no-underline"
-            href="#about"
+            href="#about-preview"
             style={{ color: "var(--text-muted)" }}
           >
             <span className="text-xs font-medium tracking-wide uppercase">
