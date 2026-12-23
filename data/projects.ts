@@ -378,10 +378,11 @@ export const projects: ProjectMeta[] = [
     github: "https://github.com/adrian-9559/Partimos-App",
     versionTabs: true,
     cover: {
-      src: "/images/projects/partimos.svg",
-      alt: "Portada ilustrada de Partimos",
-      caption: "Portada ilustrada de Partimos",
-      kind: "illustration",
+      src: "/images/projects/partimos/collage-cover.jpg",
+      alt: "Collage de pantallas de Partimos: detalle de grupo, accesos de V2 y V4 y home de V3",
+      caption:
+        "Collage de capturas reales de la app (V1 → V4) en Expo Go · simulador de iOS",
+      kind: "screenshot",
     },
     gallery: [],
     versions: [
