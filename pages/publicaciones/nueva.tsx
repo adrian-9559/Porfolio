@@ -333,9 +333,17 @@ export default function NuevaPublicacionPage() {
             </button>
           </form>
         ) : !allowed ? (
-          <p className="ds-card mt-10 p-6 text-center text-sm text-[var(--text-secondary)]">
-            {t("publications.forbidden")}
-          </p>
+          <div className="ds-card mt-10 space-y-2 p-6 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
+              {t("publications.forbidden")}
+            </p>
+            <p className="break-all text-xs text-[var(--text-muted)]">
+              {t("publications.sessionLabel")}: {me.email} ·{" "}
+              {me.roles.length > 0
+                ? me.roles.join(", ")
+                : t("publications.noRoles")}
+            </p>
+          </div>
         ) : (
           <>
             <form className="ds-card mt-10 space-y-4 p-6" onSubmit={onSubmit}>
