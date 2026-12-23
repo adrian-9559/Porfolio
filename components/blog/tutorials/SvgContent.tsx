@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { getWebsiteImage } from "@/functions/getWebSiteInfo";
 
@@ -188,6 +189,8 @@ export default function SvgContent() {
         >
           Mejores páginas para encontrar SVG
         </h1>
+      <ResourceFigure tech="figma" />
+
         <p className="text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           Una selección curada de las mejores plataformas para encontrar iconos,
           logos, ilustraciones y patrones SVG. Organizadas por categoría para

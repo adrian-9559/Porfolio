@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -84,6 +85,8 @@ export default async function ProfilePage({ params }: { params: { id: string } }
   return (
     <main>
       <h1>{user.name}</h1>
+      <ResourceFigure tech="nextjs" />
+
       <p>{user.email}</p>
     </main>
   );

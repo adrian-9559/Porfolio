@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -101,7 +102,7 @@ export default function CppContent() {
 
   return (
     <div className="flex gap-8 min-h-[600px]">
-      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start">
+      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm">
         <p className="text-xs font-semibold text-[#aeaeb2] dark:text-[#636366] uppercase tracking-wider px-3 mb-2">
           Contenido
         </p>
@@ -178,6 +179,8 @@ function SIntro() {
   return (
     <>
       <BlogH2>¿Qué es C++?</BlogH2>
+      <ResourceFigure tech="cplusplus" />
+
       <BlogP>
         C++ es un lenguaje de propósito general creado por Bjarne Stroustrup a
         principios de los años 80 como extensión de C. Añade programación

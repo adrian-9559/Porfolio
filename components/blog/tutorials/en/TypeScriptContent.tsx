@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -155,6 +156,8 @@ sum("hello", 5); // Error: Argument of type 'string' is not assignable to 'numbe
         ))}
       </div>
       <BlogH3>Setup</BlogH3>
+      <ResourceFigure tech="typescript" />
+
       <BlogCode>{`# Install TypeScript
 npm install -D typescript
 npx tsc --init  # generates tsconfig.json

@@ -9,17 +9,10 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function AgentFrameworksContent() {
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-2 mb-8">
-        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
-          Artículo
-        </span>
-        <span className="text-xs text-[#aeaeb2] dark:text-[#636366]">
-          12 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-4"
@@ -27,6 +20,8 @@ export default function AgentFrameworksContent() {
       >
         Frameworks de agentes de IA: LangChain, CrewAI, OpenAI Agents SDK y más
       </h1>
+      <ResourceFigure tech="langchain" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Comparativa práctica de los principales frameworks para construir
         agentes de IA. LangChain, CrewAI, OpenAI Agents SDK, Anthropic Claude

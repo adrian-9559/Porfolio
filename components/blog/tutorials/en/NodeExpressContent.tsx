@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -36,6 +37,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>Introduction to Node.js and Express</BlogH2>
+      <ResourceFigure tech="nodejs" />
+
       <BlogP>
         Node.js is a JavaScript runtime built on Chrome's V8 engine. It uses a
         non-blocking, event-driven I/O model, ideal for APIs and real-time

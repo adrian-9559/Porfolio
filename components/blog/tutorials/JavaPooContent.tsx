@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -108,6 +109,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>OOP en Java: más allá de lo básico</BlogH2>
+      <ResourceFigure tech="java" />
+
       <BlogP>
         Java es un lenguaje puramente orientado a objetos (con algunos
         primitivos). Todo el código vive dentro de clases, y todo objeto es
@@ -466,7 +469,7 @@ export default function JavaPooContent() {
 
   return (
     <div className="flex gap-8 min-h-[600px]">
-      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start">
+      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm">
         {SECTIONS.map((s) => (
           <button
             key={s.id}

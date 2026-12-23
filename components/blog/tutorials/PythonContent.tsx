@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -65,6 +66,8 @@ x = [1, 2, 3] # ahora es list`}</BlogCode>
         8) recomienda 4 espacios, nunca tabuladores mezclados con espacios.
       </BlogCallout>
       <BlogH3>Instalación y entornos virtuales</BlogH3>
+      <ResourceFigure tech="python" />
+
       <BlogCode>{`# Crear entorno virtual
 python -m venv venv
 

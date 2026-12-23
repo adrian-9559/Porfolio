@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -58,6 +59,8 @@ function SectionIntro() {
 </head>
 <body>
     <h1>Hello, world!</h1>
+      <ResourceFigure tech="html5" />
+
     <p>This is HTML with a bit of CSS.</p>
 </body>
 </html>`}</BlogCode>
@@ -536,7 +539,7 @@ export default function HtmlCssContent() {
 
   return (
     <div className="flex gap-8 min-h-[600px]">
-      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start">
+      <aside className="hidden lg:flex flex-col gap-0.5 w-52 shrink-0 sticky top-20 self-start rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm">
         {SECTIONS.map((s) => (
           <button
             key={s.id}

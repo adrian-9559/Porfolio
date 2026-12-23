@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 import { Button, Modal } from "@heroui/react";
 
 import {
@@ -347,14 +348,6 @@ export default function AIContent() {
 
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-2 mb-8">
-        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/50">
-          Tutorial
-        </span>
-        <span className="text-xs text-[#aeaeb2] dark:text-[#636366]">
-          20 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-4"
@@ -362,6 +355,8 @@ export default function AIContent() {
       >
         How to start a project with AI
       </h1>
+      <ResourceFigure tech="anthropic" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Practical guide to building AI-assisted projects: from context files to
         daily workflow. Learn to create an AGENTS.md, a DESIGN.md, and how to

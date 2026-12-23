@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import {
   BlogCode,
@@ -486,6 +487,8 @@ export function Dashboard() {
   return (
     <div className="max-w-2xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">Mi Dashboard</h1>
+      <ResourceFigure tech="react" />
+
 
       {/* Estadísticas */}
       <div className="grid grid-cols-3 gap-4 mb-6">

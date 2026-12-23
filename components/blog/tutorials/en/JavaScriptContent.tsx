@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -676,6 +677,8 @@ async function showWeather(city) {
 
     result.innerHTML = \`
       <h2>\${name}</h2>
+      <ResourceFigure tech="javascript" />
+
       <p class="temp">\${weather.temperature}\u00b0C</p>
       <p class="desc">\${description}</p>
       <p class="wind">\ud83d\udca8 Wind: \${weather.windspeed} km/h</p>

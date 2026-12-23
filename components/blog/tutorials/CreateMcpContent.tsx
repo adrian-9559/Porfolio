@@ -9,17 +9,10 @@ import {
   BlogUl,
 } from "@/components/blog/shared";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
 export default function CreateMcpContent() {
   return (
     <article className="max-w-3xl">
-      <div className="flex items-center gap-2 mb-8">
-        <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800/50">
-          Tutorial
-        </span>
-        <span className="text-xs text-[#aeaeb2] dark:text-[#636366]">
-          10-15 min
-        </span>
-      </div>
 
       <h1
         className="text-3xl md:text-4xl font-bold text-[#1d1d1f] dark:text-white mb-4"
@@ -27,6 +20,8 @@ export default function CreateMcpContent() {
       >
         Cómo crear tu propio servidor MCP
       </h1>
+      <ResourceFigure tech="mcp" />
+
       <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed mb-8">
         Aprende a construir un servidor MCP desde cero usando el SDK oficial de
         Anthropic. Tools, resources y despliegue paso a paso.

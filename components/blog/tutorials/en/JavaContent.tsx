@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 type SectionId =
   | "intro"
@@ -38,6 +39,8 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>Introduction to Java</BlogH2>
+      <ResourceFigure tech="java" />
+
       <BlogP>
         Java is an object-oriented programming language, compiled to bytecode
         and executed on the JVM (Java Virtual Machine). Its historic motto is

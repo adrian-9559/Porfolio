@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResourceFigure from "@/components/docs/ResourceFigure";
 
 import { getWebsiteImage } from "@/functions/getWebSiteInfo";
 
@@ -199,6 +200,8 @@ export default function FrontendHostingContent() {
         >
           Best platforms to host frontend
         </h1>
+      <ResourceFigure tech="vercel" />
+
         <p className="text-lg text-[#6e6e73] dark:text-[#86868b] leading-relaxed">
           The best options to publish your React, Next.js, Vue, or any frontend
           framework. With free plans, comparisons, and when to use each one.

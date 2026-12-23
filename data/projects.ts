@@ -22,6 +22,12 @@ export interface ProjectVersion {
   changes: string[];
   stackDelta?: string;
   images?: string[];
+  /** Pie de foto para las capturas de la versión */
+  imagesCaption?: string;
+  /** Plataforma/etiqueta corta para pestañas (p. ej. "iOS · .ipa") */
+  platform?: string;
+  /** Imagen real de la versión (icono/splash extraído del binario) */
+  asset?: string;
 }
 
 export interface ProjectMeta {
@@ -40,6 +46,8 @@ export interface ProjectMeta {
   versions: ProjectVersion[];
   lessons: string[];
   featured?: boolean;
+  /** Mostrar la evolución como pestañas por versión en vez de timeline */
+  versionTabs?: boolean;
 }
 
 export const PROJECT_CATEGORIES: {
@@ -60,7 +68,7 @@ export const projects: ProjectMeta[] = [
     tagline:
       "Arcade lunar con multijugador online en tiempo real sobre Unity WebGL",
     description: [
-      "Lunar Lander (Transcendence) es el proyecto final del tronco común de 42: un arcade vectorial de aterrizaje lunar con una aplicación web completa alrededor — login, dos modos de juego (ENDLESS en solitario y RACE online en tiempo real), perfil de piloto, logros, ranking, historial de partidas, amigos y chat en tiempo real.",
+      "Lunar Lander (Transcendence) es el proyecto final del tronco común de 42, desarrollado en equipo de 4 personas — Irene Diaz Carmona, Adrián García Torrente, Simón García Barea y Adrián Escribano —: un arcade vectorial de aterrizaje lunar con una aplicación web completa alrededor — login, dos modos de juego (ENDLESS en solitario y RACE online en tiempo real), perfil de piloto, logros, ranking, historial de partidas, amigos y chat en tiempo real.",
       "El repositorio padre orquesta dos submódulos: un backend Express 5 + TypeScript con servidores WebSocket de chat y carrera (un árbitro autoritativo en servidor), y un frontend Next.js 16 que embebe el juego Unity WebGL y hace de puente seguro con cookies httpOnly. Producción en Vercel + Render + Supabase, con Postgres 17 y Drizzle ORM.",
     ],
     role: "Technical Lead / Arquitecto + Backend y base de datos (equipo de 4)",
@@ -77,6 +85,8 @@ export const projects: ProjectMeta[] = [
       "Docker",
     ],
     category: "web",
+    github: "https://github.com/adrian-9559/Transcendence",
+    demo: "https://transcendence-frontend-vert.vercel.app/",
     cover: {
       src: "/images/projects/transcendence/01-landing.png",
       alt: "Landing arcade de Lunar Lander con el menú principal del juego",
@@ -225,6 +235,137 @@ export const projects: ProjectMeta[] = [
     featured: true,
   },
   {
+    slug: "asa-organics",
+    title: "ASA Organics",
+    tagline:
+      "Web bilingüe de salón de alisado orgánico: servicios, catálogo y captación por WhatsApp",
+    description: [
+      "Web corporativa de ASA Organics by Zol, salón de alisado orgánico y cuidado capilar en Polanco (CDMX): bioliso, keratina con caviar, tratamientos, color y beauty. La web presenta los servicios con una página por tratamiento, el catálogo de productos con fichas propias, la historia del salón, el blog y el contacto directo por WhatsApp, en español e inglés con Polylang.",
+      "El contenido lo mantiene el equipo del salón sin programar: editar con Elementor en las páginas maquetadas y editor clásico con estructura protegida en las de servicio y producto. Un panel propio, ASA Ajustes, concentra los datos de contacto, el chat de WhatsApp, el anuncio promocional con vigencia, el modo mantenimiento, los usuarios y los roles editables, todo sin tocar código.",
+      "La capa técnica es mínima pero a medida: 15 mu-plugins propios conviven con Astra y Elementor sin modificarlos — login en /login/ con destino según rol, página /cuenta/, consentimiento de cookies por categorías con bloqueo server-side de terceros, pre-relleno de WhatsApp con casilla de consentimiento, schema JSON-LD de BeautySalon y productos, redirects 301 y endurecimiento. La portada pasó de 12 MB a 6 MB en escritorio (2,6 MB en móvil) recomprimiendo vídeo e imágenes.",
+      "Operación en producción (asaorganics.mx, Hostinger) con flujo local-first obligatorio: todo cambio se prueba en local (MariaDB + servidor PHP con router para permalinks limpios), con copias de la base de datos y del contenido antes de tocar producción. El trabajo quedó documentado en dos manuales —usuario (14 páginas) y desarrollador (41)—, con más de 60 capturas, para que el equipo pueda mantener la web sin depender del técnico en el día a día.",
+    ],
+    role: "Desarrollo WordPress · Personalización a medida",
+    yearLabel: "2026 · WordPress en producción",
+    stack: [
+      "WordPress 7.1",
+      "Elementor Pro",
+      "Astra",
+      "Polylang",
+      "PHP (mu-plugins)",
+      "LiteSpeed",
+      "Hostinger",
+    ],
+    category: "web",
+    demo: "https://asaorganics.mx",
+    github: "https://github.com/adrian-9559/asaorganics",
+    cover: {
+      src: "/images/projects/asa-organics/cover.jpg",
+      alt: "Portada de asaorganics.mx",
+      caption:
+        "Portada de asaorganics.mx — captura real de la web en producción",
+      kind: "screenshot",
+    },
+    gallery: [
+      {
+        src: "/images/projects/asa-organics/productos.jpg",
+        alt: "Catálogo de productos ASA Organics",
+        caption: "Catálogo de productos: 5 fichas con diseño propio",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/ficha.jpg",
+        alt: "Ficha de producto ASA Organics",
+        caption:
+          "Ficha de producto: hero, beneficios, ingredientes y rutina «Completa tu rutina»",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/bioliso.jpg",
+        alt: "Página del servicio Bioliso",
+        caption:
+          "Página de servicio editada sin Elementor, con estructura protegida",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/consentimiento.jpg",
+        alt: "Modal de consentimiento de cookies",
+        caption:
+          "Consentimiento por categorías con bloqueo server-side de terceros",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/asa-organics/admin.jpg",
+        alt: "Escritorio de administración de WordPress",
+        caption:
+          "Administración: escritorio, plantillas y accesos propios del sistema ASA",
+        kind: "screenshot",
+      },
+    ],
+    versions: [
+      {
+        label: "Fase 1",
+        date: "2026",
+        title: "Web corporativa bilingüe",
+        motivation:
+          "Presentar el salón y captar clientes desde Google: servicios con página propia, productos y contacto directo, en español e inglés desde el primer día.",
+        changes: [
+          "21 páginas publicadas: home, servicios, tratamientos, bioliso, renovación capilar, terapias, color y estilo, beauty, quién somos, blog y contacto",
+          "Catálogo de 5 productos con fichas de diseño propio (hero, beneficios, ingredientes y rutina guiada)",
+          "Bilingüe ES/EN con Polylang: menús, portada gemela y detección de idioma del navegador",
+          "Cabecera y pie como plantillas Elementor únicas (#1134 / #1122) para cambiar logo, menú o datos en toda la web a la vez",
+          "Reseñas de Google integradas (Trustindex), Instagram y chat de WhatsApp con mensaje pre-rellenado",
+          "Contratación del dominio asaorganics.mx y del hosting, instalación y configuración completa de WordPress hasta producción",
+        ],
+        stackDelta: "WordPress 7.1 · Astra · Elementor Pro · Polylang",
+        images: ["/images/projects/asa-organics/servicios.jpg"],
+      },
+      {
+        label: "Fase 2",
+        date: "2026",
+        title: "Sistema propio ASA (mu-plugins)",
+        motivation:
+          "El equipo del salón necesitaba autonomía sin riesgo: crear productos, cambiar datos o captar leads sin tocar la estructura ni el código.",
+        changes: [
+          "Login propio en /login/ con límite de intentos y destino según el rol (administrador a ASA Ajustes, equipo al escritorio, resto a /cuenta/)",
+          "ASA Ajustes integrado en /cuenta/: contacto, horario, WhatsApp, anuncio promocional con vigencia y cuenta atrás, mantenimiento con página diseñada y 503",
+          "Gestión de usuarios y roles editables: altas, bajas, fichas por cuenta y permisos por rol sin tocar al administrador",
+          "Panel Productos: crear y editar fichas desde formulario (foto obligatoria, secciones y tira «Completa tu rutina» automática) sin tocar HTML",
+          "Consentimiento de cookies por categorías (técnicas, preferencias, analíticas y contenido externo) con bloqueo server-side y modal accesible con focus-trap",
+          "Modal de WhatsApp con casilla de consentimiento: el botón Aceptar abre el chat con el mensaje ya escrito",
+        ],
+        stackDelta:
+          "PHP · 15 mu-plugins propios · sin tocar Elementor ni BD de contenido",
+        images: ["/images/projects/asa-organics/login.jpg"],
+      },
+      {
+        label: "Fase 3",
+        date: "nov 2026",
+        title: "Rendimiento, SEO y hardening",
+        motivation:
+          "Con el contenido estabilizado, el trabajo pasa a cargar rápido en hosting compartido, posicionar en Google y cerrar la superficie de ataque.",
+        changes: [
+          "Portada de 12 MB a 6 MB en escritorio y 2,6 MB en móvil: vídeo re-codificado (6,4→2,5 MB), fuera las fuentes variables de 1,7 MB y slides a versiones ligeras",
+          "SEO único con AIOSEO (fuera Yoast duplicado): titles, OG images, sitemap limpio sin /index.php/ y un H1 por página",
+          "Schema JSON-LD propio sin duplicar al plugin SEO: BeautySalon con NAP y geo de Polanco, Product en fichas y Article en el blog",
+          "Redirects 301 de las URLs antiguas /index.php/ a limpias y de los artículos retirados al índice del blog",
+          "Endurecimiento (asa-hardening) y login protegido con rate-limit; LiteSpeed Cache + optimización de imágenes",
+          "Flujo local-first con copias previas en cada despliegue y checklist de verificación por mu-plugin (lint PHP, 3 estados de consentimiento, E2E en navegador)",
+        ],
+        stackDelta: "LiteSpeed Cache · Site Kit · AIOSEO · Hostinger",
+        images: ["/images/projects/asa-organics/consentimiento.jpg"],
+      },
+    ],
+    lessons: [
+      "Editar sin romper: separar los campos seguros (panel propio) de la estructura visual (diseño a código) ahorra incidencias con equipos no técnicos.",
+      "Un login propio por roles aterriza a cada persona donde le toca y evita el escritorio estándar para quien no lo necesita.",
+      "En hosting compartido, el rendimiento se gana con LiteSpeed, imágenes ligeras y fuera fuentes/peso muerto (12 MB → 6 MB sin tocar el diseño).",
+      "Documentar con manuales y capturas (usuario + desarrollador) convierte el traspaso en autonomía real del cliente.",
+      "El bilingüismo hay que decidirlo pronto: Polylang tardío duplica menús, páginas y mantenimiento.",
+    ],
+    featured: true,
+  },
+  {
     slug: "notch",
     title: "NOTCH",
     tagline: "Control room en el notch de macOS para todos tus agentes de IA",
@@ -236,13 +377,36 @@ export const projects: ProjectMeta[] = [
     yearLabel: "2026 · macOS",
     stack: ["Swift", "SwiftUI / AppKit", "macOS 14+", "Xcode", "Tests XCTest"],
     category: "desktop",
+    github: "https://github.com/adrian-9559/NOTCH",
     cover: {
-      src: "/images/projects/notch.svg",
-      alt: "Portada ilustrada de NOTCH",
-      caption: "Portada ilustrada — captura de la app pendiente de añadir",
-      kind: "illustration",
+      src: "/images/projects/notch/panel-tiempo.jpg",
+      alt: "Panel del Clima de NOTCH desplegado desde el notch con la previsión de Madrid",
+      caption:
+        "Primera página del panel: el Clima desplegado desde el notch — captura real en el Mac del autor",
+      kind: "screenshot",
     },
-    gallery: [],
+    gallery: [
+      {
+        src: "/images/projects/notch/panel-servidores.jpg",
+        alt: "Pestaña de servidores activos con puertos abiertos y procesos",
+        caption:
+          "Pestaña Servidores: puertos a la escucha con proceso, PID y título web",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/notch/panel-shelf.jpg",
+        alt: "Shelf del notch para soltar archivos y enviarlos por AirDrop o comprimirlos",
+        caption: "Shelf: zona para soltar archivos (AirDrop, ZIP, JPG, PDF)",
+        kind: "screenshot",
+      },
+      {
+        src: "/images/projects/notch/notch-compacto.jpg",
+        alt: "Notch compacto de NOTCH integrado en la muesca del Mac mostrando el tiempo",
+        caption:
+          "Estado compacto: el panel vive integrado en la muesca del Mac",
+        kind: "screenshot",
+      },
+    ],
     versions: [
       {
         label: "v1.1 – v1.2",
@@ -269,6 +433,7 @@ export const projects: ProjectMeta[] = [
           "Paleta ⌘K, atajos globales, snooze y App Intents",
           "El clima sigue la ubicación real del Mac (v1.5.1); sesión de rendimiento CPU/latencia (v1.5.2)",
         ],
+        images: ["/images/projects/notch/panel-servidores.jpg"],
       },
       {
         label: "v1.6",
@@ -306,6 +471,10 @@ export const projects: ProjectMeta[] = [
           "Agentes 'con calma' + estado necesita-respuesta (v1.8.5); scroll amortiguado que no cierra con el ratón quieto (v1.8.6)",
         ],
         stackDelta: "Release actual: v1.8.6",
+        images: [
+          "/images/projects/notch/panel-agentes.jpg",
+          "/images/projects/notch/panel-shelf.jpg",
+        ],
       },
     ],
     lessons: [
@@ -320,49 +489,161 @@ export const projects: ProjectMeta[] = [
     title: "Partimos",
     tagline: "Gastos compartidos con grupos, insights y mercados",
     description: [
-      "App móvil para dividir gastos con tu gente: grupos, gastos compartidos, insights de consumo y un toque de tienda/mercado dentro de la app. Pensada para el día a día real (pisos, viajes, grupos grandes), con estado global cuidado en Zustand.",
-      "Se distribuye como builds instalables para Android e iOS durante su fase de testing y lanzamiento.",
+      "Partimos es una app para dividir gastos con tu gente sin discusiones: grupos para pisos, viajes o planes grandes, gastos con reparto igual, por porcentaje o por cantidades exactas, y saldos automáticos que dicen quién debe a quién y cuánto. Pensada para el uso real —apuntar un gasto en dos toques, ver quién debe en el grupo y liquidar sin hojas de cálculo—, con el estado global en Zustand y los datos en Supabase con backend propio.",
+      "Más allá de los grupos, Partimos es un hub financiero personal: cuentas multimoneda con consolidado convertido, patrimonio neto, inversiones con retorno total, presupuestos con ritmo diario, gastos recurrentes programados, metas de ahorro, calendario de pagos, estadísticas con drill-down y un mapa de calor del gasto. Las herramientas (calculadoras, conversor, TAE) viven a un toque desde el inicio.",
+      "En lo social suma amigos por QR o teléfono, deudas manuales entre contactos, retos cooperativos del mes, reacciones y «te lo devuelvo» en los gastos, chat por grupo y un asistente con chat local-first que solo ejecuta acciones tras tu aprobación. La búsqueda global encuentra movimientos, metas y notas con ranking por relevancia.",
+      "Por dentro: Expo 57 con React Native y Expo Router, backend Node con API propia (auth con JWT, refresh y 2FA sin tokens en la URL), cifrado AES-GCM por usuario, PWA instalable con fallback offline, skeletons y ErrorBoundary en cada sección, i18n completo es/en y accesibilidad cuidada (44 px, foco visible, Dynamic Type). Se distribuye como builds instalables para Android e iOS y como PWA web servida desde el mismo código.",
     ],
     role: "Autor",
-    yearLabel: "2026 · Android / iOS",
-    stack: ["React Native", "Expo", "Zustand", "TypeScript"],
+    yearLabel: "2026 · Android / iOS / PWA",
+    stack: [
+      "React Native 0.86",
+      "Expo 57",
+      "Expo Router",
+      "Zustand",
+      "TypeScript",
+      "Supabase",
+      "Node.js (backend)",
+      "PWA",
+    ],
     category: "mobile",
+    github: "https://github.com/adrian-9559/Partimos-App",
+    versionTabs: true,
     cover: {
-      src: "/images/projects/partimos.svg",
-      alt: "Portada ilustrada de Partimos",
-      caption: "Portada ilustrada — capturas de la app pendientes de añadir",
-      kind: "illustration",
+      src: "/images/projects/partimos/collage-cover.jpg",
+      alt: "Collage de pantallas de Partimos: detalle de grupo, accesos de V2 y V4 y home de V3",
+      caption:
+        "Collage de capturas reales de la app (V1 → V4) en Expo Go · simulador de iOS",
+      kind: "screenshot",
     },
     gallery: [],
     versions: [
       {
-        label: "0.1.2",
-        title: "Primer build iOS",
+        label: "V1",
+        date: "sep 2026",
+        platform: "iOS · Android",
+        title: "La base completa (app 0.3.7)",
         motivation:
-          "Primer artefacto instalable para probar Partimos en un iPhone real.",
-        changes: ["Build .ipa de lanzamiento para testing en iOS"],
-      },
-      {
-        label: "0.1.3",
-        title: "Build Android",
-        motivation:
-          "La misma experiencia en Android: el grupo no se parte por el sistema operativo.",
-        changes: ["Build .apk de lanzamiento para testing en Android"],
-      },
-      {
-        label: "0.1.5",
-        title: "iOS actualizada + canal latest",
-        motivation:
-          "Iteración rápida con dispositivo: nuevo build iOS y canal 'latest' para tener siempre la versión vigente a mano.",
+          "Primera versión completa de Partimos: el núcleo de gastos compartidos funcional de principio a fin, todavía con el lenguaje visual violeta original.",
         changes: [
-          "Build .ipa 0.1.5",
-          "Artefactos latest (iOS y Android) como referencia de versión actual",
+          "Auth con Supabase + backend propio: sesión persistente, refresh proactivo y verificación en dos pasos",
+          "Grupos, gastos compartidos y saldos automáticos: crear grupo, añadir gasto, repartir y liquidar",
+          "Finanzas personales e inversiones con preferencias unificadas",
+          "Amigos con código QR, notificaciones y herramientas del día a día",
+          "Login localizado (es/en) con toggle de contraseña visible",
+          "Finanzas completas: calendario de pagos, heatmap de gasto y puntuación de salud financiera con tendencia mensual",
+          "Cuentas propias con sparklines, paleta de 30 colores e importación CSV universal con auto-mapeo",
+          "Inversiones en backend: hero de retorno total, coste aportado y operaciones en detalle y lista",
+          "Herramientas v2: hub de 19 pantallas con destacadas fijables, recientes, favoritas y borradores",
+          "Widgets de Android funcionales con datos reales, push en vivo y toque que abre la app",
+          "ErrorBoundary global con reintento y pantalla de Estado de conexión para diagnosticar datos ausentes",
+          "17 fuentes lazy (se cargan al elegirlas, coste cero en el arranque) y canon visual con accesibilidad crítica",
         ],
+        stackDelta: "Expo 57 · Supabase · Backend API · Zustand",
+        images: [
+          "/images/projects/partimos/v1-login.jpg",
+          "/images/projects/partimos/v1-home.jpg",
+          "/images/projects/partimos/v1-grupos.jpg",
+          "/images/projects/partimos/v1-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V2",
+        date: "oct 2026",
+        platform: "iOS · Android",
+        title: "Home premium y finanzas personales",
+        motivation:
+          "La home pasa a ser un hub: el balance del mes en un carrusel de tres páginas y las herramientas a un toque, con la capa de cumplimiento que pide publicar.",
+        changes: [
+          "Carrusel de gasto mensual en 3 páginas (ritmo, reparto y proyección) con chip de neto mensual",
+          "Parrilla de herramientas, objetivos de ahorro y pase visual completo de la home",
+          "Datos reales en toda la home, sin textos ni símbolos hardcodeados",
+          "Calculadora TAE con disclaimer informativo",
+          "Consentimiento en el registro, borrado público de cuenta, disclaimer financiero y reporte de contenido (UGC)",
+          "Selector de periodo como desplegable y gráfica bicolor de ingresos/gastos en el balance",
+          "Cifras más compactas y saludo simple con el nombre, sin títulos duplicados",
+          "Home 5.0 limpia y notificaciones 2.0 como paso previo al pase premium",
+        ],
+        stackDelta: "Expo 57 · Supabase · Backend API",
+        images: [
+          "/images/projects/partimos/v2-login.jpg",
+          "/images/projects/partimos/v2-home.jpg",
+          "/images/projects/partimos/v2-grupos.jpg",
+          "/images/projects/partimos/v2-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V3",
+        date: "nov 2026",
+        platform: "iOS · Android · PWA",
+        title: "Asistente, contactos y finanzas en dos vistas",
+        motivation:
+          "El salto grande (368 commits): Partimos deja de ser solo grupos y se convierte en el hub financiero personal, con asistente incluido.",
+        changes: [
+          "Contactos: deudas manuales con emparejamiento por teléfono",
+          "Finanzas en 2 vistas (hub extraído a features/finance) y cuentas multimoneda con consolidado convertido",
+          "Búsqueda global con ranking por relevancia: metas, notas y movimientos",
+          "Asistente con chat local-first y aprobación explícita de las acciones",
+          "Plantillas de gasto frecuentes por categoría en 1 toque y memoria con contexto en herramientas",
+          "PWA con service worker, fallback offline y push; saldo total rediseñado desde cero",
+          "UX: formularios más claros y feedback de errores por campo",
+          "Grupos a fondo: agrupar gastos por día o semana, barras de reparto por miembro, liquidación parcial con resto visible y presets de «míos sin liquidar»",
+          "Termómetro del grupo que premia aportar y liquidar; reto cooperativo mensual con barra en vivo",
+          "Reacciones con significado en los gastos, «te lo devuelvo» en 1 toque y tarjeta «Lo que pasó» con deep-link a actividad",
+          "Cierre de mes guiado, resumen ejecutivo mensual (monthDigest) y tarjeta del mes estilo cuaderno para compartir",
+          "Patrimonio neto y vista Cuaderno (LedgerRow con número de asiento, reglas y firmas)",
+          "Presupuestos con ritmo diario y proyección de cierre; patrones por categoría y sugerencia al añadir un gasto",
+          "Transferencias programadas con destino, conciliación de movimientos y evolución a 30 días en cuentas",
+          "Diseño: NumericHero editorial en patrimonio, tintes AA verificados (matriz 20×4) y set SVG propio en finanzas",
+        ],
+        stackDelta: "Expo 57 · Supabase · PWA · Zustand",
+        images: [
+          "/images/projects/partimos/v3-welcome.jpg",
+          "/images/projects/partimos/v3-home.jpg",
+          "/images/projects/partimos/v3-grupos.jpg",
+          "/images/projects/partimos/v3-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): bienvenida, inicio, grupos y detalle de grupo",
+      },
+      {
+        label: "V4",
+        date: "dic 2026",
+        platform: "iOS · Android · PWA",
+        title: "Rediseño: tokens monocromos, acento rojo y pill",
+        motivation:
+          "La identidad se afila: fuera el violeta y el azul, entra el monocromo con un único acento rojo (#D71921) y geometría pill en botones y tarjetas.",
+        changes: [
+          "Tokens monocromos con acento rojo #D71921 en toda la app",
+          "Geometría pill en controles y superficies",
+          "Defaults técnicos: cifras en mono, bold real y presets de movimiento",
+          "Test de contrato que fija los defaults de diseño para que no se desvíen",
+          "Paleta monocroma con un único acento (rojo #D71921) aplicado de forma consistente en botones, tabs, badges y gráficos",
+          "Tipografía técnica: cifras en fuente mono, bold real y escala editorial en titulares y saldos",
+          "Presets de movimiento compartidos (150/200/300 ms) para que toda la app se sienta igual",
+        ],
+        stackDelta: "Expo 57 · Supabase · Backend API",
+        images: [
+          "/images/projects/partimos/v4-login.jpg",
+          "/images/projects/partimos/v4-home.jpg",
+          "/images/projects/partimos/v4-grupos.jpg",
+          "/images/projects/partimos/v4-detalle.jpg",
+        ],
+        imagesCaption:
+          "Capturas reales en Expo Go · simulador de iOS (misma cuenta de pruebas en todas las versiones): acceso, inicio, grupos y detalle de grupo",
       },
     ],
     lessons: [
-      "Distribuir builds reales pronto (aunque sean 0.1.x) enseña más que debatir el diseño en abstracto.",
+      "Distribuir builds reales pronto (aunque sea en v1) enseña más que debatir el diseño en abstracto.",
       "El estado global (Zustand) sencillo gana a la arquitectura heroica cuando la app tiene tres pantallas calientes.",
+      "Datos reales antes que maqueta: la home de V2 obligó a quitar cada texto hardcodeado y el producto ganó claridad.",
+      "Un rediseño por tokens + test de contrato (V4) cambia toda la app sin tocar pantalla a pantalla.",
+      "El guard de navegación debe ser idempotente: un redirect que oscila entre bienvenida y login bloquea la pantalla de acceso.",
+      "Offline-first con frescura visible: caché por sección con reintento y skeletons conservando la forma evitan pantallas en blanco.",
     ],
     featured: true,
   },
@@ -544,7 +825,7 @@ export const projects: ProjectMeta[] = [
     ],
     category: "web",
     demo: "https://adrianescribano.dev",
-    github: "https://github.com/adrian-9559",
+    github: "https://github.com/adrian-9559/Porfolio",
     cover: {
       src: "/images/projects/portfolio/home-v3.png",
       alt: "Home del rediseño v3 del portfolio",

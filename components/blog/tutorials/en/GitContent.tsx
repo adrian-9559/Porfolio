@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 
+import ResourceFigure from "@/components/docs/ResourceFigure";
+
 type SectionId =
   | "intro"
   | "config"
@@ -77,6 +79,7 @@ function SectionIntro() {
   return (
     <>
       <BlogH2>What is Git?</BlogH2>
+      <ResourceFigure tech="git" />
       <BlogP>
         Git es un <strong>distributed version control system</strong> created by
         Linus Torvalds in 2005 to manage the Linux kernel. Hoy it is the de
@@ -221,6 +224,7 @@ git config --global alias.staged "diff --cached"`}</BlogCode>
       </BlogP>
 
       <BlogH3>Per-project configuration</BlogH3>
+
       <BlogP>
         Sin <BlogInlineCode>--global</BlogInlineCode>, la configuración solo
         afecta al repositorio actual (se guarda en{" "}
@@ -1292,7 +1296,7 @@ export default function GitContent() {
   return (
     <div className="flex gap-8">
       {/* Sidebar navegación */}
-      <aside className="hidden lg:block w-52 shrink-0">
+      <aside className="hidden lg:block w-52 shrink-0 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-3 shadow-sm">
         <nav className="sticky top-6 flex flex-col gap-0.5">
           {SECTIONS.map((s) => (
             <button
