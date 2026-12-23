@@ -3,9 +3,31 @@ import type { Publication } from "@/lib/publications";
 
 import Link from "next/link";
 
+import { cleanPublicationText } from "@/components/publications/PublicationBody";
 import { useT } from "@/hooks/useT";
 
-export default function PublicationCard({ post }: { post: Publication }) {
+function CoverPlaceholder({ title }: { title: string }) {
+  const initial = (title.trim()[0] ?? "P").toUpperCase();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex aspect-[16/9] w-full items-center justify-center bg-[var(--bg-surface)]"
+    >
+      <span className="text-6xl font-black text-[var(--text-muted)] opacity-40">
+        {initial}
+      </span>
+    </div>
+  );
+}
+
+export default function PublicationCard({
+  post,
+  variant = "default",
+}: {
+  post: Publication;
+  variant?: "default" | "featured";
+}) {
   const { t, locale } = useT();
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
     day: "numeric",
@@ -13,23 +35,50 @@ export default function PublicationCard({ post }: { post: Publication }) {
     year: "numeric",
   });
   const href = `/publicaciones/${post.slug}`;
+  const featured = variant === "featured";
+  const excerpt = cleanPublicationText(post.excerpt);
+
+  const cover = post.image_url ? (
+    <Link
+      className={`block shrink-0 ${featured ? "md:w-2/5" : ""}`}
+      href={href}
+    >
+      <img
+        alt={post.title}
+        className={
+          featured
+            ? "h-56 w-full object-cover md:h-full md:min-h-72"
+            : "aspect-[16/9] w-full object-cover"
+        }
+        loading="lazy"
+        sizes={
+          featured
+            ? "(max-width: 768px) 100vw, 40vw"
+            : "(max-width: 768px) 100vw, 400px"
+        }
+        src={post.image_url}
+        srcSet={post.image_srcset ?? undefined}
+      />
+    </Link>
+  ) : featured ? (
+    <div className="shrink-0 md:w-2/5">
+      <CoverPlaceholder title={post.title} />
+    </div>
+  ) : (
+    <CoverPlaceholder title={post.title} />
+  );
 
   return (
-    <article className="ds-card ds-card-interactive overflow-hidden">
-      {post.image_url && (
-        <Link className="block" href={href}>
-          <img
-            alt=""
-            className="h-48 w-full object-cover"
-            loading="lazy"
-            sizes="(max-width: 768px) 100vw, 896px"
-            src={post.image_url}
-            srcSet={post.image_srcset ?? undefined}
-          />
-        </Link>
-      )}
-      <div className="p-6">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+    <article
+      className={`ds-card ds-card-interactive flex h-full flex-col overflow-hidden ${
+        featured ? "md:flex-row" : ""
+      }`}
+    >
+      {cover}
+      <div
+        className={`flex flex-1 flex-col p-6 ${featured ? "md:justify-center md:p-8" : ""}`}
+      >
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
           <span>{dateFmt.format(new Date(post.published_at))}</span>
           <span aria-hidden>·</span>
           <span>
@@ -46,20 +95,37 @@ export default function PublicationCard({ post }: { post: Publication }) {
             </span>
           )}
         </div>
-        <h2 className="mt-2 text-xl font-black text-[var(--text-primary)] md:text-2xl">
-          <Link className="hover:text-[var(--accent)] no-underline" href={href}>
+
+        <h2
+          className={`mt-2.5 font-black text-[var(--text-primary)] ${
+            featured ? "text-2xl md:text-3xl" : "text-lg"
+          }`}
+          style={{ letterSpacing: "-0.02em" }}
+        >
+          <Link
+            className="line-clamp-2 hover:text-[var(--accent)] no-underline"
+            href={href}
+          >
             {post.title}
           </Link>
         </h2>
-        <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
-          {post.excerpt}
-        </p>
+
+        {excerpt && (
+          <p
+            className={`mt-2 text-sm leading-relaxed text-[var(--text-secondary)] ${
+              featured ? "line-clamp-4" : "line-clamp-3"
+            }`}
+          >
+            {excerpt}
+          </p>
+        )}
+
         {post.tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1.5">
             {post.tags.map((tag) => (
               <Link
                 key={tag}
-                className="ds-badge hover:text-[var(--accent)] no-underline"
+                className="ds-badge border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
                 href={`/publicaciones/etiqueta/${encodeURIComponent(tag)}`}
               >
                 {tag}
@@ -67,9 +133,10 @@ export default function PublicationCard({ post }: { post: Publication }) {
             ))}
           </div>
         )}
-        <div className="mt-5 flex flex-wrap items-center gap-4">
+
+        <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
           <Link
-            className="text-sm font-semibold text-[var(--accent)] hover:underline no-underline"
+            className="text-sm font-bold text-[var(--accent)] hover:underline no-underline"
             href={href}
           >
             {t("publications.viewAll")} →

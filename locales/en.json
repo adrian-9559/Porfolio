@@ -3357,7 +3357,8 @@
 		"saveBtn": "Save changes",
 		"linkedInPost": "LinkedIn post",
 		"allTags": "All",
-		"tagPage": "Posts tagged"
+		"tagPage": "Posts tagged",
+		"guideLink": "Component guide for authors"
 	},
 	"empleo": {
 		"badge": "Jobs (private)",
@@ -3423,15 +3424,17 @@
 		"languages": "Languages (comma separated)",
 		"experience": "Experience required",
 		"contractType": "Contract type",
-		"applyForMe": "Apply for me",
-		"app_pendiente": "Application pending",
-		"app_en_curso": "Applying…",
-		"app_aplicada": "Applied",
-		"app_error": "Application error",
-		"appResult": "Result",
-		"appRequestedAt": "Requested on",
 		"chipsTitle": "Companies & sources (chips)",
 		"chipsPlaceholder": "New company or source…",
-		"chipsAdd": "Add chip"
+		"chipsAdd": "Add chip",
+		"clearFilters": "Clear filters",
+		"allModalities": "Modality: all",
+		"allSources": "Source: all",
+		"allCompanies": "Company: all",
+		"sortLabel": "Sort",
+		"sortDateDesc": "Newest first",
+		"sortDateAsc": "Oldest first",
+		"sortCompany": "Company (A–Z)",
+		"detail": "Details"
 	}
 }

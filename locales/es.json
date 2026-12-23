@@ -3357,7 +3357,8 @@
 		"saveBtn": "Guardar cambios",
 		"linkedInPost": "Post de LinkedIn",
 		"allTags": "Todas",
-		"tagPage": "Publicaciones con la etiqueta"
+		"tagPage": "Publicaciones con la etiqueta",
+		"guideLink": "Guía de componentes para autores"
 	},
 	"empleo": {
 		"badge": "Empleo (privado)",
@@ -3423,15 +3424,17 @@
 		"languages": "Idiomas (separados por comas)",
 		"experience": "Experiencia pedida",
 		"contractType": "Tipo de contrato",
-		"applyForMe": "Aplicar por mí",
-		"app_pendiente": "Aplicación pendiente",
-		"app_en_curso": "Aplicando…",
-		"app_aplicada": "Aplicada",
-		"app_error": "Error al aplicar",
-		"appResult": "Resultado",
-		"appRequestedAt": "Solicitada el",
 		"chipsTitle": "Empresas y orígenes (chips)",
 		"chipsPlaceholder": "Nueva empresa u origen…",
-		"chipsAdd": "Añadir chip"
+		"chipsAdd": "Añadir chip",
+		"clearFilters": "Limpiar filtros",
+		"allModalities": "Modalidad: todas",
+		"allSources": "Origen: todos",
+		"allCompanies": "Empresa: todas",
+		"sortLabel": "Ordenar",
+		"sortDateDesc": "Fecha reciente primero",
+		"sortDateAsc": "Fecha antigua primero",
+		"sortCompany": "Empresa (A–Z)",
+		"detail": "Detalle"
 	}
 }
