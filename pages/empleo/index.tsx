@@ -1,0 +1,1045 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+
+import Seo from "@/components/Seo";
+import DefaultLayout from "@/layouts/default";
+import { useT } from "@/hooks/useT";
+import {
+  canPublish,
+  fetchMe,
+  loginPublisher,
+  type MeUser,
+} from "@/lib/publications";
+import {
+  APPLICATION_STATUSES,
+  OFFER_STATUSES,
+  SOURCE_SUGGESTIONS,
+  createApplication,
+  createOffer,
+  createRecruiter,
+  deleteApplication,
+  deleteOffer,
+  deleteRecruiter,
+  fetchApplications,
+  fetchOffers,
+  fetchRecruiters,
+  updateApplication,
+  updateOffer,
+  updateRecruiter,
+  type JobApplication,
+  type JobOffer,
+  type RecruiterContact,
+} from "@/lib/empleo";
+
+const inputCls =
+  "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const labelCls =
+  "block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]";
+
+const STATUS_COLORS: Record<string, string> = {
+  nueva: "bg-sky-500",
+  interesante: "bg-violet-500",
+  aplicada: "bg-blue-500",
+  descartada: "bg-zinc-500",
+  enviada: "bg-blue-500",
+  entrevista: "bg-emerald-500",
+  prueba: "bg-amber-500",
+  oferta: "bg-green-600",
+  rechazada: "bg-red-500",
+  sin_respuesta: "bg-zinc-500",
+};
+
+function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+function inDays(days: number): string {
+  const d = new Date();
+
+  d.setDate(d.getDate() + days);
+
+  return d.toISOString().slice(0, 10);
+}
+
+export default function EmpleoPage() {
+  const { t, locale } = useT();
+  const [me, setMe] = useState<MeUser | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [offers, setOffers] = useState<JobOffer[]>([]);
+  const [apps, setApps] = useState<JobApplication[]>([]);
+  const [recs, setRecs] = useState<RecruiterContact[]>([]);
+  const [query, setQuery] = useState("");
+  const [offerFilter, setOfferFilter] = useState("");
+  const [appFilter, setAppFilter] = useState("");
+  const [showOfferForm, setShowOfferForm] = useState(false);
+  const [showAppForm, setShowAppForm] = useState(false);
+  const [showRecForm, setShowRecForm] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [formError, setFormError] = useState("");
+
+  // Oferta form
+  const [oTitle, setOTitle] = useState("");
+  const [oCompany, setOCompany] = useState("");
+  const [oLocation, setOLocation] = useState("");
+  const [oRemote, setORemote] = useState(false);
+  const [oDate, setODate] = useState("");
+  const [oStatus, setOStatus] = useState<string>("nueva");
+  const [oSource, setOSource] = useState("");
+  const [oUrl, setOUrl] = useState("");
+  const [oFit, setOFit] = useState("");
+  const [oNotes, setONotes] = useState("");
+  const [editingOffer, setEditingOffer] = useState<string | null>(null);
+
+  // Candidatura form
+  const [aCompany, setACompany] = useState("");
+  const [aRole, setARole] = useState("");
+  const [aDate, setADate] = useState("");
+  const [aStatus, setAStatus] = useState<string>("enviada");
+  const [aSource, setASource] = useState("");
+  const [aFollow, setAFollow] = useState("");
+  const [aNotes, setANotes] = useState("");
+  const [editingApp, setEditingApp] = useState<string | null>(null);
+
+  // Reclutador form
+  const [rName, setRName] = useState("");
+  const [rCompany, setRCompany] = useState("");
+  const [rDate, setRDate] = useState("");
+  const [rChannel, setRChannel] = useState("");
+  const [rRequest, setRRequest] = useState("");
+  const [rNotes, setRNotes] = useState("");
+  const [editingRec, setEditingRec] = useState<string | null>(null);
+
+  const allowed = canPublish(me);
+
+  const loadAll = async () => {
+    try {
+      const [o, a, r] = await Promise.all([
+        fetchOffers(),
+        fetchApplications(),
+        fetchRecruiters(),
+      ]);
+
+      setOffers(o);
+      setApps(a);
+      setRecs(r);
+      setFormError("");
+    } catch {
+      setFormError(t("empleo.errorLoad"));
+    }
+  };
+
+  useEffect(() => {
+    fetchMe()
+      .then((u) => setMe(u))
+      .finally(() => setChecking(false));
+  }, []);
+
+  useEffect(() => {
+    if (allowed) void loadAll();
+  }, [allowed]);
+
+  const onLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    try {
+      await loginPublisher(email.trim().toLowerCase(), password);
+      setMe(await fetchMe());
+      setPassword("");
+    } catch {
+      setLoginError(t("empleo.loginError"));
+    }
+  };
+
+  const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const fmtDate = (d: string | null) =>
+    d ? dateFmt.format(new Date(d + "T12:00:00")) : "—";
+  const statusLabel = (s: string) => t(`empleo.status_${s}`);
+
+  const counters = useMemo(() => {
+    const today = todayISO();
+    const soon = inDays(7);
+    const active = (s: string) =>
+      ["enviada", "entrevista", "prueba", "oferta"].includes(s);
+
+    return {
+      newOffers: offers.filter((o) => o.status === "nueva").length,
+      activeApps: apps.filter((a) => active(a.status)).length,
+      interviews: apps.filter((a) => a.status === "entrevista").length,
+      overdue: apps.filter(
+        (a) => a.next_follow_up && a.next_follow_up < today && active(a.status),
+      ).length,
+      soon: apps.filter(
+        (a) =>
+          a.next_follow_up &&
+          a.next_follow_up >= today &&
+          a.next_follow_up <= soon &&
+          active(a.status),
+      ).length,
+    };
+  }, [offers, apps]);
+
+  const matches = (vals: (string | null | undefined)[]) => {
+    if (!query.trim()) return true;
+    const q = query.trim().toLowerCase();
+
+    return vals.some((v) => (v ?? "").toLowerCase().includes(q));
+  };
+
+  const visibleOffers = offers.filter(
+    (o) =>
+      (!offerFilter || o.status === offerFilter) &&
+      matches([o.title, o.company, o.location, o.source, o.notes, o.fit]),
+  );
+  const visibleApps = apps.filter(
+    (a) =>
+      (!appFilter || a.status === appFilter) &&
+      matches([a.company, a.role_title, a.source, a.notes]),
+  );
+  const visibleRecs = recs.filter((r) =>
+    matches([r.name, r.company, r.channel, r.request, r.notes]),
+  );
+
+  const submitOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    try {
+      const payload = {
+        title: oTitle.trim(),
+        company: oCompany.trim(),
+        location: oLocation.trim(),
+        remote: oRemote,
+        published_date: oDate,
+        status: oStatus,
+        source: oSource.trim(),
+        url: oUrl.trim(),
+        fit: oFit.trim(),
+        notes: oNotes,
+      };
+
+      if (editingOffer) await updateOffer(editingOffer, payload);
+      else await createOffer(payload);
+      setShowOfferForm(false);
+      setEditingOffer(null);
+      setOTitle("");
+      setOCompany("");
+      setOLocation("");
+      setODate("");
+      setOSource("");
+      setOUrl("");
+      setOFit("");
+      setONotes("");
+      setORemote(false);
+      setOStatus("nueva");
+      setNotice(t("empleo.createdOk"));
+      void loadAll();
+    } catch {
+      setFormError(t("empleo.errorLoad"));
+    }
+  };
+
+  const submitApp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    try {
+      const payload = {
+        company: aCompany.trim(),
+        role_title: aRole.trim(),
+        applied_at: aDate,
+        status: aStatus,
+        source: aSource.trim(),
+        next_follow_up: aFollow,
+        notes: aNotes,
+      };
+
+      if (editingApp) await updateApplication(editingApp, payload);
+      else await createApplication(payload);
+      setShowAppForm(false);
+      setEditingApp(null);
+      setACompany("");
+      setARole("");
+      setADate("");
+      setASource("");
+      setAFollow("");
+      setANotes("");
+      setAStatus("enviada");
+      setNotice(t("empleo.createdOk"));
+      void loadAll();
+    } catch {
+      setFormError(t("empleo.errorLoad"));
+    }
+  };
+
+  const submitRec = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    try {
+      const payload = {
+        name: rName.trim(),
+        company: rCompany.trim(),
+        contacted_at: rDate,
+        channel: rChannel.trim(),
+        request: rRequest,
+        notes: rNotes,
+      };
+
+      if (editingRec) await updateRecruiter(editingRec, payload);
+      else await createRecruiter(payload);
+      setShowRecForm(false);
+      setEditingRec(null);
+      setRName("");
+      setRCompany("");
+      setRDate("");
+      setRChannel("");
+      setRRequest("");
+      setRNotes("");
+      setNotice(t("empleo.createdOk"));
+      void loadAll();
+    } catch {
+      setFormError(t("empleo.errorLoad"));
+    }
+  };
+
+  const statusBadge = (s: string) => (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${STATUS_COLORS[s] ?? "bg-zinc-400"}`}
+      />
+      {statusLabel(s)}
+    </span>
+  );
+
+  const sourceChip = (source: string | null) =>
+    source ? (
+      <span className="ds-badge" title={source}>
+        {source}
+      </span>
+    ) : null;
+
+  const sectionHead = (title: string, count: number) => (
+    <h2 className="text-lg font-black text-[var(--text-primary)]">
+      {title}{" "}
+      <span className="text-sm font-bold text-[var(--text-muted)]">
+        ({count})
+      </span>
+    </h2>
+  );
+
+  return (
+    <DefaultLayout>
+      <Seo
+        noindex
+        description={t("empleo.subtitle")}
+        title={t("empleo.title")}
+      />
+      <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
+        <div className="space-y-3">
+          <span className="ds-badge ds-badge-accent">{t("empleo.badge")}</span>
+          <h1
+            className="text-3xl font-black text-[var(--text-primary)] md:text-4xl"
+            style={{ letterSpacing: "-0.03em" }}
+          >
+            {t("empleo.title")}
+          </h1>
+          <p className="max-w-2xl leading-relaxed text-[var(--text-secondary)]">
+            {t("empleo.subtitle")}
+          </p>
+        </div>
+
+        {checking ? (
+          <p className="ds-card mt-10 p-6 text-center text-sm text-[var(--text-secondary)]">
+            …
+          </p>
+        ) : !me ? (
+          <form
+            className="ds-card mx-auto mt-10 max-w-md space-y-4 p-6"
+            onSubmit={onLogin}
+          >
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              {t("empleo.loginTitle")}
+            </h2>
+            <label className={labelCls}>
+              {t("empleo.email")}
+              <input
+                required
+                autoComplete="username"
+                className={`${inputCls} mt-1.5 normal-case tracking-normal`}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className={labelCls}>
+              {t("empleo.password")}
+              <input
+                required
+                autoComplete="current-password"
+                className={`${inputCls} mt-1.5 normal-case tracking-normal`}
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {loginError && <p className="text-sm text-red-500">{loginError}</p>}
+            <button
+              className="ds-btn-primary w-full px-5 py-3 text-sm font-semibold !rounded-full"
+              type="submit"
+            >
+              {t("empleo.loginBtn")}
+            </button>
+          </form>
+        ) : !allowed ? (
+          <p className="ds-card mt-10 p-6 text-center text-sm text-[var(--text-secondary)]">
+            {t("empleo.forbidden")}
+          </p>
+        ) : (
+          <>
+            {/* Contadores */}
+            <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+              {[
+                { label: t("empleo.newOffers"), value: counters.newOffers },
+                {
+                  label: t("empleo.activeApplications"),
+                  value: counters.activeApps,
+                },
+                { label: t("empleo.interviews"), value: counters.interviews },
+                { label: t("empleo.followUpOverdue"), value: counters.overdue },
+                { label: t("empleo.followUpSoon"), value: counters.soon },
+              ].map((c) => (
+                <div key={c.label} className="ds-card p-4 text-center">
+                  <p className="text-2xl font-black text-[var(--text-primary)]">
+                    {c.value}
+                  </p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    {c.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <input
+              className={`${inputCls} mt-8`}
+              placeholder={t("empleo.searchPlaceholder")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {formError && (
+              <p className="mt-3 text-sm text-red-500">{formError}</p>
+            )}
+            {notice && (
+              <p className="mt-3 text-sm text-emerald-600">{notice}</p>
+            )}
+
+            {/* Ofertas */}
+            <section className="mt-10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {sectionHead(t("empleo.offers"), visibleOffers.length)}
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    className={`${inputCls} !w-auto !py-2`}
+                    value={offerFilter}
+                    onChange={(e) => setOfferFilter(e.target.value)}
+                  >
+                    <option value="">{t("empleo.fieldStatus")}: *</option>
+                    {OFFER_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {statusLabel(s)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
+                    type="button"
+                    onClick={() => {
+                      setShowOfferForm((v) => !v);
+                      setEditingOffer(null);
+                    }}
+                  >
+                    + {t("empleo.add")}
+                  </button>
+                </div>
+              </div>
+
+              {showOfferForm && (
+                <form
+                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  onSubmit={submitOffer}
+                >
+                  <label className={labelCls}>
+                    {t("empleo.fieldTitle")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={oTitle}
+                      onChange={(e) => setOTitle(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldCompany")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={oCompany}
+                      onChange={(e) => setOCompany(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldLocation")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      value={oLocation}
+                      onChange={(e) => setOLocation(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldDate")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      type="date"
+                      value={oDate}
+                      onChange={(e) => setODate(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldStatus")}
+                    <select
+                      className={`${inputCls} mt-1`}
+                      value={oStatus}
+                      onChange={(e) => setOStatus(e.target.value)}
+                    >
+                      {OFFER_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {statusLabel(s)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldSource")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      list="src-list"
+                      value={oSource}
+                      onChange={(e) => setOSource(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldUrl")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      type="url"
+                      value={oUrl}
+                      onChange={(e) => setOUrl(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldFit")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      value={oFit}
+                      onChange={(e) => setOFit(e.target.value)}
+                    />
+                  </label>
+                  <label className={`${labelCls} sm:col-span-2`}>
+                    {t("empleo.fieldNotes")}
+                    <textarea
+                      className={`${inputCls} mt-1`}
+                      rows={2}
+                      value={oNotes}
+                      onChange={(e) => setONotes(e.target.value)}
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+                    <input
+                      checked={oRemote}
+                      type="checkbox"
+                      onChange={(e) => setORemote(e.target.checked)}
+                    />
+                    {t("empleo.fieldRemote")}
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      type="submit"
+                    >
+                      {editingOffer ? t("empleo.save") : t("empleo.add")}
+                    </button>
+                    <button
+                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setShowOfferForm(false);
+                        setEditingOffer(null);
+                      }}
+                    >
+                      {t("empleo.cancel")}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="mt-4 space-y-3">
+                {visibleOffers.length === 0 && (
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {t("empleo.emptyList")}
+                  </p>
+                )}
+                {visibleOffers.map((o) => (
+                  <article key={o.id} className="ds-card p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                        {o.title}
+                      </h3>
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          className="text-xs font-bold text-[var(--accent)] hover:underline"
+                          type="button"
+                          onClick={() => {
+                            setEditingOffer(o.id);
+                            setOTitle(o.title);
+                            setOCompany(o.company);
+                            setOLocation(o.location ?? "");
+                            setORemote(o.remote);
+                            setODate(o.published_date ?? "");
+                            setOStatus(o.status);
+                            setOSource(o.source ?? "");
+                            setOUrl(o.url ?? "");
+                            setOFit(o.fit ?? "");
+                            setONotes(o.notes);
+                            setShowOfferForm(true);
+                          }}
+                        >
+                          {t("empleo.edit")}
+                        </button>
+                        <button
+                          className="text-xs font-bold text-red-500 hover:underline"
+                          type="button"
+                          onClick={() =>
+                            void deleteOffer(o.id).then(() => void loadAll())
+                          }
+                        >
+                          {t("empleo.delete")}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
+                      {o.company}
+                      {o.location ? ` · ${o.location}` : ""}
+                      {o.remote ? " · Remoto" : ""} ·{" "}
+                      {fmtDate(o.published_date)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {statusBadge(o.status)}
+                      {sourceChip(o.source)}
+                    </div>
+                    {o.fit && (
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {o.fit}
+                      </p>
+                    )}
+                    {o.notes && (
+                      <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-secondary)]">
+                        {o.notes}
+                      </p>
+                    )}
+                    {o.url && (
+                      <a
+                        className="mt-2 inline-block break-all text-sm font-semibold text-[var(--accent)] hover:underline"
+                        href={o.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {o.url}
+                      </a>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Candidaturas */}
+            <section className="mt-12">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {sectionHead(t("empleo.applications"), visibleApps.length)}
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    className={`${inputCls} !w-auto !py-2`}
+                    value={appFilter}
+                    onChange={(e) => setAppFilter(e.target.value)}
+                  >
+                    <option value="">{t("empleo.fieldStatus")}: *</option>
+                    {APPLICATION_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {statusLabel(s)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
+                    type="button"
+                    onClick={() => {
+                      setShowAppForm((v) => !v);
+                      setEditingApp(null);
+                    }}
+                  >
+                    + {t("empleo.add")}
+                  </button>
+                </div>
+              </div>
+
+              {showAppForm && (
+                <form
+                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  onSubmit={submitApp}
+                >
+                  <label className={labelCls}>
+                    {t("empleo.fieldCompany")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={aCompany}
+                      onChange={(e) => setACompany(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldRole")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={aRole}
+                      onChange={(e) => setARole(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldAppliedAt")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      type="date"
+                      value={aDate}
+                      onChange={(e) => setADate(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldStatus")}
+                    <select
+                      className={`${inputCls} mt-1`}
+                      value={aStatus}
+                      onChange={(e) => setAStatus(e.target.value)}
+                    >
+                      {APPLICATION_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {statusLabel(s)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldSource")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      list="src-list"
+                      value={aSource}
+                      onChange={(e) => setASource(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldFollowUp")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      type="date"
+                      value={aFollow}
+                      onChange={(e) => setAFollow(e.target.value)}
+                    />
+                  </label>
+                  <label className={`${labelCls} sm:col-span-2`}>
+                    {t("empleo.fieldNotes")}
+                    <textarea
+                      className={`${inputCls} mt-1`}
+                      rows={2}
+                      value={aNotes}
+                      onChange={(e) => setANotes(e.target.value)}
+                    />
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      type="submit"
+                    >
+                      {editingApp ? t("empleo.save") : t("empleo.add")}
+                    </button>
+                    <button
+                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setShowAppForm(false);
+                        setEditingApp(null);
+                      }}
+                    >
+                      {t("empleo.cancel")}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="mt-4 space-y-3">
+                {visibleApps.length === 0 && (
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {t("empleo.emptyList")}
+                  </p>
+                )}
+                {visibleApps.map((a) => {
+                  const overdue =
+                    !!a.next_follow_up &&
+                    a.next_follow_up < todayISO() &&
+                    [
+                      "enviada",
+                      "sin_respuesta",
+                      "entrevista",
+                      "prueba",
+                      "oferta",
+                    ].includes(a.status);
+
+                  return (
+                    <article key={a.id} className="ds-card p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                          {a.role_title}{" "}
+                          <span className="font-bold text-[var(--text-secondary)]">
+                            @ {a.company}
+                          </span>
+                        </h3>
+                        <div className="flex shrink-0 gap-2">
+                          <button
+                            className="text-xs font-bold text-[var(--accent)] hover:underline"
+                            type="button"
+                            onClick={() => {
+                              setEditingApp(a.id);
+                              setACompany(a.company);
+                              setARole(a.role_title);
+                              setADate(a.applied_at ?? "");
+                              setAStatus(a.status);
+                              setASource(a.source ?? "");
+                              setAFollow(a.next_follow_up ?? "");
+                              setANotes(a.notes);
+                              setShowAppForm(true);
+                            }}
+                          >
+                            {t("empleo.edit")}
+                          </button>
+                          <button
+                            className="text-xs font-bold text-red-500 hover:underline"
+                            type="button"
+                            onClick={() =>
+                              void deleteApplication(a.id).then(
+                                () => void loadAll(),
+                              )
+                            }
+                          >
+                            {t("empleo.delete")}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {statusBadge(a.status)}
+                        {sourceChip(a.source)}
+                        <span className="ds-badge">
+                          {t("empleo.fieldAppliedAt")}: {fmtDate(a.applied_at)}
+                        </span>
+                        {a.next_follow_up && (
+                          <span
+                            className={`ds-badge ${overdue ? "!border-red-500 !text-red-500" : ""}`}
+                          >
+                            {t("empleo.fieldFollowUp")}:{" "}
+                            {fmtDate(a.next_follow_up)}
+                          </span>
+                        )}
+                      </div>
+                      {a.notes && (
+                        <p className="mt-2 whitespace-pre-line text-sm text-[var(--text-secondary)]">
+                          {a.notes}
+                        </p>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Reclutadores */}
+            <section className="mt-12">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {sectionHead(t("empleo.recruiters"), visibleRecs.length)}
+                <button
+                  className="ds-btn-primary px-4 py-2 text-sm font-semibold !rounded-full"
+                  type="button"
+                  onClick={() => {
+                    setShowRecForm((v) => !v);
+                    setEditingRec(null);
+                  }}
+                >
+                  + {t("empleo.add")}
+                </button>
+              </div>
+
+              {showRecForm && (
+                <form
+                  className="ds-card mt-4 grid gap-3 p-5 sm:grid-cols-2"
+                  onSubmit={submitRec}
+                >
+                  <label className={labelCls}>
+                    {t("empleo.fieldName")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={rName}
+                      onChange={(e) => setRName(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldCompany")}
+                    <input
+                      required
+                      className={`${inputCls} mt-1`}
+                      value={rCompany}
+                      onChange={(e) => setRCompany(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldDate")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      type="date"
+                      value={rDate}
+                      onChange={(e) => setRDate(e.target.value)}
+                    />
+                  </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldChannel")}
+                    <input
+                      className={`${inputCls} mt-1`}
+                      list="src-list"
+                      value={rChannel}
+                      onChange={(e) => setRChannel(e.target.value)}
+                    />
+                  </label>
+                  <label className={`${labelCls} sm:col-span-2`}>
+                    {t("empleo.fieldRequest")}
+                    <textarea
+                      className={`${inputCls} mt-1`}
+                      rows={2}
+                      value={rRequest}
+                      onChange={(e) => setRRequest(e.target.value)}
+                    />
+                  </label>
+                  <label className={`${labelCls} sm:col-span-2`}>
+                    {t("empleo.fieldNotes")}
+                    <textarea
+                      className={`${inputCls} mt-1`}
+                      rows={2}
+                      value={rNotes}
+                      onChange={(e) => setRNotes(e.target.value)}
+                    />
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
+                      type="submit"
+                    >
+                      {editingRec ? t("empleo.save") : t("empleo.add")}
+                    </button>
+                    <button
+                      className="text-sm font-semibold text-[var(--text-secondary)] hover:underline"
+                      type="button"
+                      onClick={() => {
+                        setShowRecForm(false);
+                        setEditingRec(null);
+                      }}
+                    >
+                      {t("empleo.cancel")}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="mt-4 space-y-3">
+                {visibleRecs.length === 0 && (
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {t("empleo.emptyList")}
+                  </p>
+                )}
+                {visibleRecs.map((r) => (
+                  <article key={r.id} className="ds-card p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 font-black text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                        {r.name}{" "}
+                        <span className="font-bold text-[var(--text-secondary)]">
+                          @ {r.company}
+                        </span>
+                      </h3>
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          className="text-xs font-bold text-[var(--accent)] hover:underline"
+                          type="button"
+                          onClick={() => {
+                            setEditingRec(r.id);
+                            setRName(r.name);
+                            setRCompany(r.company);
+                            setRDate(r.contacted_at ?? "");
+                            setRChannel(r.channel ?? "");
+                            setRRequest(r.request);
+                            setRNotes(r.notes);
+                            setShowRecForm(true);
+                          }}
+                        >
+                          {t("empleo.edit")}
+                        </button>
+                        <button
+                          className="text-xs font-bold text-red-500 hover:underline"
+                          type="button"
+                          onClick={() =>
+                            void deleteRecruiter(r.id).then(
+                              () => void loadAll(),
+                            )
+                          }
+                        >
+                          {t("empleo.delete")}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {sourceChip(r.channel)}
+                      <span className="ds-badge">
+                        {fmtDate(r.contacted_at)}
+                      </span>
+                    </div>
+                    {r.request && (
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {r.request}
+                      </p>
+                    )}
+                    {r.notes && (
+                      <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-secondary)]">
+                        {r.notes}
+                      </p>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <datalist id="src-list">
+              {SOURCE_SUGGESTIONS.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </>
+        )}
+      </div>
+    </DefaultLayout>
+  );
+}
