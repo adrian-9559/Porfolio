@@ -20,10 +20,7 @@ export const Navbar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const {
-    isAuthenticated: isLoggedIn,
-    loadingAuth: loading,
-  } = useAuth();
+  const { isAuthenticated: isLoggedIn, loadingAuth: loading } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);

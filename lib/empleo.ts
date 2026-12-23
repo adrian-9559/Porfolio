@@ -1,9 +1,25 @@
+export interface Aplicacion {
+  estado: string | null;
+  solicitadaEn: string | null;
+  resultado: string | null;
+}
+
 export interface JobOffer {
   id: string;
   title: string;
   company: string;
   location: string | null;
   remote: boolean;
+  modality: string | null;
+  salary: string | null;
+  technologies: string[];
+  languages: string[];
+  experience: string | null;
+  contract_type: string | null;
+  application_status: string | null;
+  application_requested_at: string | null;
+  application_result: string | null;
+  aplicacion: Aplicacion;
   published_date: string | null;
   status: "nueva" | "interesante" | "aplicada" | "descartada";
   source: string | null;
@@ -107,6 +123,14 @@ export const updateRecruiter = (id: string, input: Record<string, unknown>) =>
   patch(`/empleo/reclutadores/${id}`, input) as Promise<RecruiterContact>;
 export const deleteRecruiter = (id: string) =>
   del(`/empleo/reclutadores/${id}`);
+
+export const MODALITIES = ["remoto", "hibrido", "presencial"] as const;
+export const OFFER_APPLICATION_STATUSES = [
+  "pendiente",
+  "en_curso",
+  "aplicada",
+  "error",
+] as const;
 
 export const OFFER_STATUSES = [
   "nueva",

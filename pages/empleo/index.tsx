@@ -20,6 +20,7 @@ import {
   deleteApplication,
   deleteOffer,
   deleteRecruiter,
+  MODALITIES,
   fetchApplications,
   fetchOffers,
   fetchRecruiters,
@@ -83,7 +84,12 @@ export default function EmpleoPage() {
   const [oTitle, setOTitle] = useState("");
   const [oCompany, setOCompany] = useState("");
   const [oLocation, setOLocation] = useState("");
-  const [oRemote, setORemote] = useState(false);
+  const [oModality, setOModality] = useState("");
+  const [oSalary, setOSalary] = useState("");
+  const [oTechs, setOTechs] = useState("");
+  const [oLangs, setOLangs] = useState("");
+  const [oExperience, setOExperience] = useState("");
+  const [oContract, setOContract] = useState("");
   const [oDate, setODate] = useState("");
   const [oStatus, setOStatus] = useState<string>("nueva");
   const [oSource, setOSource] = useState("");
@@ -213,7 +219,19 @@ export default function EmpleoPage() {
         title: oTitle.trim(),
         company: oCompany.trim(),
         location: oLocation.trim(),
-        remote: oRemote,
+        remote: oModality === "remoto",
+        modality: oModality || undefined,
+        salary: oSalary.trim() || undefined,
+        technologies: oTechs
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean),
+        languages: oLangs
+          .split(",")
+          .map((v) => v.trim())
+          .filter(Boolean),
+        experience: oExperience.trim() || undefined,
+        contract_type: oContract.trim() || undefined,
         published_date: oDate,
         status: oStatus,
         source: oSource.trim(),
@@ -234,7 +252,12 @@ export default function EmpleoPage() {
       setOUrl("");
       setOFit("");
       setONotes("");
-      setORemote(false);
+      setOModality("");
+      setOSalary("");
+      setOTechs("");
+      setOLangs("");
+      setOExperience("");
+      setOContract("");
       setOStatus("nueva");
       setNotice(t("empleo.createdOk"));
       void loadAll();
@@ -554,14 +577,68 @@ export default function EmpleoPage() {
                       onChange={(e) => setONotes(e.target.value)}
                     />
                   </label>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
-                    <input
-                      checked={oRemote}
-                      type="checkbox"
-                      onChange={(e) => setORemote(e.target.checked)}
-                    />
-                    {t("empleo.fieldRemote")}
-                  </label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className={labelCls}>
+                      {t("empleo.modality")}
+                      <select
+                        className={`${inputCls} mt-1`}
+                        value={oModality}
+                        onChange={(e) => setOModality(e.target.value)}
+                      >
+                        <option value="">—</option>
+                        {MODALITIES.map((m) => (
+                          <option key={m} value={m}>
+                            {t(`empleo.modality_${m}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={labelCls}>
+                      {t("empleo.salary")}
+                      <input
+                        className={`${inputCls} mt-1`}
+                        placeholder="45–55k €"
+                        value={oSalary}
+                        onChange={(e) => setOSalary(e.target.value)}
+                      />
+                    </label>
+                    <label className={labelCls}>
+                      {t("empleo.technologies")}
+                      <input
+                        className={`${inputCls} mt-1`}
+                        placeholder="React, Node.js, PostgreSQL"
+                        value={oTechs}
+                        onChange={(e) => setOTechs(e.target.value)}
+                      />
+                    </label>
+                    <label className={labelCls}>
+                      {t("empleo.languages")}
+                      <input
+                        className={`${inputCls} mt-1`}
+                        placeholder="Español, Inglés B2"
+                        value={oLangs}
+                        onChange={(e) => setOLangs(e.target.value)}
+                      />
+                    </label>
+                    <label className={labelCls}>
+                      {t("empleo.experience")}
+                      <input
+                        className={`${inputCls} mt-1`}
+                        placeholder="3+ años"
+                        value={oExperience}
+                        onChange={(e) => setOExperience(e.target.value)}
+                      />
+                    </label>
+                    <label className={labelCls}>
+                      {t("empleo.contractType")}
+                      <input
+                        className={`${inputCls} mt-1`}
+                        placeholder="Indefinido"
+                        value={oContract}
+                        onChange={(e) => setOContract(e.target.value)}
+                      />
+                    </label>
+                  </div>
                   <div className="flex items-center gap-3">
                     <button
                       className="ds-btn-primary px-5 py-2.5 text-sm font-semibold !rounded-full"
@@ -604,9 +681,16 @@ export default function EmpleoPage() {
                             setOTitle(o.title);
                             setOCompany(o.company);
                             setOLocation(o.location ?? "");
-                            setORemote(o.remote);
+                            setOModality(
+                              o.modality ?? (o.remote ? "remoto" : ""),
+                            );
                             setODate(o.published_date ?? "");
                             setOStatus(o.status);
+                            setOSalary(o.salary ?? "");
+                            setOTechs((o.technologies ?? []).join(", "));
+                            setOLangs((o.languages ?? []).join(", "));
+                            setOExperience(o.experience ?? "");
+                            setOContract(o.contract_type ?? "");
                             setOSource(o.source ?? "");
                             setOUrl(o.url ?? "");
                             setOFit(o.fit ?? "");
@@ -630,8 +714,12 @@ export default function EmpleoPage() {
                     <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
                       {o.company}
                       {o.location ? ` · ${o.location}` : ""}
-                      {o.remote ? " · Remoto" : ""} ·{" "}
-                      {fmtDate(o.published_date)}
+                      {o.modality
+                        ? ` · ${t(`empleo.modality_${o.modality}`)}`
+                        : o.remote
+                          ? " · Remoto"
+                          : ""}{" "}
+                      · {fmtDate(o.published_date)}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {statusBadge(o.status)}
@@ -641,6 +729,62 @@ export default function EmpleoPage() {
                       <p className="mt-2 text-sm text-[var(--text-secondary)]">
                         {o.fit}
                       </p>
+                    )}
+                    {o.salary && (
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {t("empleo.salary")}: {o.salary}
+                      </p>
+                    )}
+                    {o.technologies?.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {o.technologies.map((tech) => (
+                          <span key={tech} className="ds-badge">
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {o.languages?.length > 0 && (
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        {t("empleo.languages")}: {o.languages.join(", ")}
+                      </p>
+                    )}
+                    {o.experience && (
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                        {t("empleo.experience")}: {o.experience}
+                      </p>
+                    )}
+                    {o.contract_type && (
+                      <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                        {t("empleo.contractType")}: {o.contract_type}
+                      </p>
+                    )}
+                    {o.application_status && (
+                      <p className="mt-2 text-xs font-bold text-[var(--text-secondary)]">
+                        {t(`empleo.app_${o.application_status}`)}
+                        {o.application_requested_at
+                          ? ` · ${t("empleo.appRequestedAt")} ${dateFmt.format(new Date(o.application_requested_at))}`
+                          : ""}
+                        {o.application_result
+                          ? ` — ${o.application_result}`
+                          : ""}
+                      </p>
+                    )}
+                    {!o.application_status && (
+                      <button
+                        className="ds-btn-primary mt-3 px-4 py-2 text-xs font-semibold !rounded-full"
+                        type="button"
+                        onClick={() =>
+                          void updateOffer(o.id, {
+                            application_status: "pendiente",
+                            application_requested_at: new Date().toISOString(),
+                          })
+                            .then(() => void loadAll())
+                            .catch(() => setFormError(t("empleo.errorLoad")))
+                        }
+                      >
+                        {t("empleo.applyForMe")}
+                      </button>
                     )}
                     {o.notes && (
                       <p className="mt-1 whitespace-pre-line text-sm text-[var(--text-secondary)]">
