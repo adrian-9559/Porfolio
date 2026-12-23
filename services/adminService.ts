@@ -10,7 +10,6 @@ export interface AdminStats {
   notificationsUnread: number;
   contactMessages: number;
   contactUnread: number;
-  agents: number;
   workflows: number;
   apiKeys: number;
 }
@@ -42,19 +41,6 @@ export interface AdminApiKey {
   key_prefix: string;
   is_active: boolean;
   last_used_at: string | null;
-  created_at: string;
-  profiles?: { full_name: string | null } | null;
-}
-
-export interface AdminAgent {
-  id: string;
-  user_id: string;
-  name: string;
-  description: string | null;
-  preset_type: string | null;
-  capabilities: string[];
-  memory_enabled: boolean;
-  is_public: boolean;
   created_at: string;
   profiles?: { full_name: string | null } | null;
 }
@@ -239,11 +225,6 @@ export const adminService = {
   deleteApiKey: (id: string) =>
     apiFetch<void>(`/admin/api-keys/${id}`, { method: "DELETE" }),
 
-  // Agents
-  listAgents: () => apiFetch<AdminAgent[]>("/api/admin/agents"),
-  deleteAgent: (id: string) =>
-    apiFetch<void>(`/admin/agents/${id}`, { method: "DELETE" }),
-
   // Workflows
   listWorkflows: () => apiFetch<AdminWorkflow[]>("/api/admin/workflows"),
   deleteWorkflow: (id: string) =>
@@ -312,12 +293,18 @@ export const adminService = {
     apiFetch<void>(`/api/admin/ideas/${id}`, { method: "DELETE" }),
 
   // Audit Logs
-  listAuditLogs: (params?: { limit?: number; offset?: number; action?: string }) => {
+  listAuditLogs: (params?: {
+    limit?: number;
+    offset?: number;
+    action?: string;
+  }) => {
     const searchParams = new URLSearchParams();
+
     if (params?.limit) searchParams.set("limit", String(params.limit));
     if (params?.offset) searchParams.set("offset", String(params.offset));
     if (params?.action) searchParams.set("action", params.action);
     const qs = searchParams.toString();
+
     return apiFetch<{ logs: AdminAuditLog[]; total: number }>(
       `/api/admin/audit-logs${qs ? `?${qs}` : ""}`,
     );

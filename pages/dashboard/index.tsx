@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 
 import DefaultLayout from "@/layouts/default";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useT } from "@/hooks/useT";
 import { UserDashboardHome } from "@/features/dashboard/components/UserDashboardHome";
 import { UserRepositoriesSection } from "@/features/dashboard/components/UserRepositoriesSection";
-import { UserAgentsSection } from "@/features/dashboard/components/UserAgentsSection";
 import { UserNotificationsSection } from "@/features/dashboard/components/UserNotificationsSection";
 import { UserTricountSection } from "@/features/dashboard/components/UserTricountSection";
 import { UserFriendsSection } from "@/features/dashboard/components/UserFriendsSection";
@@ -19,19 +19,19 @@ import { UserTablesSection } from "@/features/dashboard/components/UserTablesSec
 import {
   IconHome,
   IconGit,
-  IconBot,
   IconBell,
   IconMoney,
   IconUser,
   IconMenu,
+  IconBriefcase,
 } from "@/components/ui/Icons";
 
 type Section =
   | "home"
   | "repositories"
-  | "agents"
   | "notifications"
   | "tricount"
+  | "empleo"
   | "settings-profile"
   | "finances"
   | "friends"
@@ -43,9 +43,9 @@ type Section =
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   home: <IconHome />,
   repositories: <IconGit />,
-  agents: <IconBot />,
   notifications: <IconBell />,
   tricount: <IconMoney />,
+  empleo: <IconBriefcase />,
   "settings-profile": <IconUser />,
 };
 
@@ -60,11 +60,6 @@ function navItems(
       group: "herramientas",
     },
     {
-      id: "agents",
-      label: t("dashboard.sidebarAgents"),
-      group: "herramientas",
-    },
-    {
       id: "notifications",
       label: t("dashboard.sidebarNotifications"),
       group: "herramientas",
@@ -72,6 +67,11 @@ function navItems(
     {
       id: "tricount",
       label: t("dashboard.sidebarTricount"),
+      group: "herramientas",
+    },
+    {
+      id: "empleo",
+      label: t("dashboard.sidebarEmpleo"),
       group: "herramientas",
     },
     {
@@ -101,6 +101,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const q = router.query.section;
+
+    if (q === "empleo") {
+      void router.push("/empleo");
+
+      return;
+    }
 
     if (typeof q === "string" && NAV.some((n) => n.id === q)) {
       setSection(q as Section);
@@ -167,21 +173,35 @@ export default function DashboardPage() {
                     >
                       {g.label}
                     </p>
-                    {items.map((item) => (
-                      <button
-                        key={item.id}
-                        className={`ds-sidebar-item ${section === item.id ? "ds-sidebar-item-active" : ""}`}
-                        onClick={() => {
-                          setSection(item.id);
-                          setMobileOpen(false);
-                        }}
-                      >
-                        <span className="w-4 h-4 shrink-0">
-                          {SECTION_ICONS[item.id]}
-                        </span>
-                        {item.label}
-                      </button>
-                    ))}
+                    {items.map((item) =>
+                      item.id === "empleo" ? (
+                        <Link
+                          key={item.id}
+                          className="ds-sidebar-item no-underline"
+                          href="/empleo"
+                          onClick={() => setMobileOpen(false)}
+                        >
+                          <span className="w-4 h-4 shrink-0">
+                            {SECTION_ICONS[item.id]}
+                          </span>
+                          {item.label}
+                        </Link>
+                      ) : (
+                        <button
+                          key={item.id}
+                          className={`ds-sidebar-item ${section === item.id ? "ds-sidebar-item-active" : ""}`}
+                          onClick={() => {
+                            setSection(item.id);
+                            setMobileOpen(false);
+                          }}
+                        >
+                          <span className="w-4 h-4 shrink-0">
+                            {SECTION_ICONS[item.id]}
+                          </span>
+                          {item.label}
+                        </button>
+                      ),
+                    )}
                   </div>
                 );
               })}
@@ -191,10 +211,14 @@ export default function DashboardPage() {
           {/* Main content */}
           <div className="flex-1 min-w-0">
             {section === "home" && (
-              <UserDashboardHome onNavigate={setSection} />
+              <UserDashboardHome
+                onNavigate={(s) => {
+                  if (s === "empleo") void router.push("/empleo");
+                  else setSection(s);
+                }}
+              />
             )}
             {section === "repositories" && <UserRepositoriesSection />}
-            {section === "agents" && <UserAgentsSection />}
             {section === "notifications" && <UserNotificationsSection />}
             {section === "tricount" && <UserTricountSection />}
             {section === "friends" && <UserFriendsSection />}

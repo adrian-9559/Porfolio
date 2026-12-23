@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useT } from "@/hooks/useT";
 import { useAuth } from "@/hooks/useAuth";
 import { repositoryService } from "@/services/repositoryService";
-import { agentService } from "@/services/agentService";
 import {
   notificationService,
   AppNotification,
@@ -13,10 +12,10 @@ import { tricountService } from "@/services/tricountService";
 type Section =
   | "home"
   | "repositories"
-  | "agents"
   | "notifications"
   | "tricount"
   | "finances"
+  | "empleo"
   | "settings-profile";
 
 interface Props {
@@ -25,7 +24,6 @@ interface Props {
 
 interface Stats {
   repos: number;
-  agents: number;
   groups: number;
   unread: number;
 }
@@ -80,29 +78,6 @@ function quickAccessItems(t: (k: string) => string): {
       ),
     },
     {
-      id: "agents",
-      label: t("dashboard.quickAgents"),
-      desc: t("dashboard.quickAgentsDesc"),
-      color:
-        "from-violet-50 to-violet-100 dark:from-violet-950/20 dark:to-violet-900/20 border-violet-200 dark:border-violet-800/40",
-      icon: (
-        <svg
-          className="w-5 h-5 text-violet-600 dark:text-violet-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <rect height="13" rx="2" strokeWidth={1.5} width="20" x="2" y="6" />
-          <path
-            d="M8 14h.01M16 14h.01M12 3v3M9 11h6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.5}
-          />
-        </svg>
-      ),
-    },
-    {
       id: "tricount",
       label: t("dashboard.quickTricount"),
       desc: t("dashboard.quickTricountDesc"),
@@ -118,6 +93,29 @@ function quickAccessItems(t: (k: string) => string): {
           <rect height="14" rx="2" strokeWidth={1.5} width="22" x="1" y="6" />
           <path
             d="M1 10h22M7 15h.01M12 15h3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+          />
+        </svg>
+      ),
+    },
+    {
+      id: "empleo",
+      label: t("dashboard.sidebarEmpleo"),
+      desc: t("dashboard.quickEmpleoDesc"),
+      color:
+        "from-indigo-50 to-indigo-100 dark:from-indigo-950/20 dark:to-indigo-900/20 border-indigo-200 dark:border-indigo-800/40",
+      icon: (
+        <svg
+          className="w-5 h-5 text-indigo-600 dark:text-indigo-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <rect height="14" rx="2" strokeWidth={1.5} width="20" x="2" y="7" />
+          <path
+            d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth={1.5}
@@ -184,7 +182,6 @@ const TYPE_COLOR: Record<string, string> = {
   sistema: "bg-violet-500",
   system: "bg-violet-500",
   info: "bg-amber-500",
-  agente: "bg-violet-500",
   repositorio: "bg-blue-500",
   tricount: "bg-emerald-500",
 };
@@ -209,7 +206,6 @@ export function UserDashboardHome({ onNavigate }: Props) {
 
   const [stats, setStats] = useState<Stats>({
     repos: 0,
-    agents: 0,
     groups: 0,
     unread: 0,
   });
@@ -221,15 +217,13 @@ export function UserDashboardHome({ onNavigate }: Props) {
 
     Promise.allSettled([
       repositoryService.list(),
-      agentService.list(),
       tricountService.listGroups(),
       notificationService.getAll(),
-    ]).then(([repos, agents, groups, notifs]) => {
+    ]).then(([repos, groups, notifs]) => {
       if (cancelled) return;
 
       setStats({
         repos: repos.status === "fulfilled" ? repos.value.length : 0,
-        agents: agents.status === "fulfilled" ? agents.value.length : 0,
         groups: groups.status === "fulfilled" ? groups.value.length : 0,
         unread: notifs.status === "fulfilled" ? notifs.value.unread : 0,
       });
@@ -252,12 +246,6 @@ export function UserDashboardHome({ onNavigate }: Props) {
       value: stats.repos,
       sub: t("dashboard.reposConnected"),
       color: "text-blue-600 dark:text-blue-400",
-    },
-    {
-      label: t("dashboard.sidebarAgents"),
-      value: stats.agents,
-      sub: t("dashboard.agentsConfigured"),
-      color: "text-violet-600 dark:text-violet-400",
     },
     {
       label: t("dashboard.sidebarTricount"),
@@ -300,7 +288,7 @@ export function UserDashboardHome({ onNavigate }: Props) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {statCards.map((stat) => (
           <div
             key={stat.label}
