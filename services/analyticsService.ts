@@ -1,19 +1,19 @@
 import { apiFetch } from "./apiClient";
 
-interface AnalyticsStats {
+export interface AnalyticsStats {
   totalVisits: number;
   uniqueVisitors: number;
   todayVisits: number;
   avgDuration: number;
 }
 
-interface TrafficByPage {
+export interface TrafficByPage {
   path: string;
   visits: number;
   uniqueVisitors: number;
 }
 
-interface TrafficByDay {
+export interface TrafficByDay {
   date: string;
   visits: number;
 }
