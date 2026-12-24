@@ -126,9 +126,18 @@ export default function PublicacionesPage() {
           )}
 
           {!loading && error && (
-            <p className="ds-card p-6 text-center text-sm text-[var(--text-secondary)]">
-              {t("publications.errorLoad")}
-            </p>
+            <div className="ds-card space-y-4 p-6 text-center">
+              <p className="text-sm text-[var(--text-secondary)]">
+                {t("publications.errorLoad")}
+              </p>
+              <button
+                className="ds-btn-primary rounded-full px-5 py-2.5 text-sm font-bold"
+                type="button"
+                onClick={() => window.location.reload()}
+              >
+                {t("publications.retry")}
+              </button>
+            </div>
           )}
 
           {!loading && !error && visible.length === 0 && (
