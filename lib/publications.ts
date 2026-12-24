@@ -9,6 +9,9 @@ export interface Publication {
   title: string;
   body: string;
   excerpt: string;
+  title_en: string | null;
+  body_en: string | null;
+  excerpt_en: string | null;
   linkedin_url: string | null;
   image_url: string | null;
   image_srcset: string | null;
@@ -29,6 +32,9 @@ export interface PublicationInput {
   title: string;
   body: string;
   excerpt?: string;
+  title_en?: string;
+  body_en?: string;
+  excerpt_en?: string;
   linkedin_url?: string;
   image_url?: string;
   image_srcset?: string;
@@ -39,6 +45,20 @@ export interface PublicationInput {
   status?: "draft" | "published";
   pinned?: boolean;
   published_at?: string;
+}
+
+/** Textos visibles según idioma: EN si existe versión en inglés, si no ES. */
+export function localizedPublication(
+  post: Publication,
+  locale: string,
+): { title: string; body: string; excerpt: string } {
+  const en = locale === "en";
+
+  return {
+    title: en && post.title_en?.trim() ? post.title_en : post.title,
+    body: en && post.body_en?.trim() ? post.body_en : post.body,
+    excerpt: en && post.excerpt_en?.trim() ? post.excerpt_en : post.excerpt,
+  };
 }
 
 export interface PublicationDetail {

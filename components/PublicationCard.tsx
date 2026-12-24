@@ -1,8 +1,7 @@
 "use client";
-import type { Publication } from "@/lib/publications";
-
 import Link from "next/link";
 
+import { localizedPublication, type Publication } from "@/lib/publications";
 import { cleanPublicationText } from "@/components/publications/PublicationBody";
 import { useT } from "@/hooks/useT";
 
@@ -36,7 +35,8 @@ export default function PublicationCard({
   });
   const href = `/publicaciones/${post.slug}`;
   const featured = variant === "featured";
-  const excerpt = cleanPublicationText(post.excerpt);
+  const loc = localizedPublication(post, locale);
+  const excerpt = cleanPublicationText(loc.excerpt);
 
   const cover = post.image_url ? (
     <Link
@@ -44,7 +44,7 @@ export default function PublicationCard({
       href={href}
     >
       <img
-        alt={post.title}
+        alt={loc.title}
         className={
           featured
             ? "h-56 w-full object-cover md:h-full md:min-h-72"
@@ -62,10 +62,10 @@ export default function PublicationCard({
     </Link>
   ) : featured ? (
     <div className="shrink-0 md:w-2/5">
-      <CoverPlaceholder title={post.title} />
+      <CoverPlaceholder title={loc.title} />
     </div>
   ) : (
-    <CoverPlaceholder title={post.title} />
+    <CoverPlaceholder title={loc.title} />
   );
 
   return (
@@ -106,7 +106,7 @@ export default function PublicationCard({
             className="line-clamp-2 hover:text-[var(--accent)] no-underline"
             href={href}
           >
-            {post.title}
+            {loc.title}
           </Link>
         </h2>
 
