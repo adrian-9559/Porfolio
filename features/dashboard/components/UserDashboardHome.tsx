@@ -8,6 +8,12 @@ import {
   AppNotification,
 } from "@/services/notificationService";
 import { tricountService } from "@/services/tricountService";
+import {
+  analyticsService,
+  type AnalyticsStats,
+  type TrafficByDay,
+  type TrafficByPage,
+} from "@/services/analyticsService";
 
 type Section =
   | "home"
@@ -26,6 +32,15 @@ interface Stats {
   repos: number;
   groups: number;
   unread: number;
+}
+
+function formatDuration(ms: number): string {
+  if (!ms || ms < 1000) return "—";
+  const s = Math.floor(ms / 1000);
+
+  if (s < 60) return `${s}s`;
+
+  return `${Math.floor(s / 60)}m ${s % 60}s`;
 }
 
 function relTime(iso: string) {
@@ -188,7 +203,7 @@ const TYPE_COLOR: Record<string, string> = {
 
 export function UserDashboardHome({ onNavigate }: Props) {
   const { t } = useT();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const name =
     (user as any)?.profile?.full_name ||
     (user as any)?.email?.split("@")[0] ||
@@ -211,6 +226,12 @@ export function UserDashboardHome({ onNavigate }: Props) {
   });
   const [activity, setActivity] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [analytics, setAnalytics] = useState<{
+    stats: AnalyticsStats;
+    pages: TrafficByPage[];
+    byDay: TrafficByDay[];
+  } | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -239,6 +260,52 @@ export function UserDashboardHome({ onNavigate }: Props) {
       cancelled = true;
     };
   }, []);
+
+  // Visitas del portfolio: solo cuentas admin (los endpoints lo exigen)
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+
+    setAnalyticsLoading(true);
+    Promise.allSettled([
+      analyticsService.getStats(),
+      analyticsService.getTrafficByPage(),
+      analyticsService.getTrafficByDay(14),
+    ]).then(([statsRes, pagesRes, daysRes]) => {
+      if (cancelled) return;
+      if (statsRes.status === "fulfilled" && pagesRes.status === "fulfilled") {
+        setAnalytics({
+          stats: statsRes.value,
+          pages: pagesRes.value,
+          byDay: daysRes.status === "fulfilled" ? daysRes.value : [],
+        });
+      }
+      setAnalyticsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin]);
+
+  const cvViews =
+    analytics?.pages
+      .filter((p) => {
+        const path = p.path.toLowerCase();
+
+        return path === "/cv" || path.startsWith("/cv/");
+      })
+      .reduce((acc, p) => acc + p.visits, 0) ?? 0;
+  const cvShare =
+    analytics && analytics.stats.totalVisits > 0
+      ? Math.round((cvViews / analytics.stats.totalVisits) * 100)
+      : 0;
+  const maxDayVisits = analytics
+    ? Math.max(...analytics.byDay.map((d) => d.visits), 1)
+    : 1;
+  const maxPageVisits = analytics
+    ? Math.max(...analytics.pages.map((p) => p.visits), 1)
+    : 1;
 
   const statCards = [
     {
@@ -308,6 +375,151 @@ export function UserDashboardHome({ onNavigate }: Props) {
           </div>
         ))}
       </div>
+
+      {/* Visitas del portfolio (solo admin) */}
+      {isAdmin && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold text-[#1d1d1f] dark:text-white">
+              {t("dashboard.analyticsTitle")}
+            </h3>
+            <a
+              className="text-xs font-bold text-[var(--accent)] hover:underline no-underline"
+              href="/admin"
+            >
+              {t("dashboard.analyticsAdminLink")} →
+            </a>
+          </div>
+
+          {analyticsLoading && !analytics ? (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-24 animate-pulse rounded-2xl border border-black/8 bg-black/[0.03] dark:border-white/8 dark:bg-white/[0.04]"
+                />
+              ))}
+            </div>
+          ) : analytics ? (
+            <>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {[
+                  {
+                    label: t("admin.trafficTotalVisits"),
+                    value: analytics.stats.totalVisits,
+                    sub: `${t("admin.trafficAvgDuration")}: ${formatDuration(analytics.stats.avgDuration)}`,
+                  },
+                  {
+                    label: t("admin.trafficTodayVisits"),
+                    value: analytics.stats.todayVisits,
+                    sub: null,
+                  },
+                  {
+                    label: t("admin.trafficUniqueVisitors"),
+                    value: analytics.stats.uniqueVisitors,
+                    sub: null,
+                  },
+                  {
+                    label: t("dashboard.analyticsCv"),
+                    value: cvViews,
+                    sub: `${cvShare}% · /CV`,
+                  },
+                ].map((c) => (
+                  <div
+                    key={c.label}
+                    className="rounded-2xl border border-black/8 bg-white p-4 dark:border-white/8 dark:bg-[#111116]"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#aeaeb2] dark:text-[#636366]">
+                      {c.label}
+                    </p>
+                    <p className="mt-1 text-2xl font-black tabular-nums text-[#1d1d1f] dark:text-white">
+                      {c.value}
+                    </p>
+                    {c.sub && (
+                      <p className="mt-0.5 truncate text-xs text-[#aeaeb2] dark:text-[#636366]">
+                        {c.sub}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="rounded-2xl border border-black/8 bg-white p-4 dark:border-white/8 dark:bg-[#111116]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#aeaeb2] dark:text-[#636366]">
+                    {t("dashboard.analyticsLast14")}
+                  </p>
+                  <div className="mt-3 flex h-24 items-end gap-1">
+                    {analytics.byDay.map((d) => (
+                      <div
+                        key={d.date}
+                        className="flex-1 rounded-t-sm bg-[var(--accent)] transition-all duration-300"
+                        style={{
+                          height: `${Math.max((d.visits / maxDayVisits) * 100, d.visits > 0 ? 4 : 0)}%`,
+                        }}
+                        title={`${d.date}: ${d.visits} ${t("admin.visits")}`}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[10px] text-[#aeaeb2] dark:text-[#636366]">
+                    <span>{analytics.byDay[0]?.date}</span>
+                    <span>
+                      {analytics.byDay[analytics.byDay.length - 1]?.date}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-black/8 bg-white p-4 dark:border-white/8 dark:bg-[#111116]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#aeaeb2] dark:text-[#636366]">
+                    {t("admin.topPages")}
+                  </p>
+                  {analytics.pages.length === 0 ? (
+                    <p className="mt-3 text-sm text-[#aeaeb2] dark:text-[#636366]">
+                      {t("admin.trafficNoData")}
+                    </p>
+                  ) : (
+                    <ul className="mt-3 space-y-2.5">
+                      {analytics.pages.slice(0, 8).map((p) => {
+                        const isCv = p.path.toLowerCase().startsWith("/cv");
+
+                        return (
+                          <li key={p.path} className="flex items-center gap-3">
+                            <code className="min-w-0 flex-1 truncate rounded bg-black/[0.03] px-2 py-0.5 font-mono text-xs text-[#1d1d1f] dark:bg-white/[0.06] dark:text-white">
+                              {p.path}
+                            </code>
+                            {isCv && (
+                              <span className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                                CV
+                              </span>
+                            )}
+                            <span className="hidden h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08] sm:block">
+                              <span
+                                className="block h-full rounded-full bg-[var(--accent)]"
+                                style={{
+                                  width: `${(p.visits / maxPageVisits) * 100}%`,
+                                }}
+                              />
+                            </span>
+                            <span className="shrink-0 text-sm font-bold tabular-nums text-[#1d1d1f] dark:text-white">
+                              {p.visits}
+                            </span>
+                            {p.uniqueVisitors > 0 && (
+                              <span className="hidden shrink-0 text-xs tabular-nums text-[#aeaeb2] dark:text-[#636366] md:block">
+                                {p.uniqueVisitors}{" "}
+                                {t("admin.trafficUniqueVisitors").toLowerCase()}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
 
       {/* Quick access */}
       <div>
