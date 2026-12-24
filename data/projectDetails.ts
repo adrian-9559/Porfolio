@@ -39,6 +39,7 @@ export interface ProjectDetail {
   challengesEn?: ProjectChallenge[];
   lessonsEn?: string[];
   versionsEn?: Record<string, ProjectVersionEn>;
+  extraLinks?: { labelEs: string; labelEn: string; href: string }[];
 }
 
 const DETAILS_1: Record<string, ProjectDetail> = {
@@ -67,6 +68,7 @@ const DETAILS_1: Record<string, ProjectDetail> = {
       "Perfil de piloto con avatar generado o foto, nivel derivado de la puntuación, 8 temas neón personalizables e interfaz ES/EN/FR",
       "Logros con tiers en base de datos, ranking global con filtros por modo/métrica/periodo/alcance e historial de partidas paginado",
       "Páginas legales (Privacidad/Términos) en los tres idiomas",
+      "21 puntos en módulos de 42 reclamados (14 requeridos + bonus): frameworks front/back, WebSockets, interacción y gestión de usuarios, juego web y jugadores remotos como módulos major; ORM, gamificación, estadísticas/historial, espectador, idiomas, OAuth, sistema de diseño y búsqueda como minor",
     ],
     featuresEn: [
       "Arcade landing page with boot sequence; sign-in/register with email, Google OAuth, guest play and password recovery",
@@ -77,6 +79,7 @@ const DETAILS_1: Record<string, ProjectDetail> = {
       "Pilot profile with generated avatar or photo, score-derived level, 8 customizable neon themes and ES/EN/FR interface",
       "DB-backed tiered achievements, global ranking with mode/metric/period/scope filters and paginated match history",
       "Legal pages (Privacy/Terms) in all three languages",
+      "21 points in 42 modules claimed (14 required + bonus): front/back frameworks, WebSockets, user interaction and management, web game and remote players as major modules; ORM, gamification, statistics/history, spectator, languages, OAuth, design system and search as minor",
     ],
     architecture: [
       "Frontend Next.js 16 (App Router, SSR y Server Actions) con React 19, TypeScript y Tailwind CSS 4: el juego Unity 6000 WebGL va incrustado y web↔Unity hablan por un puente de eventos/SendMessage.",
@@ -84,6 +87,9 @@ const DETAILS_1: Record<string, ProjectDetail> = {
       "Datos en Supabase Postgres 17 gestionados con Drizzle ORM (migraciones tipadas) manteniendo Supabase Auth y RLS; en local (Docker) los datos viven en un Postgres 17 vanilla con un stub de auth mientras la autenticación sigue en Supabase Cloud.",
       "Seguridad por puente: el navegador nunca llama al backend (salvo el WebSocket); las rutas Next guardan la cookie httpOnly y adjuntan el Bearer, así ningún token toca el JS del cliente.",
       "Despliegue: Vercel (web) + Render (backend) + Supabase (auth y datos), con Docker y proxy HTTPS local para desarrollo.",
+      "Esquema de datos documentado tabla a tabla en `database/`: profiles, friendships, groups, group_members, messages, achievements, achievement_progress y matches, con columnas, claves, RLS, quién lee/escribe y los flujos entre tablas (auth y perfil, partidas→logros→ranking, carrera, chat y amistades) y las migraciones 0000–0006.",
+      "Estructura en meta-repo: el repo raíz orquesta los submódulos `frontend/` y `backend/` y comparte la carpeta `database/` (no es submódulo, por decisión documentada en `docs/ARQUITECTURA.md`). En local se levanta todo con Docker (recomendado) o sin él (backend en :3000 y frontend en :5500), con las variables de entorno en la raíz para Docker.",
+      "Reparto por módulos de 42 con responsable en el README del repo: frameworks (front: agarcia/idiaz-ca, back: adiescr), WebSockets (servidores adiescr, clientes agarcia/idiaz-ca), juego Unity (simgarci) y servidor de carreras (adiescr), entre otros; 21 puntos reclamados sobre 14 requeridos.",
     ],
     architectureEn: [
       "Next.js 16 frontend (App Router, SSR and Server Actions) with React 19, TypeScript and Tailwind CSS 4: the Unity 6000 WebGL game is embedded and web↔Unity talk over an events/SendMessage bridge.",
@@ -91,18 +97,23 @@ const DETAILS_1: Record<string, ProjectDetail> = {
       "Data in Supabase Postgres 17 managed with Drizzle ORM (typed migrations) while keeping Supabase Auth and RLS; locally (Docker) data lives in a vanilla Postgres 17 with an auth stub while authentication stays on Supabase Cloud.",
       "Bridge security: the browser never calls the backend (except the WebSocket); Next routes hold the httpOnly cookie and attach the Bearer token, so no token ever touches client JS.",
       "Deployment: Vercel (web) + Render (backend) + Supabase (auth and data), with Docker and a local HTTPS proxy for development.",
+      "Data schema documented table by table in `database/`: profiles, friendships, groups, group_members, messages, achievements, achievement_progress and matches, with columns, keys, RLS, who reads/writes and the flows between tables (auth and profile, matches→achievements→ranking, race, chat and friendships) and migrations 0000–0006.",
+      "Meta-repo structure: the root repo orchestrates the `frontend/` and `backend/` submodules and shares the `database/` folder (not a submodule, by the decision documented in `docs/ARQUITECTURA.md`). Locally everything runs with Docker (recommended) or without it (backend on :3000 and frontend on :5500), with environment variables at the root for Docker.",
+      "42 module ownership documented in the repo README: frameworks (front: agarcia/idiaz-ca, back: adiescr), WebSockets (servers adiescr, clients agarcia/idiaz-ca), Unity game (simgarci) and race server (adiescr), among others; 21 points claimed over 14 required.",
     ],
     decisions: [
       "Árbitro en servidor para RACE: semilla de terreno compartida, handshake ready/GO, veredictos de aterrizaje autoritativos y logros de carrera alimentados por el árbitro al cerrar la sala (ACH-010…013).",
       "Cookie httpOnly en el dominio web como puente de credenciales: el token nunca vive en JavaScript del navegador.",
       "Invitados con identidad efímera por pestaña (nada se guarda, y se les dice): un solo sistema de juego para cuentas e invitados en vez de dos paralelos.",
       "Drizzle sobre Supabase: esquema y migraciones tipados sin renunciar a Supabase Auth + RLS.",
+      "Meta-repo con submódulos por capa (frontend/backend) y `database/` compartida: cada subrepo evoluciona con su flujo feature → develop → main, y la carpeta de datos se versiona con el proyecto (decisión y costes evaluados en `docs/ARQUITECTURA.md`, operativa diaria en `docs/GUIA-EQUIPO.md`).",
     ],
     decisionsEn: [
       "Server referee for RACE: shared terrain seed, ready/GO handshake, authoritative landing verdicts and race achievements fed by the referee when the room closes (ACH-010…013).",
       "httpOnly cookie on the web domain as the credential bridge: the token never lives in browser JavaScript.",
       "Guests with an ephemeral per-tab identity (nothing is stored, and they are told so): one game system for accounts and guests instead of two parallel ones.",
       "Drizzle on Supabase: typed schema and migrations without giving up Supabase Auth + RLS.",
+      "Meta-repo with per-layer submodules (frontend/backend) and a shared `database/`: each sub-repo evolves on its feature → develop → main flow, and the data folder is versioned with the project (decision and costs evaluated in `docs/ARQUITECTURA.md`, daily operations in `docs/GUIA-EQUIPO.md`).",
     ],
     challenges: [
       {
@@ -125,6 +136,13 @@ const DETAILS_1: Record<string, ProjectDetail> = {
           "Permitir jugar sin cuenta sin crear un segundo camino de juego duplicado (partidas, logros, identidad).",
         resolution:
           "Identidad efímera por pestaña: los invitados juegan con las mismas reglas, nada se persiste y la UI lo comunica explícitamente.",
+      },
+      {
+        title: "Submódulos: que el equipo no se pierda entre repos",
+        problem:
+          "Con frontend y backend en submódulos, clonar, actualizar y mergear el trabajo de cuatro personas puede desincronizar los punteros entre repos.",
+        resolution:
+          "Modelo de ramas feature → develop → main por repo hijo, guía de equipo con la operativa diaria (actualizar, crear features, checklist de release) y carpeta `database/` compartida fuera de los submódulos.",
       },
     ],
     challengesEn: [
@@ -149,11 +167,40 @@ const DETAILS_1: Record<string, ProjectDetail> = {
         resolution:
           "Ephemeral per-tab identity: guests play under the same rules, nothing is persisted, and the UI states it explicitly.",
       },
+      {
+        title: "Submodules: keeping a team of four in sync",
+        problem:
+          "With frontend and backend as submodules, cloning, updating and merging four people's work can desync the pointers between repos.",
+        resolution:
+          "A feature → develop → main branch model per child repo, a team guide with daily operations (update, create features, release checklist) and the shared `database/` folder kept outside the submodules.",
+      },
     ],
     lessonsEn: [
       "A server referee is worth more than a thousand client validations: shared seed + authoritative verdicts make racing fair under latency and disconnects.",
       "The httpOnly cookie on the web domain is the most profitable security decision: the token never touches browser JavaScript.",
       "Guests are not a degenerate case: designing their ephemeral identity from the start avoided two parallel game systems.",
+    ],
+    extraLinks: [
+      {
+        labelEs: "Arquitectura de repositorios",
+        labelEn: "Repository architecture",
+        href: "https://github.com/adrian-9559/Transcendence/blob/main/docs/ARQUITECTURA.md",
+      },
+      {
+        labelEs: "Esquema y flujos de datos",
+        labelEn: "Data schema & flows",
+        href: "https://github.com/adrian-9559/Transcendence/tree/main/database",
+      },
+      {
+        labelEs: "Spec de diseño RACE",
+        labelEn: "RACE design spec",
+        href: "https://github.com/adrian-9559/Transcendence/blob/main/docs/specs/2026-12-17-race-multiplayer-design.md",
+      },
+      {
+        labelEs: "Guía de equipo (submódulos)",
+        labelEn: "Team guide (submodules)",
+        href: "https://github.com/adrian-9559/Transcendence/blob/main/docs/GUIA-EQUIPO.md",
+      },
     ],
     versionsEn: {
       "Fase 1": {
@@ -561,6 +608,7 @@ export interface LocalizedProject {
   architecture: string[];
   decisions: string[];
   challenges: ProjectChallenge[];
+  extraLinks: { label: string; href: string }[];
 }
 
 export function localizeProject(
@@ -603,5 +651,9 @@ export function localizeProject(
       en && detail?.challengesEn?.length
         ? detail.challengesEn
         : (detail?.challenges ?? []),
+    extraLinks: (detail?.extraLinks ?? []).map((l) => ({
+      label: en ? l.labelEn : l.labelEs,
+      href: l.href,
+    })),
   };
 }
