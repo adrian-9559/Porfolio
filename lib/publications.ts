@@ -75,18 +75,40 @@ interface ApiEnvelope<T> {
 }
 
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    ...init,
-  });
-  const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;
+  // GETs con un reintento: si el backend (Render free) estaba dormido, el
+  // primer intento puede agotar el timeout de la función BFF (502) mientras
+  // la instancia despierta; el segundo ya la encuentra caliente y va rápido.
+  const isGet = !init?.method || init.method === "GET";
+  const attempts = isGet ? 2 : 1;
+  let lastError: unknown;
 
-  if (!res.ok || !json?.success) {
-    throw new Error(json?.error ?? `HTTP ${res.status}`);
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(`/api${path}`, {
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        ...init,
+      });
+      const json = (await res
+        .json()
+        .catch(() => null)) as ApiEnvelope<T> | null;
+
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error ?? `HTTP ${res.status}`);
+      }
+
+      return json.data;
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts - 1) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
   }
 
-  return json.data;
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Error de red al cargar publicaciones");
 }
 
 export async function fetchPublications(opts?: {

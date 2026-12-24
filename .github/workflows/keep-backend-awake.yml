@@ -3,12 +3,13 @@ name: Keep backend awake
 # El backend de producción (Render, plan free) se duerme tras ~15 min sin
 # tráfico y tarda 30-50 s en despertar: la primera petición tras el reposo
 # moría por timeout en el BFF de Vercel (504 FUNCTION_INVOCATION_TIMEOUT).
-# Ping de salud cada 10 min para que la instancia no llegue a dormirse.
-# (Los schedules de GitHub solo corren desde la rama por defecto: main.)
+# Ping de salud cada 5 min para que la instancia no llegue a dormirse.
+# (Los schedules de GitHub solo corren desde la rama por defecto: main, y
+# a veces se pierden o retrasan: de ahí el margen sobre los 15 min de Render.)
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
