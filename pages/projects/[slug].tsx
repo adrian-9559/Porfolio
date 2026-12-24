@@ -459,6 +459,17 @@ export default function ProjectCasePage({
                     {t("sections.projects.githubLink")} ↗
                   </a>
                 )}
+                {loc.extraLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    className="ds-btn-secondary rounded-full px-5 py-2.5 text-xs font-bold no-underline"
+                    href={link.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
               </div>
             </section>
           </ScrollReveal>
