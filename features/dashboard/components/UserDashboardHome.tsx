@@ -488,7 +488,7 @@ export function UserDashboardHome({ onNavigate }: Props) {
                               {p.path}
                             </code>
                             {isCv && (
-                              <span className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                              <span className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-interactive)]">
                                 CV
                               </span>
                             )}

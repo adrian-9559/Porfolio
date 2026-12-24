@@ -67,7 +67,7 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
               aria-selected={isActive}
               className={`inline-flex shrink-0 flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all ${
                 isActive
-                  ? "border-transparent bg-[var(--accent)] text-white shadow-md"
+                  ? "border-transparent bg-[var(--accent)] text-[var(--text-interactive)] shadow-md"
                   : "border-[var(--border-default)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
               }`}
               id={`version-tab-${i}`}
