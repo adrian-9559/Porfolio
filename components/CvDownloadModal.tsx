@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 
 import { useT } from "@/hooks/useT";
+import { useCookieConsentStore } from "@/store/cookieConsentStore";
 
 export const CV_ES_URL = "/cv/Adrian_Escribano_CV.pdf";
 export const CV_EN_URL = "/cv/Adrian_Escribano_CV_EN.pdf";
@@ -14,7 +15,34 @@ export default function CvDownloadModal({
   onClose: () => void;
 }) {
   const { t } = useT();
+  const analyticsConsent = useCookieConsentStore((s) => s.analytics);
   const firstRef = useRef<HTMLAnchorElement | null>(null);
+
+  // Registra la descarga como visita a la ruta del PDF (solo con consentimiento)
+  const trackDownload = (href: string) => {
+    if (!analyticsConsent) return;
+    try {
+      const visitorId = localStorage.getItem("analytics_visitor_id");
+      const sessionId = sessionStorage.getItem("analytics_session_id");
+
+      if (!visitorId || !sessionId) return;
+      void fetch("/api/analytics/track", {
+        body: JSON.stringify({
+          visitor_id: visitorId,
+          session_id: sessionId,
+          page_path: href,
+          page_title: "CV PDF download",
+          referrer: document.referrer || undefined,
+          user_agent: navigator.userAgent,
+          language: navigator.language,
+        }),
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        method: "POST",
+      }).catch(() => undefined);
+    } catch {}
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -96,7 +124,10 @@ export default function CvDownloadModal({
               className="group flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-4 no-underline transition-colors hover:border-[var(--border-hover)]"
               download={opt.filename}
               href={opt.href}
-              onClick={onClose}
+              onClick={() => {
+                trackDownload(opt.href);
+                onClose();
+              }}
             >
               <span className="min-w-0">
                 <span className="block text-base font-bold text-[var(--text-primary)]">

@@ -2412,7 +2412,11 @@
 		"welcome": "Welcome back",
 		"greeting": "{greeting}",
 		"sidebarEmpleo": "Jobs",
-		"quickEmpleoDesc": "Offers, applications and recruiters"
+		"quickEmpleoDesc": "Offers, applications and recruiters",
+		"analyticsTitle": "Portfolio visits",
+		"analyticsCv": "CV views",
+		"analyticsLast14": "Last 14 days",
+		"analyticsAdminLink": "View traffic in the admin panel"
 	},
 	"errors": {
 		"forbidden": "Access denied",
