@@ -79,14 +79,14 @@ export default function VersionTabs({ versions, projectTitle }: Props) {
               <span className="text-sm font-black">{v.label}</span>
               {v.date && (
                 <span
-                  className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-white/75" : "text-[var(--text-muted)]"}`}
+                  className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-[var(--text-interactive)] opacity-75" : "text-[var(--text-muted)]"}`}
                 >
                   {v.date}
                 </span>
               )}
               {v.platform && (
                 <span
-                  className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-white/75" : "text-[var(--text-muted)]"}`}
+                  className={`mt-0.5 text-[11px] font-semibold ${isActive ? "text-[var(--text-interactive)] opacity-75" : "text-[var(--text-muted)]"}`}
                 >
                   {v.platform}
                 </span>
