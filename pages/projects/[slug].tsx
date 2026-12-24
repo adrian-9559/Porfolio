@@ -16,6 +16,7 @@ import {
   type ProjectMeta,
 } from "@/data/projects";
 import { useT } from "@/hooks/useT";
+import { localizeProject } from "@/data/projectDetails";
 
 interface Props {
   project: ProjectMeta;
@@ -28,12 +29,13 @@ export default function ProjectCasePage({
   prevProject,
   nextProject,
 }: Props) {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const loc = localizeProject(project, locale);
 
   return (
     <DefaultLayout>
       <Seo
-        description={project.tagline}
+        description={loc.tagline}
         title={`${project.title} — ${t("sections.projects.badge")}`}
       />
 
@@ -76,11 +78,11 @@ export default function ProjectCasePage({
               {project.title}
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">
-              {project.tagline}
+              {loc.tagline}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="rounded-full border border-[var(--border-hover)] bg-[var(--accent-light)] px-3 py-1 text-xs font-bold text-[var(--accent)]">
-                {t("projects.roleLabel")}: {project.role}
+                {t("projects.roleLabel")}: {loc.role}
               </span>
               {project.github && (
                 <a
@@ -152,7 +154,7 @@ export default function ProjectCasePage({
             >
               {t("projects.aboutTitle")}
             </h2>
-            {project.description.map((paragraph) => (
+            {loc.description.map((paragraph) => (
               <p
                 key={paragraph.slice(0, 32)}
                 className="max-w-3xl leading-relaxed text-[var(--text-secondary)]"
@@ -162,6 +164,171 @@ export default function ProjectCasePage({
             ))}
           </section>
         </ScrollReveal>
+
+        {/* Problema que resuelve */}
+        {loc.problem.length > 0 && (
+          <ScrollReveal>
+            <section
+              aria-label={t("projects.problemTitle")}
+              className="space-y-4"
+            >
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.problemTitle")}
+              </h2>
+              {loc.problem.map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 32)}
+                  className="max-w-3xl leading-relaxed text-[var(--text-secondary)]"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* Funcionalidades */}
+        {loc.features.length > 0 && (
+          <ScrollReveal>
+            <section
+              aria-label={t("projects.featuresTitle")}
+              className="space-y-4"
+            >
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.featuresTitle")}
+              </h2>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {loc.features.map((feature) => (
+                  <li
+                    key={feature.slice(0, 40)}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2.5}
+                      />
+                    </svg>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* Stack y arquitectura */}
+        {loc.architecture.length > 0 && (
+          <ScrollReveal>
+            <section
+              aria-label={t("projects.architectureTitle")}
+              className="space-y-4"
+            >
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.architectureTitle")}
+              </h2>
+              {loc.architecture.map((paragraph) => (
+                <p
+                  key={paragraph.slice(0, 32)}
+                  className="max-w-3xl leading-relaxed text-[var(--text-secondary)]"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* Mi rol y decisiones técnicas */}
+        {loc.decisions.length > 0 && (
+          <ScrollReveal>
+            <section
+              aria-label={t("projects.roleDecisionsTitle")}
+              className="space-y-4"
+            >
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.roleDecisionsTitle")}
+              </h2>
+              <p className="text-sm font-bold text-[var(--text-primary)]">
+                {t("projects.roleLabel")}: {loc.role}
+              </p>
+              <ul className="space-y-2.5">
+                {loc.decisions.map((decision) => (
+                  <li
+                    key={decision.slice(0, 40)}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]"
+                    />
+                    <span>{decision}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* Retos y cómo se resolvieron */}
+        {loc.challenges.length > 0 && (
+          <section
+            aria-label={t("projects.challengesTitle")}
+            className="space-y-5"
+          >
+            <ScrollReveal>
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.challengesTitle")}
+              </h2>
+            </ScrollReveal>
+            <div className="grid gap-4 md:grid-cols-2">
+              {loc.challenges.map((challenge, idx) => (
+                <ScrollReveal key={challenge.title} delay={(idx % 2) * 80}>
+                  <article className="ds-card h-full p-5">
+                    <h3 className="font-black text-[var(--text-primary)]">
+                      {challenge.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      <strong className="font-bold text-[var(--text-primary)]">
+                        {t("projects.challengeProblem")}:
+                      </strong>{" "}
+                      {challenge.problem}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      <strong className="font-bold text-[var(--text-primary)]">
+                        {t("projects.challengeResolution")}:
+                      </strong>{" "}
+                      {challenge.resolution}
+                    </p>
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Gallery */}
         {project.gallery.length > 0 && (
@@ -218,20 +385,17 @@ export default function ProjectCasePage({
             </div>
           </ScrollReveal>
           {project.versionTabs ? (
-            <VersionTabs
-              projectTitle={project.title}
-              versions={project.versions}
-            />
+            <VersionTabs projectTitle={project.title} versions={loc.versions} />
           ) : (
             <VersionTimeline
               projectTitle={project.title}
-              versions={project.versions}
+              versions={loc.versions}
             />
           )}
         </section>
 
         {/* Lessons */}
-        {project.lessons.length > 0 && (
+        {loc.lessons.length > 0 && (
           <ScrollReveal>
             <section
               aria-label={t("projects.lessonsTitle")}
@@ -244,7 +408,7 @@ export default function ProjectCasePage({
                 {t("projects.lessonsTitle")}
               </h2>
               <ul className="mt-3 space-y-2.5">
-                {project.lessons.map((lesson) => (
+                {loc.lessons.map((lesson) => (
                   <li
                     key={lesson.slice(0, 32)}
                     className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
@@ -257,6 +421,45 @@ export default function ProjectCasePage({
                   </li>
                 ))}
               </ul>
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* Enlaces */}
+        {(project.github || project.demo) && (
+          <ScrollReveal>
+            <section
+              aria-label={t("projects.linksTitle")}
+              className="space-y-4"
+            >
+              <h2
+                className="text-2xl font-black text-[var(--text-primary)]"
+                style={{ letterSpacing: "-0.03em" }}
+              >
+                {t("projects.linksTitle")}
+              </h2>
+              <div className="flex flex-wrap gap-3">
+                {project.demo && (
+                  <a
+                    className="ds-btn-primary rounded-full px-6 py-3 text-sm font-bold no-underline"
+                    href={project.demo}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {t("sections.projects.demoLink")} ↗
+                  </a>
+                )}
+                {project.github && (
+                  <a
+                    className="ds-btn-secondary rounded-full px-6 py-3 text-sm font-bold no-underline"
+                    href={project.github}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {t("sections.projects.githubLink")} ↗
+                  </a>
+                )}
+              </div>
             </section>
           </ScrollReveal>
         )}
