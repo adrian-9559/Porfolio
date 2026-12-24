@@ -3364,7 +3364,8 @@
 		"tagPage": "Posts tagged",
 		"guideLink": "Component guide for authors",
 		"sessionLabel": "Current session",
-		"noRoles": "no roles"
+		"noRoles": "no roles",
+		"retry": "Retry"
 	},
 	"empleo": {
 		"badge": "Jobs (private)",

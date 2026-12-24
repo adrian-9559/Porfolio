@@ -3364,7 +3364,8 @@
 		"tagPage": "Publicaciones con la etiqueta",
 		"guideLink": "Guía de componentes para autores",
 		"sessionLabel": "Sesión actual",
-		"noRoles": "sin roles"
+		"noRoles": "sin roles",
+		"retry": "Reintentar"
 	},
 	"empleo": {
 		"badge": "Empleo (privado)",
