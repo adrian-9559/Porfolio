@@ -2671,7 +2671,15 @@
 		"evolutionBadge": "From prototype to today",
 		"versionsDesc": "How each project was born and how it changed version by version: what was added, what was rewritten and why.",
 		"lessonsTitle": "What I learned",
-		"otherProjects": "Other projects"
+		"otherProjects": "Other projects",
+		"problemTitle": "The problem it solves",
+		"featuresTitle": "Features",
+		"architectureTitle": "Stack and architecture",
+		"roleDecisionsTitle": "My role and technical decisions",
+		"challengesTitle": "Challenges and how they were solved",
+		"challengeProblem": "Problem",
+		"challengeResolution": "Resolution",
+		"linksTitle": "Links"
 	},
 	"meta": {
 		"about": {

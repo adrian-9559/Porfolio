@@ -436,7 +436,7 @@ function RepoDashboard({
   const tabCls = (id: DashTab) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition-all ${
       tab === id
-        ? "bg-[var(--accent)] text-white shadow-sm"
+        ? "bg-[var(--accent)] text-[var(--text-interactive)] shadow-sm"
         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
     }`;
   const panelCls =
@@ -847,7 +847,7 @@ function RepoDashboard({
                           minHeight: d.count > 0 ? 2 : 0,
                         }}
                       />
-                      <div className="absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-[var(--accent)] px-2 py-1 text-[10px] font-bold text-white group-hover:block">
+                      <div className="absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-[var(--accent)] px-2 py-1 text-[10px] font-bold text-[var(--text-interactive)] group-hover:block">
                         {d.date}: {d.count}
                       </div>
                     </div>

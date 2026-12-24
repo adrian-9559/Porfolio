@@ -959,8 +959,8 @@ export const projects: ProjectMeta[] = [
     title: "CodeXplore",
     tagline: "Plataforma educativa para aprender programación",
     description: [
-      "Plataforma educativa para aprender programación con cursos interactivos y seguimiento de progreso: rutas ordenadas, práctica guiada y feedback inmediato en cada paso.",
-      "Construida con Next.js y TypeScript, con Tailwind y HeroUI para una interfaz consistente y rápida tanto en escritorio como en móvil.",
+      "Plataforma educativa para aprender a programar a tu ritmo: catálogo de cursos por áreas (lenguajes de programación, conceptos básicos, sistemas operativos, redes, seguridad, C, JavaScript, TypeScript, Java, PHP, HTML/CSS, frontend, backend y bases de datos) con la descripción de qué se aprende en cada curso.",
+      "Estado actual (primeros pasos, oct 2025): publicada el área de Lenguajes —introducción, tipos, actualidad, futuro y tabla comparativa—, la página «¿Qué lenguaje aprender?» para orientarte si empiezas de cero, blog y about. El resto del catálogo está diseñado y deshabilitado hasta estar terminado. Construida con Next.js 15 + HeroUI 2 y Tailwind CSS 4.",
     ],
     role: "Autor",
     yearLabel: "Next.js",
@@ -977,18 +977,19 @@ export const projects: ProjectMeta[] = [
     versions: [
       {
         label: "v1",
-        title: "Cursos interactivos con progreso",
+        title: "Primeros pasos: portada y área de Lenguajes",
         motivation:
-          "Aprender programando, no mirando: cada lección termina tocando código y queda registrada.",
+          "Empezar la plataforma por la estructura: una portada que presenta el catálogo, la primera área completa (Lenguajes) y una página de ayuda para elegir el primer lenguaje.",
         changes: [
-          "Cursos interactivos paso a paso",
-          "Seguimiento de progreso del alumno",
-          "UI con Tailwind + HeroUI sobre Next.js",
+          "Portada con héroe, características y sección de lenguajes",
+          "Área de Lenguajes publicada: introducción, tipos, actualidad, futuro y tabla comparativa",
+          "Catálogo de cursos por áreas con el resto planificado y deshabilitado (`enable: false`)",
+          "Página «¿Qué lenguaje aprender?», blog y about, con tema claro/oscuro",
         ],
       },
     ],
     lessons: [
-      "El seguimiento visible (progreso por lección) es el motivador más barato y efectivo en educación.",
+      "Publicar primero un área completa (Lenguajes) con el resto del catálogo deshabilitado permite validar la estructura sin dispersarse en veinte cursos a medias.",
     ],
   },
   {
