@@ -93,6 +93,21 @@ const API_FIELDS: {
     desc: "Resumen para tarjetas, SEO y Open Graph. Si se omite, se genera del cuerpo.",
   },
   {
+    name: "title_en",
+    type: "string ≤200",
+    desc: "Titular en inglés. Si falta, la web en inglés muestra el español.",
+  },
+  {
+    name: "body_en",
+    type: "string ≤60.000",
+    desc: "Cuerpo en inglés, misma sintaxis de componentes que body.",
+  },
+  {
+    name: "excerpt_en",
+    type: "string ≤400",
+    desc: "Resumen en inglés; si falta y hay body_en, se genera de él.",
+  },
+  {
     name: "image_url",
     type: "URL",
     desc: "Portada: se muestra en tarjetas, home y cabecera del artículo.",
@@ -304,6 +319,15 @@ export default function GuiaPublicacionesPage() {
           <div className="mt-4">
             <CodeBlock code={API_EXAMPLE} title="POST /api/publications" />
           </div>
+          <p className="mt-4 leading-relaxed text-[var(--text-secondary)]">
+            <strong className="text-[var(--text-primary)]">Bilingüe:</strong>{" "}
+            rellena <code className="font-mono">title_en</code>,{" "}
+            <code className="font-mono">body_en</code> y{" "}
+            <code className="font-mono">excerpt_en</code> con la versión en
+            inglés (misma sintaxis de componentes). La web en inglés muestra esa
+            versión; lo que dejes vacío cae a la española. En la consola tienes
+            una sección «Versión en inglés» con los tres campos.
+          </p>
           <FieldTable rows={API_FIELDS} />
           <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
             Endpoints: <code className="font-mono">POST /publications</code>,{" "}

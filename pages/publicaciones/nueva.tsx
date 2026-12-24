@@ -46,6 +46,9 @@ export default function NuevaPublicacionPage() {
   const slugTouched = useRef(false);
   const [excerpt, setExcerpt] = useState("");
   const [body, setBody] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [excerptEn, setExcerptEn] = useState("");
+  const [bodyEn, setBodyEn] = useState("");
   const [link, setLink] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [imageSrcset, setImageSrcset] = useState("");
@@ -133,6 +136,9 @@ export default function NuevaPublicacionPage() {
     slugTouched.current = false;
     setExcerpt("");
     setBody("");
+    setTitleEn("");
+    setExcerptEn("");
+    setBodyEn("");
     setLink("");
     setImageUrl("");
     setImageSrcset("");
@@ -156,6 +162,9 @@ export default function NuevaPublicacionPage() {
     slugTouched.current = true;
     setExcerpt(post.excerpt ?? "");
     setBody(post.body);
+    setTitleEn(post.title_en ?? "");
+    setExcerptEn(post.excerpt_en ?? "");
+    setBodyEn(post.body_en ?? "");
     setLink(post.linkedin_url ?? "");
     setImageUrl(post.image_url ?? "");
     setImageSrcset(post.image_srcset ?? "");
@@ -199,6 +208,9 @@ export default function NuevaPublicacionPage() {
       title: title.trim(),
       body: body.trim(),
       excerpt: excerpt.trim() || undefined,
+      title_en: titleEn.trim() || undefined,
+      body_en: bodyEn.trim() || undefined,
+      excerpt_en: excerptEn.trim() || undefined,
       linkedin_url: link.trim() || undefined,
       image_url: imageUrl.trim() || undefined,
       image_srcset: imageSrcset.trim() || undefined,
@@ -431,6 +443,44 @@ export default function NuevaPublicacionPage() {
                   {t("publications.bodyHint")}
                 </span>
               </label>
+
+              <div className="space-y-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+                <p className="text-sm font-black text-[var(--text-primary)]">
+                  {t("publications.enSection")}
+                </p>
+                <label className={labelCls}>
+                  {t("publications.titleEnLabel")}
+                  <input
+                    className={`${inputCls} mt-1.5`}
+                    maxLength={200}
+                    value={titleEn}
+                    onChange={(e) => setTitleEn(e.target.value)}
+                  />
+                </label>
+                <label className={labelCls}>
+                  {t("publications.excerptEnLabel")}
+                  <textarea
+                    className={`${inputCls} mt-1.5`}
+                    maxLength={400}
+                    rows={2}
+                    value={excerptEn}
+                    onChange={(e) => setExcerptEn(e.target.value)}
+                  />
+                </label>
+                <label className={labelCls}>
+                  {t("publications.bodyEnLabel")}
+                  <textarea
+                    className={`${inputCls} mt-1.5 font-mono text-xs`}
+                    maxLength={60000}
+                    rows={10}
+                    value={bodyEn}
+                    onChange={(e) => setBodyEn(e.target.value)}
+                  />
+                  <span className="mt-1 block font-normal normal-case tracking-normal text-[var(--text-muted)]">
+                    {t("publications.bodyEnHint")}
+                  </span>
+                </label>
+              </div>
 
               <label className={labelCls}>
                 {t("publications.linkLabel")}

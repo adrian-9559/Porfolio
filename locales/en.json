@@ -3369,7 +3369,12 @@
 		"guideLink": "Component guide for authors",
 		"sessionLabel": "Current session",
 		"noRoles": "no roles",
-		"retry": "Retry"
+		"retry": "Retry",
+		"enSection": "English version (optional)",
+		"titleEnLabel": "Title in English",
+		"excerptEnLabel": "Excerpt in English (optional)",
+		"bodyEnLabel": "Body in English",
+		"bodyEnHint": "Visitors with the site in English will see this version; if empty, they see the Spanish one. Same component syntax applies."
 	},
 	"empleo": {
 		"badge": "Jobs (private)",

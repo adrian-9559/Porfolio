@@ -8,6 +8,7 @@ import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import {
   fetchPublicationBySlug,
+  localizedPublication,
   registerView,
   type PublicationDetail,
 } from "@/lib/publications";
@@ -53,6 +54,8 @@ export default function PublicacionPage() {
   }, [slug]);
 
   const post = detail?.publication ?? null;
+  const loc = post ? localizedPublication(post, locale) : null;
+  const lead = loc ? cleanPublicationText(loc.excerpt) : "";
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
     day: "numeric",
     month: "short",
@@ -69,8 +72,8 @@ export default function PublicacionPage() {
     ? {
         "@context": "https://schema.org",
         "@type": "Article",
-        headline: post.title,
-        description: post.excerpt,
+        headline: loc?.title,
+        description: loc?.excerpt,
         image: post.image_url ?? undefined,
         datePublished: post.published_at,
         dateModified: post.updated_at,
@@ -90,11 +93,11 @@ export default function PublicacionPage() {
         canonical={
           post ? `${siteConfig.url}/publicaciones/${post.slug}` : undefined
         }
-        description={post?.excerpt ?? t("publications.subtitle")}
+        description={loc?.excerpt ?? t("publications.subtitle")}
         jsonLd={jsonLd}
         ogImage={post?.image_url ?? undefined}
         ogType="article"
-        title={post?.title ?? t("publications.badge")}
+        title={loc?.title ?? t("publications.badge")}
       />
       <div className="mx-auto w-full max-w-4xl px-4 py-14 md:py-20">
         {loading && (
@@ -149,12 +152,12 @@ export default function PublicacionPage() {
                 className="mt-6 text-3xl font-black leading-tight text-[var(--text-primary)] md:text-5xl"
                 style={{ letterSpacing: "-0.03em" }}
               >
-                {post.title}
+                {loc?.title}
               </h1>
 
-              {cleanPublicationText(post.excerpt) && (
+              {lead && (
                 <p className="mt-4 text-lg leading-relaxed text-[var(--text-secondary)]">
-                  {cleanPublicationText(post.excerpt)}
+                  {lead}
                 </p>
               )}
               {updated && (
@@ -190,7 +193,7 @@ export default function PublicacionPage() {
               {post.image_url && (
                 <figure className="mt-8">
                   <img
-                    alt={post.title}
+                    alt={loc?.title}
                     className="aspect-[21/9] w-full rounded-3xl border border-[var(--border-default)] object-cover"
                     sizes="(max-width: 768px) 100vw, 896px"
                     src={post.image_url}
@@ -202,7 +205,7 @@ export default function PublicacionPage() {
 
             <ScrollReveal delay={100}>
               <div className="mt-8">
-                <PublicationBody body={post.body} />
+                <PublicationBody body={loc?.body ?? post.body} />
               </div>
             </ScrollReveal>
 
