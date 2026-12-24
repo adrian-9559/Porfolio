@@ -701,7 +701,7 @@ export default function NuevaPublicacionPage() {
                         </span>
                       )}
                       {post.pinned && (
-                        <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                        <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-interactive)]">
                           {t("publications.pinned")}
                         </span>
                       )}

@@ -52,7 +52,7 @@ export default function PublicacionesPage() {
   const chipCls = (active: boolean) =>
     `rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors no-underline ${
       active
-        ? "bg-[var(--accent)] text-white"
+        ? "bg-[var(--accent)] text-[var(--text-interactive)]"
         : "border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
     }`;
 

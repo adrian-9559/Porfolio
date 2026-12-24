@@ -332,7 +332,7 @@ export default function DocPage({
                       aria-current={isCurrent ? "page" : undefined}
                       className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-semibold transition-all ${
                         isCurrent
-                          ? "border-transparent bg-[var(--accent)] text-white shadow-sm"
+                          ? "border-transparent bg-[var(--accent)] text-[var(--text-interactive)] shadow-sm"
                           : "border-[var(--border-default)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
                       }`}
                       href={`/docs/${step.slug}`}

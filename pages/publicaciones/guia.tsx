@@ -251,7 +251,7 @@ function FieldTable({
               <td className="px-4 py-2.5 font-mono text-[13px] font-semibold text-[var(--text-primary)]">
                 {r.name}
                 {r.required && (
-                  <span className="ml-1.5 rounded-full bg-[var(--accent)] px-1.5 py-0.5 font-sans text-[10px] font-bold text-white">
+                  <span className="ml-1.5 rounded-full bg-[var(--accent)] px-1.5 py-0.5 font-sans text-[10px] font-bold text-[var(--text-interactive)]">
                     req.
                   </span>
                 )}

@@ -234,7 +234,7 @@ export default function ToolsPage() {
   const sideItemClass = (isActive: boolean) =>
     `flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-all duration-200 ${
       isActive
-        ? "bg-[var(--accent)] text-white shadow-sm"
+        ? "bg-[var(--accent)] text-[var(--text-interactive)] shadow-sm"
         : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
     }`;
   const sideCountClass = (isActive: boolean) =>
