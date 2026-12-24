@@ -3369,7 +3369,12 @@
 		"guideLink": "Guía de componentes para autores",
 		"sessionLabel": "Sesión actual",
 		"noRoles": "sin roles",
-		"retry": "Reintentar"
+		"retry": "Reintentar",
+		"enSection": "Versión en inglés (opcional)",
+		"titleEnLabel": "Título en inglés",
+		"excerptEnLabel": "Resumen en inglés (opcional)",
+		"bodyEnLabel": "Cuerpo en inglés",
+		"bodyEnHint": "Los visitantes con la web en inglés verán esta versión; si está vacía, verán la española. Admite la misma sintaxis de componentes."
 	},
 	"empleo": {
 		"badge": "Empleo (privado)",
