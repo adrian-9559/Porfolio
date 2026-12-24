@@ -81,28 +81,43 @@ function parseTagAt(input: string, start: number): TagParse | null {
   const selfClosing = /\/\s*$/.test(attrsRaw);
   const props = parseAttrs(attrsRaw.replace(/\/\s*$/, ""));
 
-  // Gallery estilo JSX: images={{src:"…",alt:"…"}} puede llevar espacios;
-  // el parser genérico cortaría el valor. Se extrae el bloque balanceado.
+  // Gallery estilo JSX: images={{src:"…"}} o images=[{src:"…"},…] puede
+  // llevar espacios y URLs con "/"; el parser genérico cortaría el valor.
+  // Se extrae el bloque completo respetando comillas y anidamiento.
   const imgIdx = m[2].indexOf("images=");
 
   if (imgIdx !== -1) {
     const braceStart = m[2].indexOf("{", imgIdx);
+    const bracketStart = m[2].indexOf("[", imgIdx);
+    const isArray =
+      bracketStart !== -1 && (braceStart === -1 || bracketStart < braceStart);
+    const start = isArray ? bracketStart : braceStart;
 
-    if (braceStart !== -1) {
-      let depth = 0;
+    if (start !== -1) {
+      let braceDepth = 0;
+      let bracketDepth = 0;
       let inQuote = false;
 
-      for (let j = braceStart; j < m[2].length; j++) {
+      for (let j = start; j < m[2].length; j++) {
         const ch = m[2][j];
 
         if (ch === '"') inQuote = !inQuote;
-        if (!inQuote && ch === "{") depth += 1;
-        if (!inQuote && ch === "}") {
-          depth -= 1;
-          if (depth === 0) {
-            props.images = m[2].slice(braceStart, j + 1);
+        if (inQuote) continue;
+        if (ch === "{") braceDepth += 1;
+        if (ch === "}") braceDepth -= 1;
+        if (ch === "[") bracketDepth += 1;
+        if (ch === "]") {
+          bracketDepth -= 1;
+          if (isArray && bracketDepth === 0) {
+            const firstBrace = m[2].indexOf("{", imgIdx);
+
+            props.images = m[2].slice(firstBrace, j + 1);
             break;
           }
+        }
+        if (!isArray && braceDepth === 0 && ch === "}") {
+          props.images = m[2].slice(braceStart, j + 1);
+          break;
         }
       }
     }
@@ -314,7 +329,7 @@ function parseGalleryProp(
 
   while ((m = re.exec(raw))) {
     const obj: Record<string, string> = {};
-    const kv = /(\w+)\s*:\s*"([^"]*)"/g;
+    const kv = /"?(\w+)"?\s*:\s*"([^"]*)"/g;
     let q: RegExpExecArray | null;
 
     while ((q = kv.exec(m[1]))) obj[q[1]] = q[2];
@@ -530,9 +545,9 @@ function renderComponent(
               <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
                 {strProp(s.props, "label")}
               </p>
-              {strProp(s.props, "sub") && (
+              {strProp(s.props, "sub", strProp(s.props, "hint")) && (
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  {strProp(s.props, "sub")}
+                  {strProp(s.props, "sub", strProp(s.props, "hint"))}
                 </p>
               )}
             </div>
