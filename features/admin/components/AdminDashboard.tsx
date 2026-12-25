@@ -21,6 +21,8 @@ import {
 } from "@/services/adminService";
 import { analyticsService } from "@/services/analyticsService";
 import { userService } from "@/services/userService";
+import { roleService, type RoleStat } from "@/services/roleService";
+import { allContent } from "@/lib/blog/registry";
 import {
   fetchApplications,
   fetchOffers,
@@ -169,6 +171,7 @@ export function AdminDashboard({
     byStatus: Record<string, number>;
   } | null>(null);
 
+  const [rolesStats, setRolesStats] = useState<RoleStat[] | null>(null);
   const [empleoOffers, setEmpleoOffers] = useState<JobOffer[] | null>(null);
   const [empleoApps, setEmpleoApps] = useState<JobApplication[] | null>(null);
   const [empleoError, setEmpleoError] = useState(false);
@@ -214,6 +217,10 @@ export function AdminDashboard({
       adminService
         .getIdeaStats()
         .then(setIdeaStats)
+        .catch(() => {}),
+      roleService
+        .stats()
+        .then(setRolesStats)
         .catch(() => {}),
       fetchOffers()
         .then(setEmpleoOffers)
@@ -364,6 +371,18 @@ export function AdminDashboard({
       count: empleoPendingApps,
       section: "empleo",
     });
+  const overdueFollowUps = (empleoApps ?? []).filter(
+    (a) =>
+      a.next_follow_up &&
+      a.next_follow_up < new Date().toISOString().slice(0, 10),
+  ).length;
+
+  if (overdueFollowUps > 0)
+    attentionItems.push({
+      label: t("admin.empleoUpcoming"),
+      count: overdueFollowUps,
+      section: "empleo",
+    });
   if (traffic60 && total30 === 0)
     attentionItems.push({
       label: t("admin.attentionTraffic"),
@@ -460,7 +479,7 @@ export function AdminDashboard({
             <div className="flex flex-wrap gap-2">
               {attentionItems.map((item) => (
                 <button
-                  key={item.section}
+                  key={`${item.section}-${item.label}`}
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
                   type="button"
                   onClick={() => onNavigate(item.section)}
@@ -551,7 +570,7 @@ export function AdminDashboard({
                 </button>
               ) : undefined
             }
-            title={`${t("admin.trafficChart")} · ${t("admin.visits30d")}`}
+            title={t("admin.trafficChart")}
           >
             <AdminBarChart data={trafficLast30} height={240} />
             <p className="mt-2 text-[11px] text-[var(--text-muted)]">
@@ -661,6 +680,91 @@ export function AdminDashboard({
           ) : (
             <AdminLoadingSkeleton rows={3} />
           )}
+        </AdminPanel>
+      </div>
+
+      {/* Roles + Contenido */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <AdminPanel
+          actions={
+            <button
+              className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+              type="button"
+              onClick={() => onNavigate("roles")}
+            >
+              {t("admin.viewSection")}
+            </button>
+          }
+          title={t("admin.roles")}
+        >
+          {rolesStats ? (
+            <div className="space-y-2">
+              {rolesStats.map((r) => {
+                const max = Math.max(...rolesStats.map((x) => x.userCount), 1);
+
+                return (
+                  <div key={r.id} className="flex items-center gap-3">
+                    <span className="w-24 shrink-0 truncate text-[11px] text-[var(--text-muted)]">
+                      {r.name}
+                    </span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-hover)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+                        style={{
+                          width: `${Math.round((r.userCount / max) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="w-8 shrink-0 text-right text-[11px] font-medium tabular-nums text-[var(--text-primary)]">
+                      {r.userCount}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <AdminLoadingSkeleton rows={3} />
+          )}
+        </AdminPanel>
+        <AdminPanel
+          actions={
+            <button
+              className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+              type="button"
+              onClick={() => onNavigate("blog")}
+            >
+              {t("admin.viewSection")}
+            </button>
+          }
+          title={t("admin.areaContent")}
+        >
+          <div className="space-y-1.5">
+            {(
+              [
+                ["article", t("admin.articles")],
+                ["tutorial", t("admin.tutorials")],
+                ["tool", t("admin.tools")],
+              ] as const
+            ).map(([type, label]) => (
+              <div
+                key={type}
+                className="flex items-center justify-between text-[12px]"
+              >
+                <span className="text-[var(--text-muted)]">{label}</span>
+                <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                  {allContent.filter((c) => c.type === type).length}
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between border-t border-[var(--border-default)] pt-1.5 text-[12px]">
+              <span className="font-medium text-[var(--text-secondary)]">
+                {t("admin.entries")}
+              </span>
+              <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                {allContent.length}
+              </span>
+            </div>
+          </div>
         </AdminPanel>
       </div>
 
