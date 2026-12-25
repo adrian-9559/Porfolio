@@ -18,6 +18,7 @@ import {
   AdminStats,
   SystemHealth,
 } from "@/services/adminService";
+import { apiFetch } from "@/services/apiClient";
 import { analyticsService } from "@/services/analyticsService";
 import { userService } from "@/services/userService";
 import {
@@ -262,20 +263,74 @@ function Modal({
   );
 }
 
+type ActivityType =
+  | "user"
+  | "notification"
+  | "message"
+  | "issue"
+  | "idea"
+  | "audit"
+  | "apikey"
+  | "empleo"
+  | "publication";
+
 interface ActivityItem {
-  type: "user" | "notification" | "message" | "issue" | "idea";
+  type: ActivityType;
   title: string;
   detail: string;
   date: string;
 }
 
-const ACTIVITY_BORDER_COLORS: Record<ActivityItem["type"], string> = {
+const ACTIVITY_BORDER_COLORS: Record<ActivityType, string> = {
   user: "border-l-[var(--accent)]",
   notification: "border-l-amber-500",
   message: "border-l-blue-500",
   issue: "border-l-purple-500",
   idea: "border-l-emerald-500",
+  audit: "border-l-rose-500",
+  apikey: "border-l-cyan-500",
+  empleo: "border-l-orange-500",
+  publication: "border-l-pink-500",
 };
+
+const ACTIVITY_TYPES: { id: ActivityType; labelKey: string }[] = [
+  { id: "user", labelKey: "admin.typeUsers" },
+  { id: "message", labelKey: "admin.typeMessages" },
+  { id: "notification", labelKey: "admin.typeNotifications" },
+  { id: "issue", labelKey: "admin.typeIssues" },
+  { id: "idea", labelKey: "admin.typeIdeas" },
+  { id: "audit", labelKey: "admin.typeAudit" },
+  { id: "apikey", labelKey: "admin.typeApiKeys" },
+  { id: "empleo", labelKey: "admin.typeEmpleo" },
+  { id: "publication", labelKey: "admin.typePublications" },
+];
+
+const ACTIVITY_SECTION: Record<ActivityType, string> = {
+  user: "users",
+  notification: "notifications",
+  message: "contact",
+  issue: "issues",
+  idea: "ideas",
+  audit: "logs",
+  apikey: "api-keys",
+  empleo: "empleo",
+  publication: "blog",
+};
+
+type ActivityGroupKey = "today" | "yesterday" | "week" | "older";
+
+function activityGroup(iso: string): ActivityGroupKey {
+  const d = new Date(iso);
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = startToday.getTime() - d.getTime();
+
+  if (d >= startToday) return "today";
+  if (diff < 86400000) return "yesterday";
+  if (diff < 7 * 86400000) return "week";
+
+  return "older";
+}
 
 type DashModal = "users" | "visits" | "messages" | "notifications" | null;
 type Period = 7 | 30 | 60;
@@ -322,11 +377,16 @@ export function AdminDashboard({
   const [empleoError, setEmpleoError] = useState(false);
 
   const [recentNotifications, setRecentNotifications] = useState<any[]>([]);
+  const [recentAudit, setRecentAudit] = useState<any[]>([]);
+  const [recentApiKeys, setRecentApiKeys] = useState<any[]>([]);
+  const [recentPublications, setRecentPublications] = useState<any[]>([]);
   const [recentContacts, setRecentContacts] = useState<any[]>([]);
   const [recentIssues, setRecentIssues] = useState<any[]>([]);
   const [recentIdeas, setRecentIdeas] = useState<any[]>([]);
 
   const [period, setPeriod] = useState<Period>(30);
+  const [activityQuery, setActivityQuery] = useState("");
+  const [activityLimit, setActivityLimit] = useState(15);
   const [activityFilter, setActivityFilter] = useState<
     ActivityItem["type"] | "all"
   >("all");
@@ -404,6 +464,21 @@ export function AdminDashboard({
         .listAllIdeas()
         .then((i) => setRecentIdeas(i.slice(0, 5)))
         .catch(() => {}),
+      adminService
+        .listAuditLogs({ limit: 50 })
+        .then((r) => setRecentAudit(r.logs))
+        .catch(() => {}),
+      adminService
+        .listApiKeys()
+        .then(setRecentApiKeys)
+        .catch(() => {}),
+      apiFetch<any[]>("/api/publications")
+        .then((pubs) =>
+          setRecentPublications(
+            (pubs ?? []).filter((x) => x.status === "published").slice(0, 5),
+          ),
+        )
+        .catch(() => {}),
     ]);
     setLoading(false);
     setLastLoaded(new Date());
@@ -461,6 +536,63 @@ export function AdminDashboard({
         detail: i.title,
         date: i.created_at,
       });
+    const actorNames = new Map<string, string>();
+
+    for (const u of usersAll ?? [])
+      actorNames.set(u.id, u.profile?.full_name ?? u.email);
+    for (const log of recentAudit) {
+      const actor = log.actor_id
+        ? (actorNames.get(log.actor_id) ?? log.actor_id.slice(0, 8))
+        : "";
+
+      items.push({
+        type: "audit",
+        title: log.action,
+        detail: [actor, log.target_type ?? ""].filter(Boolean).join(" · "),
+        date: log.created_at,
+      });
+    }
+    for (const k of recentApiKeys)
+      items.push({
+        type: "apikey",
+        title: `${t("admin.activityApiKey")}: ${k.name}`,
+        detail: k.is_active
+          ? t("admin.apiKeyBadgeActive")
+          : t("admin.apiKeyBadgeRevoked"),
+        date: k.created_at,
+      });
+    for (const a of [...(empleoApps ?? [])]
+      .sort(
+        (x, y) =>
+          new Date(y.updated_at ?? y.created_at).getTime() -
+          new Date(x.updated_at ?? x.created_at).getTime(),
+      )
+      .slice(0, 8))
+      items.push({
+        type: "empleo",
+        title: t("admin.activityApplication"),
+        detail: `${t(`empleo.status_${a.status}`)} · ${a.role_title} · ${a.company}`,
+        date: a.updated_at ?? a.created_at,
+      });
+    for (const o of [...(empleoOffers ?? [])]
+      .sort(
+        (x, y) =>
+          new Date(y.created_at).getTime() - new Date(x.created_at).getTime(),
+      )
+      .slice(0, 8))
+      items.push({
+        type: "empleo",
+        title: t("admin.activityOffer"),
+        detail: `${o.title} · ${o.company}`,
+        date: o.created_at,
+      });
+    for (const pub of recentPublications)
+      items.push({
+        type: "publication",
+        title: t("admin.activityPublication"),
+        detail: pub.title,
+        date: pub.published_at ?? pub.created_at,
+      });
     items.sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
@@ -472,14 +604,54 @@ export function AdminDashboard({
     recentContacts,
     recentIssues,
     recentIdeas,
+    usersAll,
+    recentAudit,
+    recentApiKeys,
+    empleoApps,
+    empleoOffers,
+    recentPublications,
     t,
   ]);
 
-  const visibleActivity = (
-    activityFilter === "all"
-      ? activityFeed
-      : activityFeed.filter((i) => i.type === activityFilter)
-  ).slice(0, 10);
+  const activityCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: activityFeed.length };
+
+    for (const item of activityFeed)
+      counts[item.type] = (counts[item.type] ?? 0) + 1;
+
+    return counts;
+  }, [activityFeed]);
+
+  const filteredActivity = useMemo(() => {
+    const q = activityQuery.trim().toLowerCase();
+
+    return activityFeed.filter((i) => {
+      if (activityFilter !== "all" && i.type !== activityFilter) return false;
+      if (!q) return true;
+
+      return (
+        i.title.toLowerCase().includes(q) || i.detail.toLowerCase().includes(q)
+      );
+    });
+  }, [activityFeed, activityFilter, activityQuery]);
+
+  const visibleActivity = filteredActivity.slice(0, activityLimit);
+
+  const activityGroups = useMemo(() => {
+    const order: ActivityGroupKey[] = ["today", "yesterday", "week", "older"];
+    const map = new Map<ActivityGroupKey, ActivityItem[]>();
+
+    for (const item of visibleActivity) {
+      const g = activityGroup(item.date);
+
+      if (!map.has(g)) map.set(g, []);
+      map.get(g)!.push(item);
+    }
+
+    return order
+      .filter((k) => map.has(k))
+      .map((k) => ({ key: k, items: map.get(k)! }));
+  }, [visibleActivity]);
 
   const trafficSlice = traffic60?.slice(-period) ?? [];
   const totalPeriod = trafficSlice.reduce((a, d) => a + d.visits, 0);
@@ -1131,64 +1303,138 @@ export function AdminDashboard({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Panel id="activity" title={t("admin.recentActivity")}>
+            {/* Buscador */}
+            <div className="relative mb-3">
+              <input
+                className="ds-input w-full pl-8 text-[12px]"
+                placeholder={t("admin.activitySearch")}
+                type="search"
+                value={activityQuery}
+                onChange={(e) => {
+                  setActivityQuery(e.target.value);
+                  setActivityLimit(15);
+                }}
+              />
+              <svg
+                aria-hidden="true"
+                className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
+                fill="none"
+                stroke="var(--text-muted)"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg>
+            </div>
+
+            {/* Chips por tipo con contador (solo tipos presentes) */}
             <div className="mb-3 flex flex-wrap gap-1.5">
-              {(
-                [
-                  "all",
-                  "user",
-                  "message",
-                  "notification",
-                  "issue",
-                  "idea",
-                ] as const
-              ).map((f) => (
+              <button
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${activityFilter === "all" ? "bg-[var(--accent)] text-[var(--text-interactive)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"}`}
+                type="button"
+                onClick={() => {
+                  setActivityFilter("all");
+                  setActivityLimit(15);
+                }}
+              >
+                {t("admin.filterAll")} ({activityCounts.all ?? 0})
+              </button>
+              {ACTIVITY_TYPES.filter(
+                (x) => (activityCounts[x.id] ?? 0) > 0,
+              ).map((x) => (
                 <button
-                  key={f}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${activityFilter === f ? "bg-[var(--accent)] text-[var(--text-interactive)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"}`}
+                  key={x.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${activityFilter === x.id ? "bg-[var(--accent)] text-[var(--text-interactive)]" : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"}`}
                   type="button"
-                  onClick={() => setActivityFilter(f)}
+                  onClick={() => {
+                    setActivityFilter(x.id);
+                    setActivityLimit(15);
+                  }}
                 >
-                  {f === "all"
-                    ? t("admin.filterAll")
-                    : f === "user"
-                      ? t("admin.activityUser")
-                      : f === "message"
-                        ? t("admin.activityMessage")
-                        : f === "notification"
-                          ? t("admin.activityNotification")
-                          : f === "issue"
-                            ? t("admin.activityIssue")
-                            : t("admin.activityIdea")}
+                  {t(x.labelKey)} ({activityCounts[x.id]})
                 </button>
               ))}
             </div>
-            {visibleActivity.length === 0 ? (
+
+            {filteredActivity.length === 0 ? (
               <AdminEmptyState
                 description={t("admin.noActivityHint")}
                 title={t("admin.noActivity")}
               />
             ) : (
-              <div className="space-y-0.5">
-                {visibleActivity.map((item, i) => (
-                  <div
-                    key={`${item.type}-${item.date}-${i}`}
-                    className={`flex items-start gap-3 rounded-md border-l-2 px-3 py-2.5 -mx-3 transition-colors hover:bg-[var(--bg-hover)] ${ACTIVITY_BORDER_COLORS[item.type]}`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-[12px] font-medium text-[var(--text-primary)]">
-                          {item.title}
-                        </p>
-                        <span className="text-[10px] font-medium text-[var(--text-muted)]">
-                          {relativeTime(item.date)}
-                        </span>
-                      </div>
-                      <p className="truncate text-[11px] text-[var(--text-muted)]">
-                        {item.detail}
-                      </p>
+              <div>
+                {activityGroups.map((group) => (
+                  <div key={group.key} className="mb-3 last:mb-0">
+                    <div className="mb-1.5 px-1 text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
+                      {t(
+                        group.key === "today"
+                          ? "admin.groupToday"
+                          : group.key === "yesterday"
+                            ? "admin.groupYesterday"
+                            : group.key === "week"
+                              ? "admin.groupWeek"
+                              : "admin.groupOlder",
+                      )}
+                    </div>
+                    <div className="space-y-0.5">
+                      {group.items.map((item, i) => (
+                        <button
+                          key={`${item.type}-${item.date}-${i}`}
+                          className={`flex w-full items-start gap-3 rounded-md border-l-2 px-3 py-2.5 -mx-3 text-left transition-colors hover:bg-[var(--bg-hover)] ${ACTIVITY_BORDER_COLORS[item.type]}`}
+                          type="button"
+                          onClick={() =>
+                            onNavigate(ACTIVITY_SECTION[item.type])
+                          }
+                        >
+                          <span
+                            className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: "currentColor" }}
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center gap-2">
+                              <span className="text-[12px] font-medium text-[var(--text-primary)]">
+                                {item.title}
+                              </span>
+                              <span className="text-[10px] font-medium text-[var(--text-muted)]">
+                                {relativeTime(item.date)}
+                              </span>
+                            </span>
+                            <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                              {item.detail}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 ))}
+
+                {/* Ver más / total */}
+                <div className="mt-2 flex items-center justify-between border-t border-[var(--border-default)] pt-2.5">
+                  <span className="text-[10px] text-[var(--text-muted)]">
+                    {t("admin.activityCount", {
+                      n: Math.min(activityLimit, filteredActivity.length),
+                    })}
+                    {filteredActivity.length > activityLimit
+                      ? ` / ${filteredActivity.length}`
+                      : ""}
+                  </span>
+                  {filteredActivity.length > activityLimit && (
+                    <button
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent-light)]"
+                      type="button"
+                      onClick={() => setActivityLimit((n) => n + 15)}
+                    >
+                      {t("admin.activityShowMore", {
+                        n: Math.min(
+                          15,
+                          filteredActivity.length - activityLimit,
+                        ),
+                      })}
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </Panel>
