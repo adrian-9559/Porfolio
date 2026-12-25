@@ -1,42 +1,51 @@
 import Head from "next/head";
 import Link from "next/link";
 
-import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 
+// Página ligera a propósito: sin DefaultLayout (navbar/analytics/modales),
+// para que la ruta 404 se sirva sin renderizar el árbol completo de la app.
 export default function Custom404() {
   const { t } = useT();
 
   return (
-    <DefaultLayout
-      seo={{
-        title: t("meta.notFound.title"),
-        description: t("meta.notFound.desc"),
-      }}
-    >
+    <>
       <Head>
+        <title>{t("meta.notFound.title")}</title>
+        <meta content={t("meta.notFound.desc")} name="description" />
         <meta content="noindex" name="robots" />
       </Head>
-      <div className="flex flex-col items-center justify-center py-24 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 text-center">
         <span
           aria-hidden="true"
-          className="text-8xl font-black text-muted/60 select-none"
+          className="text-8xl font-black select-none"
+          style={{ color: "var(--text-muted)" }}
         >
           404
         </span>
-        <h1 className="text-2xl font-bold text-foreground mt-4 mb-2">
+        <h1
+          className="mt-4 mb-2 text-2xl font-bold"
+          style={{ color: "var(--text-primary)" }}
+        >
           {t("errors.notFoundHeader")}
         </h1>
-        <p className="text-sm text-muted max-w-md mb-8">
+        <p
+          className="mb-8 max-w-md text-sm"
+          style={{ color: "var(--text-secondary)" }}
+        >
           {t("errors.notFoundDetail")}
         </p>
         <Link
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] font-semibold text-sm hover:opacity-90 transition-opacity no-underline"
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold no-underline"
           href="/"
+          style={{
+            backgroundColor: "var(--bg-interactive)",
+            color: "var(--text-interactive)",
+          }}
         >
           {t("errors.goHome")}
         </Link>
-      </div>
-    </DefaultLayout>
+      </main>
+    </>
   );
 }
