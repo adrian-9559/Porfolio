@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 
-import { useT } from "@/hooks/useT";
-import { relativeTime, SearchInput, IconBtn, Icons } from "./AdminShared";
+import { relativeTime, SearchInput } from "./AdminShared";
 import {
   AdminPageHeader,
   AdminPanel,
@@ -10,10 +9,18 @@ import {
   AdminFilterChip,
 } from "./AdminShell";
 
+import { useT } from "@/hooks/useT";
 import { adminService } from "@/services/adminService";
+import { userService } from "@/services/userService";
 import { apiFetch } from "@/services/apiClient";
 
-type LogCategory = "api_key" | "notification" | "contact" | "mobile" | "user";
+type LogCategory =
+  | "api_key"
+  | "notification"
+  | "contact"
+  | "mobile"
+  | "user"
+  | "audit";
 
 interface LogEvent {
   id: string;
@@ -25,12 +32,13 @@ interface LogEvent {
   badge?: { label: string; color: string };
 }
 
-const CAT_CONFIG: Record<LogCategory, { label: string; dot: string }> = {
-  api_key: { label: "API Keys", dot: "bg-cyan-500" },
-  notification: { label: "Notificaciones", dot: "bg-violet-500" },
-  contact: { label: "Contacto", dot: "bg-amber-500" },
-  mobile: { label: "App móvil", dot: "bg-emerald-500" },
-  user: { label: "Usuarios", dot: "bg-blue-500" },
+const CAT_CONFIG: Record<LogCategory, { labelKey: string; dot: string }> = {
+  api_key: { labelKey: "admin.apiKeys", dot: "bg-cyan-500" },
+  notification: { labelKey: "admin.notifications", dot: "bg-violet-500" },
+  contact: { labelKey: "admin.messages", dot: "bg-amber-500" },
+  mobile: { labelKey: "admin.mobileAppsTitle", dot: "bg-emerald-500" },
+  user: { labelKey: "admin.users", dot: "bg-blue-500" },
+  audit: { labelKey: "admin.auditLogs", dot: "bg-rose-500" },
 };
 
 async function fetchLogs(): Promise<LogEvent[]> {
@@ -53,6 +61,8 @@ async function fetchLogs(): Promise<LogEvent[]> {
         } | null;
       }[]
     >("/api/mobile-app/logs"),
+    adminService.listAuditLogs({ limit: 100 }),
+    userService.list(),
   ]);
 
   if (results[0].status === "fulfilled") {
@@ -139,6 +149,30 @@ async function fetchLogs(): Promise<LogEvent[]> {
     }
   }
 
+  if (results[4].status === "fulfilled") {
+    const actorNames = new Map<string, string>();
+
+    if (results[5].status === "fulfilled") {
+      for (const u of results[5].value) {
+        actorNames.set(u.id, u.profile?.full_name ?? u.email);
+      }
+    }
+    for (const log of results[4].value.logs) {
+      const actor = log.actor_id
+        ? (actorNames.get(log.actor_id) ?? log.actor_id.slice(0, 8))
+        : "";
+
+      events.push({
+        id: `audit-${log.id}`,
+        category: "audit",
+        icon: "settings",
+        title: log.action,
+        subtitle: [actor, log.target_type ?? ""].filter(Boolean).join(" · "),
+        date: log.created_at,
+      });
+    }
+  }
+
   return events.sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
   );
@@ -147,47 +181,111 @@ async function fetchLogs(): Promise<LogEvent[]> {
 function LogIcon({ icon }: { icon: string }) {
   const svg = {
     key: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
       </svg>
     ),
     zap: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
       </svg>
     ),
     megaphone: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <path d="M3 11l18-5v12L3 13v-2z" />
         <path d="M11.6 16.8a3 3 0 11-5.8-1.6" />
       </svg>
     ),
     settings: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <circle cx="12" cy="12" r="3" />
         <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
       </svg>
     ),
     bell: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
         <path d="M13.73 21a2 2 0 01-3.46 0" />
       </svg>
     ),
     mail: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
         <polyline points="22,6 12,13 2,6" />
       </svg>
     ),
     smartphone: (
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+      <svg
+        className="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+      >
         <rect height="20" rx="2" ry="2" width="14" x="5" y="2" />
         <line x1="12" x2="12.01" y1="18" y2="18" />
       </svg>
     ),
   }[icon] ?? (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
       <circle cx="12" cy="12" r="10" />
       <line x1="12" x2="12" y1="8" y2="12" />
       <line x1="12" x2="12.01" y1="16" y2="16" />
@@ -215,6 +313,7 @@ export function AdminLogsSection() {
     setLoading(true);
     try {
       const data = await fetchLogs();
+
       setEvents(data);
       setLastRefresh(new Date());
     } catch {}
@@ -229,11 +328,13 @@ export function AdminLogsSection() {
     if (activeCategory !== "all" && e.category !== activeCategory) return false;
     if (search) {
       const q = search.toLowerCase();
+
       return (
         e.title.toLowerCase().includes(q) ||
         e.subtitle.toLowerCase().includes(q)
       );
     }
+
     return true;
   });
 
@@ -243,6 +344,7 @@ export function AdminLogsSection() {
     contact: 0,
     mobile: 0,
     user: 0,
+    audit: 0,
   };
 
   events.forEach((e) => {
@@ -252,8 +354,6 @@ export function AdminLogsSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title={t("admin.logsTitle")}
-        description={`${events.length} eventos · Actualizado ${lastRefresh.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`}
         actions={
           <button
             className="ds-btn-secondary"
@@ -273,20 +373,23 @@ export function AdminLogsSection() {
             {t("admin.refresh")}
           </button>
         }
+        description={`${events.length} eventos · Actualizado ${lastRefresh.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`}
+        title={t("admin.logsTitle")}
       />
 
       <div className="flex flex-col gap-3">
         <SearchInput
+          placeholder={t("admin.searchLogs")}
           value={search}
           onChange={setSearch}
-          placeholder={t("admin.searchLogs")}
         />
         <div className="flex flex-wrap gap-2">
           <AdminFilterChip
             active={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
           >
-            {t("admin.filterAll")} <span className="tabular-nums">{events.length}</span>
+            {t("admin.filterAll")}{" "}
+            <span className="tabular-nums">{events.length}</span>
           </AdminFilterChip>
           {(
             Object.entries(CAT_CONFIG) as [
@@ -299,8 +402,10 @@ export function AdminLogsSection() {
               active={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
             >
-              <span className={`w-1.5 h-1.5 rounded-full inline-block ${cfg.dot}`} />
-              {cfg.label}
+              <span
+                className={`w-1.5 h-1.5 rounded-full inline-block ${cfg.dot}`}
+              />
+              {t(cfg.labelKey)}
               <span className="tabular-nums">{counts[cat]}</span>
             </AdminFilterChip>
           ))}
@@ -311,9 +416,7 @@ export function AdminLogsSection() {
         {loading ? (
           <AdminLoadingSkeleton rows={6} />
         ) : filtered.length === 0 ? (
-          <AdminEmptyState
-            title={t("admin.noLogsFilter")}
-          />
+          <AdminEmptyState title={t("admin.noLogsFilter")} />
         ) : (
           <div className="divide-y divide-[var(--border-default)]">
             {filtered.map((event) => {
@@ -345,7 +448,7 @@ export function AdminLogsSection() {
                       {relativeTime(event.date)}
                     </p>
                     <span className="admin-badge admin-badge-info mt-1 inline-block">
-                      {cfg.label}
+                      {t(cfg.labelKey)}
                     </span>
                   </div>
                 </div>
@@ -356,7 +459,10 @@ export function AdminLogsSection() {
       </AdminPanel>
 
       <p className="text-xs text-[var(--text-muted)] text-center">
-        {t("admin.showingEvents", { filtered: filtered.length, total: events.length })}
+        {t("admin.showingEvents", {
+          filtered: filtered.length,
+          total: events.length,
+        })}
       </p>
     </div>
   );

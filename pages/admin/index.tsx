@@ -1,8 +1,10 @@
 import { useState } from "react";
 
-import DefaultLayout from "@/layouts/default";
 import { useRequireAdmin } from "@/hooks/useRequireAuth";
-import { AdminShell, AdminSection } from "@/features/admin/components/AdminShell";
+import {
+  AdminShell,
+  AdminSection,
+} from "@/features/admin/components/AdminShell";
 import { AdminDashboard } from "@/features/admin/components/AdminDashboard";
 import { AdminUsers } from "@/features/admin/components/AdminUsersSection";
 import { AdminRoles } from "@/features/admin/components/AdminRolesSection";
@@ -22,46 +24,45 @@ import { AdminApiKeysSection } from "@/features/admin/components/AdminApiKeysSec
 import AdminTaxonomySection from "@/features/admin/components/AdminTaxonomySection";
 import { AdminAIHubSection } from "@/features/admin/components/AdminAIHubSection";
 import { AdminDocsSection } from "@/features/admin/components/AdminDocsSection";
+import { AdminEmpleoSection } from "@/features/admin/components/AdminEmpleoSection";
 
+// El panel de administración tiene shell propio (sin header/footer públicos).
 export default function AdminPage() {
   const { isAdmin, loadingAuth } = useRequireAdmin();
   const [section, setSection] = useState<AdminSection>("dashboard");
 
   if (loadingAuth || !isAdmin) {
     return (
-      <DefaultLayout>
-        <div className="flex justify-center py-20">
-          <div className="ds-spinner" />
-        </div>
-      </DefaultLayout>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)]">
+        <div className="ds-spinner" />
+      </div>
     );
   }
 
   return (
-    <DefaultLayout>
-      <AdminShell section={section} onNavigate={setSection}>
-        {section === "dashboard" && (
-          <AdminDashboard onNavigate={(s) => setSection(s as AdminSection)} />
-        )}
-        {section === "users" && <AdminUsers />}
-        {section === "roles" && <AdminRoles />}
-        {section === "blog" && <AdminBlogSection />}
-        {section === "taxonomy" && <AdminTaxonomySection />}
-        {section === "notifications" && <AdminNotificationsSection />}
-        {section === "contact" && <AdminContactSection />}
-        {section === "repositories" && <AdminRepositoriesSection />}
-        {section === "issues" && <AdminIssuesSection />}
-        {section === "ideas" && <AdminIdeasSection />}
-        {section === "traffic" && <AdminTrafficSection />}
-        {section === "logs" && <AdminLogsSection />}
-        {section === "friendships" && <AdminFriendshipsSection />}
-        {section === "skills" && <AdminSkillsSection />}
-        {section === "ai-hub" && <AdminAIHubSection />}
-        {section === "api-keys" && <AdminApiKeysSection />}
-        {section === "apps" && <AdminAppsSection />}
-        {section === "mobile-apps" && <AdminMobileAppsSection />}
-        {section === "docs" && <AdminDocsSection />}
-      </AdminShell>
-    </DefaultLayout>
+    <AdminShell section={section} onNavigate={setSection}>
+      {section === "dashboard" && (
+        <AdminDashboard onNavigate={(s) => setSection(s as AdminSection)} />
+      )}
+      {section === "users" && <AdminUsers />}
+      {section === "roles" && <AdminRoles />}
+      {section === "blog" && <AdminBlogSection />}
+      {section === "taxonomy" && <AdminTaxonomySection />}
+      {section === "notifications" && <AdminNotificationsSection />}
+      {section === "contact" && <AdminContactSection />}
+      {section === "repositories" && <AdminRepositoriesSection />}
+      {section === "issues" && <AdminIssuesSection />}
+      {section === "ideas" && <AdminIdeasSection />}
+      {section === "empleo" && <AdminEmpleoSection />}
+      {section === "traffic" && <AdminTrafficSection />}
+      {section === "logs" && <AdminLogsSection />}
+      {section === "friendships" && <AdminFriendshipsSection />}
+      {section === "skills" && <AdminSkillsSection />}
+      {section === "ai-hub" && <AdminAIHubSection />}
+      {section === "api-keys" && <AdminApiKeysSection />}
+      {section === "apps" && <AdminAppsSection />}
+      {section === "mobile-apps" && <AdminMobileAppsSection />}
+      {section === "docs" && <AdminDocsSection />}
+    </AdminShell>
   );
 }
