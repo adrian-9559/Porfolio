@@ -7,16 +7,41 @@ export default function Document() {
   return (
     <Html data-scroll-behavior="smooth" lang="es">
       <Head>
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#7C3AED" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Adrián Escribano" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="alternate" type="application/rss+xml" title="Publicaciones — Adrián Escribano" href="/rss.xml" />
+        <link
+          href="/apple-touch-icon.png"
+          rel="apple-touch-icon"
+          sizes="180x180"
+        />
+        <link
+          href="/favicon-32.png"
+          rel="icon"
+          sizes="32x32"
+          type="image/png"
+        />
+        <link
+          href="/icon-192.png"
+          rel="icon"
+          sizes="192x192"
+          type="image/png"
+        />
+        <link
+          href="/icon-512.png"
+          rel="icon"
+          sizes="512x512"
+          type="image/png"
+        />
+        <link href="/manifest.json" rel="manifest" />
+        <meta content="#7C3AED" name="theme-color" />
+        <meta content="yes" name="mobile-web-app-capable" />
+        <meta content="yes" name="apple-mobile-web-app-capable" />
+        <meta content="Adrián Escribano" name="apple-mobile-web-app-title" />
+        <meta content="default" name="apple-mobile-web-app-status-bar-style" />
+        <link
+          href="/rss.xml"
+          rel="alternate"
+          title="Publicaciones — Adrián Escribano"
+          type="application/rss+xml"
+        />
       </Head>
       <body
         className={clsx(
