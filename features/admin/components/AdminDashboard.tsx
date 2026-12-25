@@ -1,6 +1,6 @@
 import type { UserWithProfile } from "@/types/auth";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 
 import { relativeTime } from "./AdminShared";
 import { AdminBarChart, AdminHorizontalBarChart } from "./AdminCharts";
@@ -21,6 +21,12 @@ import {
 } from "@/services/adminService";
 import { analyticsService } from "@/services/analyticsService";
 import { userService } from "@/services/userService";
+import {
+  fetchApplications,
+  fetchOffers,
+  type JobApplication,
+  type JobOffer,
+} from "@/lib/empleo";
 
 export { SectionHeader } from "./AdminShared";
 
@@ -63,6 +69,72 @@ const IDEA_STATUS_COLORS: Record<string, string> = {
   archived: "#6b7280",
 };
 
+function Sparkline({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const max = Math.max(...values, 1);
+  const stepX = 100 / (values.length - 1);
+  const points = values
+    .map(
+      (v, i) => `${(i * stepX).toFixed(1)},${(28 - (v / max) * 24).toFixed(1)}`,
+    )
+    .join(" ");
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="mt-1 h-7 w-full"
+      preserveAspectRatio="none"
+      viewBox="0 0 100 30"
+    >
+      <polyline
+        fill="none"
+        points={points}
+        stroke="var(--accent)"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setDisplay(value);
+
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / 500, 1);
+
+      setDisplay(Math.round(value * (1 - (1 - p) ** 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+
+  return <>{display}</>;
+}
+
+const TEST_ACCOUNT_RE = /pruebas|test|demo|seed|ejemplo|example/i;
+
+function isTestAccount(u: UserWithProfile): boolean {
+  return (
+    TEST_ACCOUNT_RE.test(u.email) ||
+    TEST_ACCOUNT_RE.test(u.profile?.full_name ?? "")
+  );
+}
+
 export function AdminDashboard({
   onNavigate,
 }: {
@@ -70,14 +142,19 @@ export function AdminDashboard({
 }) {
   const { t } = useT();
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [recentUsers, setRecentUsers] = useState<UserWithProfile[]>([]);
+  const [statsError, setStatsError] = useState(false);
+  const [usersAll, setUsersAll] = useState<UserWithProfile[] | null>(null);
+  const [usersError, setUsersError] = useState(false);
+  const [lastLoaded, setLastLoaded] = useState<Date | null>(null);
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [healthError, setHealthError] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const [trafficByDay, setTrafficByDay] = useState<
-    { date: string; visits: number }[]
-  >([]);
+  const [traffic60, setTraffic60] = useState<
+    { date: string; visits: number }[] | null
+  >(null);
+  const [trafficError, setTrafficError] = useState(false);
+  const [historicalVisits, setHistoricalVisits] = useState<number | null>(null);
   const [topPages, setTopPages] = useState<{ path: string; visits: number }[]>(
     [],
   );
@@ -92,32 +169,43 @@ export function AdminDashboard({
     byStatus: Record<string, number>;
   } | null>(null);
 
+  const [empleoOffers, setEmpleoOffers] = useState<JobOffer[] | null>(null);
+  const [empleoApps, setEmpleoApps] = useState<JobApplication[] | null>(null);
+  const [empleoError, setEmpleoError] = useState(false);
   const [recentNotifications, setRecentNotifications] = useState<any[]>([]);
   const [recentContacts, setRecentContacts] = useState<any[]>([]);
   const [recentIssues, setRecentIssues] = useState<any[]>([]);
   const [recentIdeas, setRecentIdeas] = useState<any[]>([]);
 
-  useEffect(() => {
-    Promise.all([
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    setStatsError(false);
+    setUsersError(false);
+    setTrafficError(false);
+    setEmpleoError(false);
+    await Promise.all([
       adminService
         .getStats()
         .then(setStats)
-        .catch(() => {}),
+        .catch(() => setStatsError(true)),
       userService
         .list()
-        .then((u) => setRecentUsers(u.filter((u) => u.profile).slice(0, 6)))
-        .catch(() => {}),
+        .then(setUsersAll)
+        .catch(() => setUsersError(true)),
       adminService
         .getHealth()
         .then(setHealth)
         .catch(() => setHealthError(true)),
       analyticsService
-        .getTrafficByDay(30)
-        .then(setTrafficByDay)
-        .catch(() => {}),
+        .getTrafficByDay(60)
+        .then(setTraffic60)
+        .catch(() => setTrafficError(true)),
       analyticsService
         .getTrafficByPage()
-        .then((p) => setTopPages(p.slice(0, 5)))
+        .then((pg) => {
+          setTopPages(pg.slice(0, 5));
+          setHistoricalVisits(pg.reduce((acc, x) => acc + x.visits, 0));
+        })
         .catch(() => {}),
       adminService
         .getIssueStats()
@@ -127,6 +215,12 @@ export function AdminDashboard({
         .getIdeaStats()
         .then(setIdeaStats)
         .catch(() => {}),
+      fetchOffers()
+        .then(setEmpleoOffers)
+        .catch(() => setEmpleoError(true)),
+      fetchApplications()
+        .then(setEmpleoApps)
+        .catch(() => setEmpleoError(true)),
       adminService
         .listNotifications()
         .then((n) => setRecentNotifications(n.slice(0, 5)))
@@ -143,8 +237,16 @@ export function AdminDashboard({
         .listAllIdeas()
         .then((i) => setRecentIdeas(i.slice(0, 5)))
         .catch(() => {}),
-    ]).finally(() => setLoading(false));
+    ]);
+    setLoading(false);
+    setLastLoaded(new Date());
   }, []);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const recentUsers = (usersAll ?? []).slice(0, 6);
 
   const activityFeed = useMemo(() => {
     const items: ActivityItem[] = [];
@@ -162,7 +264,9 @@ export function AdminDashboard({
       items.push({
         type: "notification",
         title: t("admin.activityNotification"),
-        detail: n.title,
+        detail: n.profiles?.full_name
+          ? `${n.title} · ${n.profiles.full_name}`
+          : n.title,
         date: n.created_at,
       });
     }
@@ -204,6 +308,69 @@ export function AdminDashboard({
     t,
   ]);
 
+  const trafficLast30 = traffic60?.slice(-30) ?? [];
+  const total30 = trafficLast30.reduce((a, d) => a + d.visits, 0);
+  const totalPrev30 = (traffic60 ?? [])
+    .slice(0, -30)
+    .reduce((a, d) => a + d.visits, 0);
+  const delta30 =
+    totalPrev30 > 0
+      ? Math.round(((total30 - totalPrev30) / totalPrev30) * 100)
+      : null;
+  const testUsers = (usersAll ?? []).filter(isTestAccount).length;
+  const unconfirmedUsers = (usersAll ?? []).filter(
+    (u) => !u.email_confirmed,
+  ).length;
+  const openIssues = issueStats
+    ? (issueStats.byStatus.open ?? 0) + (issueStats.byStatus.in_progress ?? 0)
+    : 0;
+  const empleoPendingApps = (empleoApps ?? []).filter(
+    (a) => a.status === "enviada" || a.status === "sin_respuesta",
+  ).length;
+
+  const attentionItems: {
+    label: string;
+    count: number | null;
+    section: string;
+  }[] = [];
+
+  if ((stats?.contactUnread ?? 0) > 0)
+    attentionItems.push({
+      label: t("admin.attentionContact"),
+      count: stats!.contactUnread,
+      section: "contact",
+    });
+  if ((stats?.notificationsUnread ?? 0) > 0)
+    attentionItems.push({
+      label: t("admin.attentionNotifications"),
+      count: stats!.notificationsUnread,
+      section: "notifications",
+    });
+  if (unconfirmedUsers > 0)
+    attentionItems.push({
+      label: t("admin.attentionUnconfirmed"),
+      count: unconfirmedUsers,
+      section: "users",
+    });
+  if (openIssues > 0)
+    attentionItems.push({
+      label: t("admin.attentionIssues"),
+      count: openIssues,
+      section: "issues",
+    });
+  if (empleoPendingApps > 0)
+    attentionItems.push({
+      label: t("admin.attentionEmpleo"),
+      count: empleoPendingApps,
+      section: "empleo",
+    });
+  if (traffic60 && total30 === 0)
+    attentionItems.push({
+      label: t("admin.attentionTraffic"),
+      count: null,
+      section: "traffic",
+    });
+
   const formatUptime = (seconds: number) => {
     const d = Math.floor(seconds / 86400);
     const h = Math.floor((seconds % 86400) / 3600);
@@ -226,7 +393,7 @@ export function AdminDashboard({
           title={t("admin.dashboard")}
         />
         <div className="space-y-6">
-          <AdminStatGrid cols={3}>
+          <AdminStatGrid cols={4}>
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="admin-skeleton h-24 w-full rounded-xl" />
             ))}
@@ -257,39 +424,142 @@ export function AdminDashboard({
   return (
     <div>
       <AdminPageHeader
+        actions={
+          <>
+            {lastLoaded && (
+              <span className="text-[11px] text-[var(--text-muted)]">
+                {t("admin.updatedAt", {
+                  time: lastLoaded.toLocaleTimeString("es-ES", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                })}
+              </span>
+            )}
+            <button
+              className="ds-btn-secondary !py-1.5 !text-xs"
+              type="button"
+              onClick={() => void loadAll()}
+            >
+              {t("admin.refresh")}
+            </button>
+          </>
+        }
         description={t("admin.dashboardDesc")}
         title={t("admin.dashboard")}
       />
 
+      {/* Requiere atención — primero */}
+      <div className="mb-6">
+        <AdminPanel title={t("admin.attentionTitle")}>
+          {attentionItems.length === 0 ? (
+            <p className="py-1 text-[13px] text-[var(--text-secondary)]">
+              {t("admin.attentionEmpty")}
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {attentionItems.map((item) => (
+                <button
+                  key={item.section}
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+                  type="button"
+                  onClick={() => onNavigate(item.section)}
+                >
+                  {item.count !== null && (
+                    <span className="admin-badge admin-badge-danger admin-nav-badge tabular-nums">
+                      {item.count}
+                    </span>
+                  )}
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </AdminPanel>
+      </div>
+
       {/* Row 1 — Primary Stats */}
-      {stats && (
-        <div className="mb-6">
-          <AdminStatGrid cols={4}>
-            <AdminStat
-              accent
-              label={t("admin.users")}
-              sub={t("admin.subAdmin", { n: stats.admins })}
-              value={stats.users}
-            />
-            <AdminStat
-              label={t("admin.notifications")}
-              sub={t("admin.subUnread", { n: stats.notificationsUnread })}
-              value={stats.notifications}
-            />
-            <AdminStat
-              label={t("admin.messages")}
-              sub={t("admin.subPending", { n: stats.contactUnread })}
-              value={stats.contactMessages}
-            />
-          </AdminStatGrid>
-        </div>
-      )}
+      <div className="mb-6">
+        <AdminStatGrid cols={4}>
+          <AdminStat
+            accent
+            label={t("admin.users")}
+            sub={`${testUsers} ${t("admin.testAccount").toLowerCase()} · ${stats ? t("admin.subAdmin", { n: stats.admins }) : "—"}`}
+            value={usersAll ? <AnimatedNumber value={usersAll.length} /> : "—"}
+          />
+          <div className="admin-stat">
+            <div className="admin-stat-label">{t("admin.visits30d")}</div>
+            <div className="admin-stat-value">
+              {traffic60 ? <AnimatedNumber value={total30} /> : "—"}
+            </div>
+            <Sparkline values={trafficLast30.map((d) => d.visits)} />
+            <div className="admin-stat-sub">
+              {trafficError
+                ? t("admin.retry")
+                : delta30 !== null
+                  ? `${delta30 > 0 ? "+" : ""}${delta30}% ${t("admin.vsPrev30d", { n: totalPrev30 })}`
+                  : historicalVisits !== null
+                    ? t("admin.historicalVisits", { n: historicalVisits })
+                    : "—"}
+            </div>
+          </div>
+          <AdminStat
+            label={t("admin.messages")}
+            sub={
+              stats ? t("admin.subPending", { n: stats.contactUnread }) : "—"
+            }
+            value={
+              stats ? <AnimatedNumber value={stats.contactMessages} /> : "—"
+            }
+          />
+          <AdminStat
+            label={t("admin.notifications")}
+            sub={
+              stats
+                ? t("admin.subUnread", { n: stats.notificationsUnread })
+                : "—"
+            }
+            value={stats ? <AnimatedNumber value={stats.notifications} /> : "—"}
+          />
+        </AdminStatGrid>
+        {statsError && (
+          <p className="mt-2 text-[11px] text-[var(--color-danger)]">
+            {t("admin.retry")}: stats
+            <button
+              className="ml-2 underline"
+              type="button"
+              onClick={() => void loadAll()}
+            >
+              {t("admin.retry")}
+            </button>
+          </p>
+        )}
+      </div>
 
       {/* Row 2 — Traffic Chart + Top Pages */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
         <div className="lg:col-span-3">
-          <AdminPanel title={t("admin.trafficChart")}>
-            <AdminBarChart data={trafficByDay} height={240} />
+          <AdminPanel
+            actions={
+              trafficError ? (
+                <button
+                  className="ds-btn-secondary !py-1 !text-[11px]"
+                  type="button"
+                  onClick={() => void loadAll()}
+                >
+                  {t("admin.retry")}
+                </button>
+              ) : undefined
+            }
+            title={`${t("admin.trafficChart")} · ${t("admin.visits30d")}`}
+          >
+            <AdminBarChart data={trafficLast30} height={240} />
+            <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+              {historicalVisits !== null
+                ? `${t("admin.historicalVisits", { n: historicalVisits })} · `
+                : ""}
+              {traffic60 && total30 === 0 ? t("admin.noVisits30d") : ""}
+            </p>
           </AdminPanel>
         </div>
         <div className="lg:col-span-2">
@@ -297,6 +567,101 @@ export function AdminDashboard({
             <AdminHorizontalBarChart data={topPages} height={240} />
           </AdminPanel>
         </div>
+      </div>
+
+      {/* Empleo funnel */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <AdminPanel
+          actions={
+            <button
+              className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+              type="button"
+              onClick={() => onNavigate("empleo")}
+            >
+              {t("admin.viewSection")}
+            </button>
+          }
+          title={t("admin.empleoFunnel")}
+        >
+          {empleoOffers ? (
+            <div className="space-y-1.5">
+              {(
+                ["nueva", "interesante", "aplicada", "descartada"] as const
+              ).map((st) => (
+                <div
+                  key={st}
+                  className="flex items-center justify-between text-[12px]"
+                >
+                  <span className="text-[var(--text-muted)]">
+                    {t(`empleo.status_${st}`)}
+                  </span>
+                  <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                    {empleoOffers.filter((o) => o.status === st).length}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : empleoError ? (
+            <button
+              className="ds-btn-secondary !py-1 !text-[11px]"
+              type="button"
+              onClick={() => void loadAll()}
+            >
+              {t("admin.retry")}
+            </button>
+          ) : (
+            <AdminLoadingSkeleton rows={3} />
+          )}
+        </AdminPanel>
+        <AdminPanel
+          actions={
+            <button
+              className="text-[11px] font-medium text-[var(--accent)] hover:underline"
+              type="button"
+              onClick={() => onNavigate("empleo")}
+            >
+              {t("admin.viewSection")}
+            </button>
+          }
+          title={`${t("empleo.applications")} · ${t("admin.empleoFunnel")}`}
+        >
+          {empleoApps ? (
+            <div className="space-y-1.5">
+              {(
+                [
+                  "enviada",
+                  "entrevista",
+                  "prueba",
+                  "oferta",
+                  "rechazada",
+                  "sin_respuesta",
+                ] as const
+              ).map((st) => (
+                <div
+                  key={st}
+                  className="flex items-center justify-between text-[12px]"
+                >
+                  <span className="text-[var(--text-muted)]">
+                    {t(`empleo.status_${st}`)}
+                  </span>
+                  <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                    {empleoApps.filter((a) => a.status === st).length}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : empleoError ? (
+            <button
+              className="ds-btn-secondary !py-1 !text-[11px]"
+              type="button"
+              onClick={() => void loadAll()}
+            >
+              {t("admin.retry")}
+            </button>
+          ) : (
+            <AdminLoadingSkeleton rows={3} />
+          )}
+        </AdminPanel>
       </div>
 
       {/* Row 3 — Issues · Ideas · System Health */}
@@ -308,11 +673,11 @@ export function AdminDashboard({
               <div className="grid grid-cols-2 gap-3">
                 <AdminStat
                   label={t("admin.issueBoards")}
-                  value={issueStats?.totalBoards ?? 0}
+                  value={issueStats ? issueStats.totalBoards : "—"}
                 />
                 <AdminStat
                   label={t("admin.issueTickets")}
-                  value={issueStats?.totalTickets ?? 0}
+                  value={issueStats ? issueStats.totalTickets : "—"}
                 />
               </div>
               {/* Status breakdown — only rendered if there's data */}
@@ -345,7 +710,10 @@ export function AdminDashboard({
         {/* Ideas panel */}
         <div className="lg:col-span-1">
           <AdminPanel title={t("admin.ideas")}>
-            <AdminStat label={t("admin.ideas")} value={ideaStats?.total ?? 0} />
+            <AdminStat
+              label={t("admin.ideas")}
+              value={ideaStats ? ideaStats.total : "—"}
+            />
             {ideaStats && Object.keys(ideaStats.byStatus).length > 0 && (
               <div className="mt-3 space-y-1.5">
                 {Object.entries(ideaStats.byStatus).map(([status, count]) => (
@@ -515,12 +883,27 @@ export function AdminDashboard({
       <AdminPanel
         actions={
           <span className="text-[11px] text-[var(--text-muted)]">
-            {t("admin.usersShown", { n: recentUsers.length })}
+            {usersAll
+              ? `${usersAll.length} · ${recentUsers.length} ${t("admin.viewSection").toLowerCase()}`
+              : "—"}
           </span>
         }
         title={t("admin.recentUsers")}
       >
-        {recentUsers.length === 0 ? (
+        {usersError ? (
+          <div className="flex flex-col items-center gap-3 py-6">
+            <p className="text-xs text-[var(--text-muted)]">
+              {t("admin.noData")}
+            </p>
+            <button
+              className="ds-btn-secondary !py-1.5 !text-xs"
+              type="button"
+              onClick={() => void loadAll()}
+            >
+              {t("admin.retry")}
+            </button>
+          </div>
+        ) : recentUsers.length === 0 ? (
           <AdminEmptyState
             description={t("admin.noUsersHint")}
             title={t("admin.noUsers")}
@@ -555,6 +938,11 @@ export function AdminDashboard({
                     </span>
                   ))}
                 </div>
+                {isTestAccount(u) && (
+                  <span className="admin-badge admin-badge-warning shrink-0">
+                    {t("admin.testAccount")}
+                  </span>
+                )}
                 {u.profile?.created_at && (
                   <span className="text-[10px] text-[var(--text-muted)] shrink-0 font-medium">
                     {relativeTime(u.profile.created_at)}

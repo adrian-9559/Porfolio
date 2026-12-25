@@ -613,7 +613,7 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
             </button>
           </div>
         </div>
-        <div className="overflow-y-auto flex-1">
+        <div className="overflow-auto flex-1">
           {error && <p className="mx-6 my-3 text-sm" style={{ color: "var(--color-danger)" }}>{error}</p>}
           {loading ? (
             <AdminLoadingSkeleton rows={4} />
@@ -623,7 +623,7 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
               description={t("admin.noVersionsHint")}
             />
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[680px] text-sm">
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border-default)" }}>
                     {[
