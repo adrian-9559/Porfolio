@@ -40,6 +40,8 @@ export interface AdminApiKey {
   name: string;
   key_prefix: string;
   is_active: boolean;
+  scopes?: string[];
+  expires_at?: string | null;
   last_used_at: string | null;
   created_at: string;
   profiles?: { full_name: string | null } | null;

@@ -591,7 +591,15 @@
 		"activitySearch": "Search activity…",
 		"activityShowMore": "Show more ({n})",
 		"activityCount": "{n} items",
-		"menuToggle": "Open menu"
+		"menuToggle": "Open menu",
+		"showMore": "Show more",
+		"apiKeyScopeRead": "Read",
+		"apiKeyScopeWrite": "Write",
+		"apiKeyExpires": "Expiry",
+		"apiKeyExpired": "Expired",
+		"colEmail": "Email",
+		"colRoles": "Roles",
+		"showLess": "Show less"
 	},
 	"apps": {
 		"active": "Active",

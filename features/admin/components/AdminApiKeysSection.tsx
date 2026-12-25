@@ -26,6 +26,8 @@ function CreateModal({
 }) {
   const { t } = useT();
   const [name, setName] = useState("");
+  const [scopes, setScopes] = useState<string[]>([]);
+  const [expiresAt, setExpiresAt] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +45,11 @@ function CreateModal({
         "/api/api-keys",
         {
           method: "POST",
-          body: JSON.stringify({ name: name.trim() }),
+          body: JSON.stringify({
+            name: name.trim(),
+            scopes,
+            expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+          }),
         },
       );
 
@@ -92,6 +98,51 @@ function CreateModal({
               placeholder={t("admin.apiKeyNamePlaceholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+              {t("admin.apiKeyScope")}
+            </span>
+            <div className="flex gap-3">
+              {(
+                [
+                  ["read", t("admin.apiKeyScopeRead")],
+                  ["write", t("admin.apiKeyScopeWrite")],
+                ] as const
+              ).map(([value, label]) => (
+                <label
+                  key={value}
+                  className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]"
+                >
+                  <input
+                    checked={scopes.includes(value)}
+                    type="checkbox"
+                    onChange={(e) =>
+                      setScopes((prev) =>
+                        e.target.checked
+                          ? [...prev, value]
+                          : prev.filter((x) => x !== value),
+                      )
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              {t("admin.apiKeyScopeValue")}
+            </p>
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+              {t("admin.apiKeyExpires")}
+            </label>
+            <input
+              className="ds-input w-full"
+              type="date"
+              value={expiresAt}
+              onChange={(e) => setExpiresAt(e.target.value)}
             />
           </div>
           {error && (
@@ -207,7 +258,7 @@ function RevealModal({
 // ── Main section ──────────────────────────────────────────────────────────────
 
 export function AdminApiKeysSection() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [keys, setKeys] = useState<AdminApiKey[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -420,9 +471,39 @@ export function AdminApiKeysSection() {
                       {k.profiles?.full_name ?? t("admin.apiKeyOwner")}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {t("admin.apiKeyScope")}: {t("admin.apiKeyScopeValue")} ·{" "}
-                    {t("admin.apiKeyNoExpiry")}
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                    <span>
+                      {t("admin.apiKeyScope")}:{" "}
+                      {(k.scopes ?? []).length > 0
+                        ? (k.scopes ?? []).map((sc) => (
+                            <span
+                              key={sc}
+                              className="admin-badge admin-badge-info"
+                            >
+                              {sc === "read"
+                                ? t("admin.apiKeyScopeRead")
+                                : t("admin.apiKeyScopeWrite")}
+                            </span>
+                          ))
+                        : t("admin.apiKeyScopeValue")}
+                    </span>
+                    <span>
+                      · {t("admin.apiKeyExpires")}:{" "}
+                      {k.expires_at ? (
+                        <>
+                          {new Date(k.expires_at).toLocaleDateString(
+                            locale === "en" ? "en-GB" : "es-ES",
+                          )}
+                          {new Date(k.expires_at).getTime() < Date.now() && (
+                            <span className="admin-badge admin-badge-danger ml-1">
+                              {t("admin.apiKeyExpired")}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        t("admin.apiKeyNoExpiry")
+                      )}
+                    </span>
                   </p>
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">

@@ -1526,6 +1526,31 @@
   }
 }
 
+/* Entrada escalonada de paneles + drawer lateral */
+.admin-panel {
+  animation: admin2-in 240ms ease both;
+}
+
+.admin-panel:nth-child(2) { animation-delay: 40ms; }
+.admin-panel:nth-child(3) { animation-delay: 80ms; }
+.admin-panel:nth-child(4) { animation-delay: 120ms; }
+
+@keyframes admin2-drawer-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+.admin2-drawer {
+  animation: admin2-drawer-in 220ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-panel,
+  .admin2-drawer {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin2-content {
     animation: none;

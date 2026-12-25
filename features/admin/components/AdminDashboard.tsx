@@ -113,6 +113,21 @@ const CONTACT_STATUS_CLASS: Record<string, string> = {
   replied: "admin-badge-success",
 };
 
+function readStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeStored(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
 const COLLAPSED_KEY = "admin_dash_collapsed";
 
 function readCollapsed(): Record<string, boolean> {
@@ -384,12 +399,35 @@ export function AdminDashboard({
   const [recentIssues, setRecentIssues] = useState<any[]>([]);
   const [recentIdeas, setRecentIdeas] = useState<any[]>([]);
 
-  const [period, setPeriod] = useState<Period>(30);
-  const [activityQuery, setActivityQuery] = useState("");
+  const [period, setPeriod] = useState<Period>(() => {
+    const v = readStored<number>("admin_dash_period", 30);
+
+    return v === 7 || v === 60 ? (v as Period) : 30;
+  });
+
+  useEffect(() => writeStored("admin_dash_period", period), [period]);
+  const [activityQuery, setActivityQuery] = useState(() =>
+    readStored<string>("admin_dash_activity_query", ""),
+  );
+
+  useEffect(
+    () => writeStored("admin_dash_activity_query", activityQuery),
+    [activityQuery],
+  );
   const [activityLimit, setActivityLimit] = useState(15);
   const [activityFilter, setActivityFilter] = useState<
     ActivityItem["type"] | "all"
-  >("all");
+  >(() =>
+    readStored<ActivityItem["type"] | "all">(
+      "admin_dash_activity_filter",
+      "all",
+    ),
+  );
+
+  useEffect(
+    () => writeStored("admin_dash_activity_filter", activityFilter),
+    [activityFilter],
+  );
   const [modal, setModal] = useState<DashModal>(null);
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(
     null,
