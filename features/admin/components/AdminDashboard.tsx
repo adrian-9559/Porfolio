@@ -101,6 +101,17 @@ function isTestAccount(u: UserWithProfile): boolean {
   );
 }
 
+const CONTACT_STATUS_KEY: Record<string, string> = {
+  pending: "admin.filterPending",
+  reviewed: "admin.filterReviewed",
+  replied: "admin.filterResponded",
+};
+const CONTACT_STATUS_CLASS: Record<string, string> = {
+  pending: "admin-badge-warning",
+  reviewed: "admin-badge-info",
+  replied: "admin-badge-success",
+};
+
 const COLLAPSED_KEY = "admin_dash_collapsed";
 
 function readCollapsed(): Record<string, boolean> {
@@ -726,7 +737,7 @@ export function AdminDashboard({
           type="button"
           onClick={() => setModal("visits")}
         >
-          <span className="admin-stat-label">{t("admin.visits30d")}</span>
+          <span className="admin-stat-label">{`${t("admin.visitsShort")} · ${period}d`}</span>
           <span className="admin-stat-value">
             {traffic60 ? <AnimatedNumber value={totalPeriod} /> : "—"}
           </span>
@@ -796,7 +807,7 @@ export function AdminDashboard({
               </span>
             }
             id="traffic"
-            title={`${t("admin.trafficChart")} · ${period}d`}
+            title={`${t("admin.trafficShort")} · ${period}d`}
           >
             <AdminBarChart data={trafficSlice} height={240} />
             <p className="mt-2 text-[11px] text-[var(--text-muted)]">
@@ -1240,7 +1251,7 @@ export function AdminDashboard({
 
       {modal === "visits" && (
         <Modal
-          title={`${t("admin.visits30d")} · ${period}d`}
+          title={`${t("admin.trafficShort")} · ${period}d`}
           onClose={() => setModal(null)}
         >
           {trafficError ? (
@@ -1254,7 +1265,7 @@ export function AdminDashboard({
                       {t("admin.date")}
                     </th>
                     <th className="py-2 text-right font-semibold">
-                      {t("admin.visits30d")}
+                      {t("admin.visitsShort")}
                     </th>
                   </tr>
                 </thead>
@@ -1321,8 +1332,10 @@ export function AdminDashboard({
                   <p className="mt-1 line-clamp-2 text-[12px] text-[var(--text-secondary)]">
                     {c.message}
                   </p>
-                  <span className="admin-badge admin-badge-info mt-1.5">
-                    {c.status}
+                  <span
+                    className={`admin-badge mt-1.5 ${CONTACT_STATUS_CLASS[c.status] ?? "admin-badge-info"}`}
+                  >
+                    {t(CONTACT_STATUS_KEY[c.status] ?? "admin.filterAll")}
                   </span>
                 </div>
               ))}

@@ -567,7 +567,9 @@
 		"apiKeyLastUsed": "Last used",
 		"undo": "Undo",
 		"roleRemoved": "Role removed",
-		"viewSection": "View section"
+		"viewSection": "View section",
+		"trafficShort": "Visits",
+		"visitsShort": "Visits"
 	},
 	"apps": {
 		"active": "Active",
