@@ -1442,8 +1442,7 @@
    HEADER
    ══════════════════════════════════════════════════════════════════════════════ */
 .admin-header {
-  position: sticky;
-  top: 0;
+  position: static;
   z-index: var(--z-sticky);
   height: 56px;
   background: color-mix(in srgb, var(--bg-primary) 80%, transparent);
