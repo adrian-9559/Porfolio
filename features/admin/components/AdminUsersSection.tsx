@@ -20,13 +20,41 @@ import { userService } from "@/services/userService";
 
 const PER_PAGE = 10;
 
+function readStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeStored(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
 export function AdminUsers() {
   const { t } = useT();
   const [users, setUsers] = useState<UserWithProfile[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string | null>(null);
+  const [search, setSearch] = useState(() =>
+    readStored<string>("admin_users_search", ""),
+  );
+
+  useEffect(() => writeStored("admin_users_search", search), [search]);
+  const [roleFilter, setRoleFilter] = useState<string | null>(() =>
+    readStored<string | null>("admin_users_filter", null),
+  );
+
+  useEffect(() => writeStored("admin_users_filter", roleFilter), [roleFilter]);
+  const [cols, setCols] = useState<{ email: boolean; roles: boolean }>(() =>
+    readStored("admin_users_cols", { email: true, roles: true }),
+  );
+
+  useEffect(() => writeStored("admin_users_cols", cols), [cols]);
   const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState<UserWithProfile | null>(
     null,
@@ -179,7 +207,7 @@ export function AdminUsers() {
           value={search}
           onChange={setSearch}
         />
-        <div className="flex gap-1.5 flex-wrap">
+        <div className="flex gap-1.5 flex-wrap items-center">
           <AdminFilterChip
             active={roleFilter === null}
             onClick={() => setRoleFilter(null)}
@@ -195,6 +223,25 @@ export function AdminUsers() {
               }
             >
               {r.name}
+            </AdminFilterChip>
+          ))}
+        </div>
+        <div className="flex gap-1.5 flex-wrap items-center">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            {t("admin.tableRoles")}:
+          </span>
+          {(
+            [
+              ["email", t("admin.colEmail")],
+              ["roles", t("admin.colRoles")],
+            ] as const
+          ).map(([key, label]) => (
+            <AdminFilterChip
+              key={key}
+              active={cols[key]}
+              onClick={() => setCols((c) => ({ ...c, [key]: !c[key] }))}
+            >
+              {label}
             </AdminFilterChip>
           ))}
         </div>
@@ -216,8 +263,8 @@ export function AdminUsers() {
               <thead>
                 <tr>
                   <th>{t("admin.tableName")}</th>
-                  <th>{t("admin.tableEmail")}</th>
-                  <th>{t("admin.tableRoles")}</th>
+                  {cols.email && <th>{t("admin.tableEmail")}</th>}
+                  {cols.roles && <th>{t("admin.tableRoles")}</th>}
                   <th className="text-right">{t("admin.tableActions")}</th>
                 </tr>
               </thead>
@@ -252,49 +299,53 @@ export function AdminUsers() {
                         ) : null}
                       </div>
                     </td>
-                    <td>
-                      <span className="text-[13px] text-[var(--text-muted)] truncate">
-                        {u.email}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="flex items-center gap-1 flex-wrap">
-                        {u.roles.map((r) => (
-                          <span
-                            key={r.id}
-                            className="group/role inline-flex items-center gap-0.5 admin-badge admin-badge-info"
-                          >
-                            {r.name}
-                            <button
-                              className="opacity-0 group-hover/role:opacity-100 transition-opacity text-[var(--accent)] hover:text-[var(--color-danger)] ml-0.5 leading-none"
-                              title={t("admin.removeRole")}
-                              onClick={() => handleRemoveRole(u.id, r.id)}
+                    {cols.email && (
+                      <td>
+                        <span className="text-[13px] text-[var(--text-muted)] truncate">
+                          {u.email}
+                        </span>
+                      </td>
+                    )}
+                    {cols.roles && (
+                      <td>
+                        <div className="flex items-center gap-1 flex-wrap">
+                          {u.roles.map((r) => (
+                            <span
+                              key={r.id}
+                              className="group/role inline-flex items-center gap-0.5 admin-badge admin-badge-info"
                             >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                        <select
-                          className="text-[10px] font-semibold border border-[var(--border-default)] rounded px-1.5 py-0.5 bg-[var(--bg-card)] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none"
-                          value=""
-                          onChange={(e) => {
-                            if (e.target.value)
-                              handleAssignRole(u.id, Number(e.target.value));
-                          }}
-                        >
-                          <option value="">+</option>
-                          {roles
-                            .filter(
-                              (r) => !u.roles.some((ur) => ur.id === r.id),
-                            )
-                            .map((r) => (
-                              <option key={r.id} value={r.id}>
-                                {r.name}
-                              </option>
-                            ))}
-                        </select>
-                      </div>
-                    </td>
+                              {r.name}
+                              <button
+                                className="opacity-0 group-hover/role:opacity-100 transition-opacity text-[var(--accent)] hover:text-[var(--color-danger)] ml-0.5 leading-none"
+                                title={t("admin.removeRole")}
+                                onClick={() => handleRemoveRole(u.id, r.id)}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                          <select
+                            className="text-[10px] font-semibold border border-[var(--border-default)] rounded px-1.5 py-0.5 bg-[var(--bg-card)] text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none"
+                            value=""
+                            onChange={(e) => {
+                              if (e.target.value)
+                                handleAssignRole(u.id, Number(e.target.value));
+                            }}
+                          >
+                            <option value="">+</option>
+                            {roles
+                              .filter(
+                                (r) => !u.roles.some((ur) => ur.id === r.id),
+                              )
+                              .map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.name}
+                                </option>
+                              ))}
+                          </select>
+                        </div>
+                      </td>
+                    )}
                     <td>
                       <div className="flex items-center gap-1 justify-end">
                         <IconBtn
