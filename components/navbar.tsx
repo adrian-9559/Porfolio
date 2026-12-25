@@ -43,9 +43,14 @@ export const Navbar = () => {
     };
   }, [menuOpen]);
 
+  // En el dashboard la barra superior no sigue al hacer scroll: se queda en su sitio.
+  const isDashboard = !!pathname && pathname.startsWith("/dashboard");
+
   return (
     <>
-      <header className="sticky top-0 z-50 w-full flex justify-center px-4 pt-3 pb-1 pointer-events-none">
+      <header
+        className={`${isDashboard ? "relative" : "sticky top-0"} z-50 w-full flex justify-center px-4 pt-3 pb-1 pointer-events-none`}
+      >
         <nav
           className={`pointer-events-auto w-full max-w-4xl flex items-center justify-between gap-3 px-3 h-12 rounded-2xl transition-all duration-300 ${
             scrolled
