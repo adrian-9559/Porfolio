@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   AdminPageHeader,
@@ -68,6 +68,9 @@ export function AdminBlogSection() {
   const { t } = useT();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | ContentType>("all");
+  const [visibleCount, setVisibleCount] = useState(24);
+
+  useEffect(() => setVisibleCount(24), [search, filter]);
 
   const TYPE_LABEL: Record<ContentType, string> = {
     article: t("admin.blogArticle"),
@@ -144,7 +147,7 @@ export function AdminBlogSection() {
           />
         ) : (
           <div className="flex flex-col">
-            {filtered.map((c) => (
+            {filtered.slice(0, visibleCount).map((c) => (
               <div
                 key={c.id}
                 className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--bg-hover)] transition-colors border-b border-[var(--border-default)] last:border-b-0"
@@ -203,6 +206,18 @@ export function AdminBlogSection() {
           </div>
         )}
       </AdminPanel>
+
+      {filtered.length > visibleCount && (
+        <div className="flex justify-center">
+          <button
+            className="ds-btn-secondary"
+            type="button"
+            onClick={() => setVisibleCount((n) => n + 24)}
+          >
+            {t("admin.showMore")} ({filtered.length - visibleCount})
+          </button>
+        </div>
+      )}
 
       <p className="text-xs text-center text-[var(--text-muted)]">
         {t("admin.showingCount", {

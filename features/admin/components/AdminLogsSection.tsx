@@ -299,14 +299,41 @@ function LogIcon({ icon }: { icon: string }) {
   );
 }
 
+function readStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeStored(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
 export function AdminLogsSection() {
   const { t } = useT();
   const [events, setEvents] = useState<LogEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<LogCategory | "all">(
-    "all",
+    () => readStored<LogCategory | "all">("admin_logs_category", "all"),
   );
-  const [search, setSearch] = useState("");
+
+  useEffect(
+    () => writeStored("admin_logs_category", activeCategory),
+    [activeCategory],
+  );
+  const [search, setSearch] = useState(() =>
+    readStored<string>("admin_logs_search", ""),
+  );
+
+  useEffect(() => writeStored("admin_logs_search", search), [search]);
+  const [visibleLimit, setVisibleLimit] = useState(30);
+
+  useEffect(() => setVisibleLimit(30), [activeCategory, search]);
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
   const load = useCallback(async () => {
@@ -419,7 +446,7 @@ export function AdminLogsSection() {
           <AdminEmptyState title={t("admin.noLogsFilter")} />
         ) : (
           <div className="divide-y divide-[var(--border-default)]">
-            {filtered.map((event) => {
+            {filtered.slice(0, visibleLimit).map((event) => {
               const cfg = CAT_CONFIG[event.category];
 
               return (
@@ -460,9 +487,18 @@ export function AdminLogsSection() {
 
       <p className="text-xs text-[var(--text-muted)] text-center">
         {t("admin.showingEvents", {
-          filtered: filtered.length,
+          filtered: Math.min(visibleLimit, filtered.length),
           total: events.length,
         })}
+        {filtered.length > visibleLimit && (
+          <button
+            className="ds-btn-secondary ml-3 !py-1 !text-[11px]"
+            type="button"
+            onClick={() => setVisibleLimit((n) => n + 30)}
+          >
+            {t("admin.showMore")}
+          </button>
+        )}
       </p>
     </div>
   );
