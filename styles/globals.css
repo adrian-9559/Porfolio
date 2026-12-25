@@ -1461,10 +1461,18 @@
 /* Dashboard Inicio — KPIs clicables y modal */
 .admin2-kpi {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   text-align: left;
   cursor: pointer;
   font: inherit;
   transition: transform 180ms ease, box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.admin2-kpi > span {
+  display: block;
 }
 
 .admin2-kpi:hover {
