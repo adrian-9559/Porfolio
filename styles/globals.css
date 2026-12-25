@@ -1458,6 +1458,46 @@
   min-width: 0;
 }
 
+/* Dashboard Inicio — KPIs clicables y modal */
+.admin2-kpi {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 180ms ease, box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.admin2-kpi:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes admin2-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.admin2-modal {
+  animation: admin2-modal-in 180ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin2-kpi:hover {
+    transform: none;
+  }
+
+  .admin2-modal {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin2-content {
     animation: none;
