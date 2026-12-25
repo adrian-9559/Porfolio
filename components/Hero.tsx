@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { ArrowShapeDownToLine } from "@gravity-ui/icons";
-import { Avatar, Button, Tooltip } from "@heroui/react";
+import { Avatar } from "@heroui/react";
 import Link from "next/link";
 
 import { useT } from "@/hooks/useT";
@@ -204,7 +204,7 @@ export default function Hero() {
         </ScrollReveal>
 
         <ScrollReveal
-          className="flex flex-col sm:flex-row gap-3 items-center"
+          className="flex flex-wrap justify-center gap-3 items-center"
           delay={300}
         >
           <Link href="#projects">
@@ -212,48 +212,49 @@ export default function Hero() {
               {t("hero.viewProjects")}
             </button>
           </Link>
-          <Tooltip>
-            <Tooltip.Trigger>
-              <Button
-                isIconOnly
-                aria-label={t("hero.downloadCV")}
-                className="ds-btn-icon !w-11 !h-11 !rounded-full"
-                variant="ghost"
-                onPress={() => setCvModalOpen(true)}
-              >
-                <ArrowShapeDownToLine
-                  className="w-4 h-4"
-                  style={{ color: "var(--text-primary)" }}
-                />
-              </Button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>
-              <p className="text-xs font-medium">{t("hero.downloadCV")}</p>
-            </Tooltip.Content>
-          </Tooltip>
-          <Tooltip>
-            <Tooltip.Trigger>
-              <a
-                aria-label="GitHub"
-                className="ds-btn-icon !w-11 !h-11 !rounded-full inline-flex items-center justify-center"
-                href={siteConfig.links.github}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-                </svg>
-              </a>
-            </Tooltip.Trigger>
-            <Tooltip.Content>
-              <p className="text-xs font-medium">GitHub</p>
-            </Tooltip.Content>
-          </Tooltip>
+          <button
+            aria-label={t("hero.downloadCV")}
+            className="ds-btn-secondary !rounded-full px-5 py-3 text-sm font-semibold"
+            type="button"
+            onClick={() => setCvModalOpen(true)}
+          >
+            <ArrowShapeDownToLine aria-hidden="true" className="w-4 h-4" />
+            {t("hero.downloadCV")}
+          </button>
+          <a
+            aria-label="GitHub"
+            className="ds-btn-secondary !rounded-full px-5 py-3 text-sm font-semibold no-underline"
+            href={siteConfig.links.github}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <svg
+              aria-hidden="true"
+              className="w-4 h-4"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+            GitHub
+          </a>
+          <a
+            aria-label="LinkedIn"
+            className="ds-btn-secondary !rounded-full px-5 py-3 text-sm font-semibold no-underline"
+            href={siteConfig.links.linkedin}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <svg
+              aria-hidden="true"
+              className="w-4 h-4"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+            </svg>
+            LinkedIn
+          </a>
         </ScrollReveal>
 
         <ScrollReveal

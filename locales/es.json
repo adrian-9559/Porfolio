@@ -9,7 +9,7 @@
 		"defines": "Lo que me define",
 		"hours": "Horas prácticas",
 		"intro": "Soy Adrián Escribano Pérez, desarrollador Full Stack especializado en React, Next.js, Node.js y TypeScript.",
-		"introFull": "Soy Adrián Escribano Pérez, un desarrollador Full Stack con más de 3 años de experiencia construyendo aplicaciones web modernas, escalables e intuitivas.",
+		"introFull": "Soy Adrián Escribano Pérez, desarrollador Full Stack junior. Me formé en DAW y SMR, hice prácticas en MelIT Technologies y Caredesk Soluciones, y actualmente estudio en 42 Madrid.",
 		"myApproach": "Mi enfoque",
 		"myStory": "Mi historia",
 		"projects": "Proyectos",
@@ -36,8 +36,8 @@
 		"tl2023Title": "Full Stack Developer",
 		"tl2024Desc": "Mayo–julio 2024. Desarrollo web completo en entorno profesional: Angular en el frontend, Java con Spring Boot y PHP/Laravel en el backend, MySQL, Git y metodología ágil.",
 		"tl2024Title": "MelIT Technologies — Desarrollador Full Stack en prácticas",
-		"tl2025Desc": "Ingresé al cursus de 42 Madrid para profundizar en sistemas, algoritmos y C/C++.",
-		"tl2025Title": "42 Madrid",
+		"tl2025Desc": "Estudiante del cursus de 42 Madrid desde abril de 2025: formación intensiva en sistemas, algoritmos y C/C++ (no es un empleo).",
+		"tl2025Title": "42 Madrid — formación",
 		"yearsExp": "Años de exp."
 	},
 	"admin": {
@@ -2261,15 +2261,15 @@
 		"formTitle": "Formulario de contacto",
 		"getInTouch": "Ponte en contacto",
 		"header": "Trabajemos juntos",
-		"intro": "¿Tienes un proyecto interesante? Cuéntame tu idea y la convertiremos en una solución digital.",
+		"intro": "Busco empleo como desarrollador full-stack junior, en modalidad híbrida o remota desde Coslada (Madrid). Si tienes una oferta o quieres hablar de una oportunidad, escríbeme.",
 		"linkedinMethod": "LinkedIn",
 		"linkedinMethodDesc": "Conéctate conmigo profesionalmente",
 		"locationMethod": "Ubicación",
-		"locationMethodDesc": "Disponible para trabajo remoto o presencial",
-		"locationMethodValue": "Madrid, España",
+		"locationMethodDesc": "Disponible para empleo híbrido o remoto",
+		"locationMethodValue": "Coslada, Madrid",
 		"mailSubject": "Contacto desde el Portafolio",
 		"message": "Mensaje",
-		"messagePlaceholder": "Cuéntame más sobre tu proyecto o idea...",
+		"messagePlaceholder": "Cuéntame los detalles de la oferta (puesto, modalidad, equipo…)",
 		"name": "Nombre",
 		"namePlaceholder": "Tu nombre",
 		"openEmailBtn": "Abrir email",
@@ -2291,12 +2291,13 @@
 		"privacyNote": "Al enviar este formulario guardamos tu nombre, correo y mensaje únicamente para responderte. Nada de spam ni cesiones a terceros.",
 		"sending": "Enviando...",
 		"socialLabel": "Redes sociales",
-		"socialProofFooter": "Respondo en menos de 24h · Presupuesto sin compromiso",
+		"socialProofFooter": "Respondo en menos de 24h · Híbrido/remoto desde Coslada (Madrid)",
 		"subject": "Asunto",
 		"subjectPlaceholder": "¿De qué trata tu mensaje?",
-		"subtitle": "Háblame de tu proyecto",
+		"subtitle": "Cuéntame la oferta",
 		"success": "Mensaje enviado correctamente",
-		"title": "Contacto"
+		"title": "Contacto",
+		"subjectJob": "Oferta de empleo"
 	},
 	"cookie": {
 		"acceptAll": "Aceptar todas",
@@ -2331,7 +2332,9 @@
 		"technologies": "Tecnologías",
 		"title": "Currículum Vitae",
 		"viewFull": "Ver formación completa →",
-		"yearsExp": "Años de Exp."
+		"yearsExp": "Años de Exp.",
+		"spanishNative": "Español: nativo",
+		"englishLevel": "Inglés: básico (lectura técnica)"
 	},
 	"dashboard": {
 		"activitySummary": "Aquí tienes un resumen de tu actividad reciente.",
@@ -2485,8 +2488,8 @@
 		"title": "Amigos"
 	},
 	"hero": {
-		"available": "Disponible para nuevos proyectos",
-		"description": "Construyo productos digitales con arquitecturas sólidas e interfaces que enamoran. Del backend al frontend, del código al resultado.",
+		"available": "Busco empleo junior full-stack · Híbrido/remoto (Madrid)",
+		"description": "Desarrollador full-stack junior en Coslada (Madrid). Busco una oportunidad en modalidad híbrida o remota: del backend al frontend, con React, Next.js, Node.js y TypeScript.",
 		"downloadCV": "Descargar CV",
 		"greeting": "Hola, soy Adrián Escribano 👋",
 		"projects": "Proyectos",
@@ -2510,7 +2513,7 @@
 	},
 	"home": {
 		"aboutBadge": "Sobre mí",
-		"aboutDesc": "Mi nombre es Adrián, tengo 24 años y vivo en Madrid. Me apasiona crear productos digitales que tengan un impacto real.",
+		"aboutDesc": "Mi nombre es Adrián, tengo 24 años y vivo en Coslada (Madrid). Me apasiona crear productos digitales que tengan un impacto real.",
 		"aboutIntro": "Desarrollador Full Stack con experiencia en React, Next.js, Node.js y TypeScript. Me especializo en crear arquitecturas sólidas e interfaces de usuario intuitivas y modernas.",
 		"aboutName": "Adrián Escribano Pérez",
 		"aboutTitle": "Conóceme un poco más",
@@ -2554,8 +2557,8 @@
 		"tray2023Title": "Primeros proyectos Full Stack",
 		"tray2024Desc": "Mayo–julio 2024. Desarrollo web completo en entorno profesional: Angular en el frontend, Java con Spring Boot y PHP/Laravel en el backend, MySQL, Git y metodología ágil.",
 		"tray2024Title": "MelIT Technologies — Prácticas Full Stack",
-		"tray2025Desc": "Proyectos de sistema de archivos, IRC y renderizado 3D con C y C++. Dominio de algoritmos y estructuras de datos.",
-		"tray2025Title": "Desarrollador Full Stack en 42 Madrid",
+		"tray2025Desc": "Formación (no empleo): proyectos de sistemas, IRC y renderizado 3D con C y C++. Algoritmos y estructuras de datos.",
+		"tray2025Title": "Estudiante de programación en 42 Madrid",
 		"trayBadge": "Trayectoria",
 		"trayTitle": "Mi camino profesional"
 	},
@@ -3019,12 +3022,12 @@
 			"viewAll": "Explorar Campus"
 		},
 		"cta": {
-			"badge": "✨ Trabajemos juntos",
-			"desc": "Cuéntame tu idea y la convertiremos en una solución digital que marque la diferencia.",
+			"badge": "Disponible para empleo junior",
+			"desc": "Busco empleo como desarrollador full-stack junior en modalidad híbrida o remota desde Coslada (Madrid). Cuéntame la oferta y te respondo en menos de 24h.",
 			"emailBtn": "Enviarme un email",
 			"linkedinLink": "LinkedIn",
-			"socialProof": "Respondo en menos de 24h · Presupuesto sin compromiso",
-			"title": "¿Tienes un proyecto\nen mente?"
+			"socialProof": "Respondo en menos de 24h · Híbrido/remoto desde Coslada (Madrid)",
+			"title": "¿Hablamos de una\noportunidad?"
 		},
 		"experience": {
 			"hint": "Haz clic en una tarjeta para ver responsabilidades y tecnologías.",

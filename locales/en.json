@@ -9,7 +9,7 @@
 		"defines": "What defines me",
 		"hours": "Practice hours",
 		"intro": "I'm Adrián Escribano Pérez, Full Stack developer specialized in React, Next.js, Node.js and TypeScript.",
-		"introFull": "I'm Adrián Escribano Pérez, a Full Stack developer with over 3 years of experience building modern, scalable and intuitive web applications.",
+		"introFull": "I'm Adrián Escribano Pérez, a junior Full Stack developer. I trained in DAW and SMR, interned at MelIT Technologies and Caredesk Soluciones, and I am currently studying at 42 Madrid.",
 		"myApproach": "My approach",
 		"myStory": "My story",
 		"projects": "Projects",
@@ -36,8 +36,8 @@
 		"tl2023Title": "Full Stack Developer",
 		"tl2024Desc": "May–July 2024. End-to-end web development in a professional environment: Angular on the frontend, Java with Spring Boot and PHP/Laravel on the backend, MySQL, Git and agile methodology.",
 		"tl2024Title": "MelIT Technologies — Full Stack Intern",
-		"tl2025Desc": "Joined the 42 Madrid cursus to deepen systems, algorithms and C/C++.",
-		"tl2025Title": "42 Madrid",
+		"tl2025Desc": "Student of the 42 Madrid cursus since April 2025: intensive training in systems, algorithms and C/C++ (not a job).",
+		"tl2025Title": "42 Madrid — education",
 		"yearsExp": "Years exp."
 	},
 	"admin": {
@@ -2261,15 +2261,15 @@
 		"formTitle": "Contact form",
 		"getInTouch": "Get in touch",
 		"header": "Let's work together",
-		"intro": "Got an interesting project? Tell me your idea and we'll turn it into a digital solution.",
+		"intro": "I am looking for a job as a junior full-stack developer, hybrid or remote from Coslada (Madrid). If you have an opening or would like to talk about an opportunity, write to me.",
 		"linkedinMethod": "LinkedIn",
 		"linkedinMethodDesc": "Connect with me professionally",
 		"locationMethod": "Location",
-		"locationMethodDesc": "Available for remote or on-site work",
-		"locationMethodValue": "Madrid, Spain",
+		"locationMethodDesc": "Available for hybrid or remote work",
+		"locationMethodValue": "Coslada, Madrid, Spain",
 		"mailSubject": "Contact from Portfolio",
 		"message": "Message",
-		"messagePlaceholder": "Tell me more about your project or idea...",
+		"messagePlaceholder": "Tell me the opening details (role, modality, team…)",
 		"name": "Name",
 		"namePlaceholder": "Your name",
 		"openEmailBtn": "Open email",
@@ -2291,12 +2291,13 @@
 		"privacyNote": "By submitting this form we store your name, email and message only to reply to you. No spam, no third parties.",
 		"sending": "Sending...",
 		"socialLabel": "Social media",
-		"socialProofFooter": "I respond within 24h · Free quote",
+		"socialProofFooter": "I respond within 24h · Hybrid/remote from Coslada, Madrid",
 		"subject": "Subject",
 		"subjectPlaceholder": "What is your message about?",
-		"subtitle": "Tell me about your project",
+		"subtitle": "Tell me about the opening",
 		"success": "Message sent successfully",
-		"title": "Contact"
+		"title": "Contact",
+		"subjectJob": "Job offer"
 	},
 	"cookie": {
 		"acceptAll": "Accept all",
@@ -2331,7 +2332,9 @@
 		"technologies": "Technologies",
 		"title": "Curriculum Vitae",
 		"viewFull": "View full education →",
-		"yearsExp": "Years Exp."
+		"yearsExp": "Years Exp.",
+		"spanishNative": "Spanish: native",
+		"englishLevel": "English: basic (technical reading)"
 	},
 	"dashboard": {
 		"activitySummary": "Here's a summary of your recent activity.",
@@ -2485,8 +2488,8 @@
 		"title": "Friends"
 	},
 	"hero": {
-		"available": "Available for new projects",
-		"description": "I build digital products with solid architectures and interfaces that delight. From backend to frontend, from code to result.",
+		"available": "Looking for a junior full-stack role · Hybrid/remote (Madrid)",
+		"description": "Junior full-stack developer based in Coslada (Madrid). I am looking for a hybrid or remote opportunity: from backend to frontend, with React, Next.js, Node.js and TypeScript.",
 		"downloadCV": "Download CV",
 		"greeting": "Hi, I'm Adrián Escribano 👋",
 		"projects": "Projects",
@@ -2510,7 +2513,7 @@
 	},
 	"home": {
 		"aboutBadge": "About me",
-		"aboutDesc": "My name is Adrián, I'm 24 years old and I live in Madrid. I'm passionate about creating digital products that have a real impact.",
+		"aboutDesc": "My name is Adrián, I'm 24 years old and I live in Coslada (Madrid). I'm passionate about creating digital products that have a real impact.",
 		"aboutIntro": "Full Stack developer with experience in React, Next.js, Node.js and TypeScript. I specialize in building solid architectures and modern, intuitive user interfaces.",
 		"aboutName": "Adrián Escribano Pérez",
 		"aboutTitle": "Get to know me better",
@@ -2554,8 +2557,8 @@
 		"tray2023Title": "First Full Stack Projects",
 		"tray2024Desc": "May–July 2024. End-to-end web development in a professional environment: Angular on the frontend, Java with Spring Boot and PHP/Laravel on the backend, MySQL, Git and agile methodology.",
 		"tray2024Title": "MelIT Technologies — Full Stack Internship",
-		"tray2025Desc": "File system, IRC and 3D rendering projects with C and C++. Mastery of algorithms and data structures.",
-		"tray2025Title": "Full Stack Developer at 42 Madrid",
+		"tray2025Desc": "Education (not a job): file systems, IRC and 3D rendering projects with C and C++. Algorithms and data structures.",
+		"tray2025Title": "Programming student at 42 Madrid",
 		"trayBadge": "Career",
 		"trayTitle": "My professional journey"
 	},
@@ -3019,12 +3022,12 @@
 			"viewAll": "Explore Campus"
 		},
 		"cta": {
-			"badge": "✨ Let's work together",
-			"desc": "Tell me your idea and I'll turn it into a digital solution that makes a difference.",
+			"badge": "Available for a junior role",
+			"desc": "I am looking for a job as a junior full-stack developer, hybrid or remote from Coslada (Madrid). Tell me about the opening and I will reply within 24 hours.",
 			"emailBtn": "Send me an email",
 			"linkedinLink": "LinkedIn",
-			"socialProof": "I respond within 24h · Free quote",
-			"title": "Have a project\nin mind?"
+			"socialProof": "I respond within 24h · Hybrid/remote from Coslada, Madrid",
+			"title": "Shall we talk about an\nopportunity?"
 		},
 		"experience": {
 			"hint": "Click on a card to see responsibilities and technologies.",

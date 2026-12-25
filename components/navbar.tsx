@@ -47,7 +47,7 @@ export const Navbar = () => {
     <>
       <header className="sticky top-0 z-50 w-full flex justify-center px-4 pt-3 pb-1 pointer-events-none">
         <nav
-          className={`pointer-events-auto w-full max-w-3xl flex items-center justify-between gap-4 px-3 h-12 rounded-2xl transition-all duration-300 ${
+          className={`pointer-events-auto w-full max-w-4xl flex items-center justify-between gap-3 px-3 h-12 rounded-2xl transition-all duration-300 ${
             scrolled
               ? "ds-glass shadow-lg"
               : "bg-[var(--bg-card)]/60 backdrop-blur-md border border-[var(--border-default)]"
@@ -98,12 +98,10 @@ export const Navbar = () => {
 
           {/* Right actions */}
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            {!loading && !isLoggedIn && (
-              <div className="hidden md:flex items-center gap-1.5">
-                <LanguageSwitcher />
-                <ThemeSwitch />
-              </div>
-            )}
+            <div className="flex items-center gap-1.5">
+              <LanguageSwitcher />
+              <ThemeSwitch />
+            </div>
 
             {!loading && isLoggedIn && <NotificationBell />}
 
@@ -194,17 +192,6 @@ export const Navbar = () => {
               );
             })}
           </div>
-          {!loading && !isLoggedIn && (
-            <div className="flex items-center justify-between gap-2 border-t border-[var(--border-default)] px-4 py-2.5">
-              <span className="text-xs font-medium text-[var(--text-muted)]">
-                {t("nav.preferences")}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <LanguageSwitcher />
-                <ThemeSwitch />
-              </div>
-            </div>
-          )}
           {!loading && !isLoggedIn && (
             <div className="px-2 pb-2">
               <button

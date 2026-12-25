@@ -60,7 +60,7 @@ export default function ContactForm() {
   const { t } = useT();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("project");
+  const [subject, setSubject] = useState("job");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot anti-spam
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -73,6 +73,7 @@ export default function ContactForm() {
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const subjectOptions = [
+    { value: "job", label: t("contact.subjectJob") },
     { value: "project", label: t("contact.subjectProject") },
     { value: "consult", label: t("contact.subjectConsult") },
     { value: "collab", label: t("contact.subjectCollab") },
@@ -148,7 +149,7 @@ export default function ContactForm() {
       setStatus("success");
       setName("");
       setEmail("");
-      setSubject("project");
+      setSubject("job");
       setMessage("");
       setWebsite("");
       setErrors({});
