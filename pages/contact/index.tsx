@@ -113,7 +113,7 @@ export default function ContactPage() {
   return (
     <DefaultLayout>
       <Seo
-        description="Contacta con Adrián Escribano: email, LinkedIn, GitHub e Instagram. ¿Hablamos de tu próximo proyecto?"
+        description="Contacta con Adrián Escribano: email, LinkedIn, GitHub e Instagram. Busca empleo junior full-stack, híbrido/remoto desde Coslada (Madrid)."
         title="Contacto"
       />
       <div>

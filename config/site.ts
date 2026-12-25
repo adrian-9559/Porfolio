@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "Adrián Escribano | Full Stack Developer",
   description:
     "Portfolio personal de Adrián Escribano Pérez — Desarrollador Full Stack especializado en React, Next.js, Node.js y TypeScript. Proyectos, blog y herramientas.",
-  url: "https://porfolio.dev",
+  url: "https://adrianescribano.vercel.app",
   locale: "es_ES",
   twitterHandle: "@adrian_9559",
   navItems: [
@@ -78,6 +78,6 @@ export const siteConfig = {
     maps: "https://maps.app.goo.gl/hgc8t5ktpxL6onhX6",
   },
   contact: {
-    email: "adrian.escribano3@gmail.com",
+    email: "adrian.escribano.perez@gmail.com",
   },
 };

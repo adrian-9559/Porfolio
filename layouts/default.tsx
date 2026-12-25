@@ -154,13 +154,13 @@ export default function DefaultLayout({ children, seo }: DefaultLayoutProps) {
               <div className="flex items-center gap-4">
                 <a
                   className="text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors no-underline"
-                  href="#"
+                  href="/privacidad"
                 >
                   {t("footer.privacy")}
                 </a>
                 <a
                   className="text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors no-underline"
-                  href="#"
+                  href="/terminos"
                 >
                   {t("footer.terms")}
                 </a>

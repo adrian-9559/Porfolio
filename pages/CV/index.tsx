@@ -142,6 +142,10 @@ export default function ResumePage() {
               <p className="text-base md:text-lg text-[#6e6e73] dark:text-[#86868b] max-w-2xl mx-auto leading-relaxed">
                 {t("cv.intro")}
               </p>
+              <p className="text-sm text-[#6e6e73] dark:text-[#86868b]">
+                {t("cv.languages")}: {t("cv.spanishNative")} ·{" "}
+                {t("cv.englishLevel")}
+              </p>
             </ScrollReveal>
             <ScrollReveal delay={300}>
               <div className="flex flex-col sm:flex-row gap-3 justify-center items-center pt-2">
