@@ -1407,6 +1407,117 @@
   transition: opacity var(--transition-fast);
 }
 
+/* ── Sidebar colapsado (desktop) ── */
+.admin-shell-collapsed .admin-sidebar {
+  width: 76px;
+}
+
+.admin-shell-collapsed .admin-sidebar-brand {
+  justify-content: center;
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.admin-shell-collapsed .admin-sidebar-brand-text,
+.admin-shell-collapsed .admin-sidebar-group-label,
+.admin-shell-collapsed .admin-sidebar-item-label,
+.admin-shell-collapsed .admin-sidebar-collapse-btn span {
+  display: none;
+}
+
+.admin-shell-collapsed .admin-sidebar-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.admin-shell-collapsed .admin-sidebar-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.admin-sidebar-collapse-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.admin-sidebar-collapse-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ── Favoritos ── */
+.admin-sidebar-fav-btn {
+  position: absolute;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.group:hover .admin-sidebar-fav-btn,
+.admin-sidebar-fav-btn.is-fav {
+  opacity: 1;
+}
+
+.admin-sidebar-fav-btn.is-fav {
+  color: var(--accent);
+}
+
+.admin-sidebar-fav-btn:hover {
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+
+/* ── Badge de pendientes con pulso suave ── */
+@keyframes admin-badge-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.admin-nav-badge {
+  animation: admin-badge-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-nav-badge {
+    animation: none;
+  }
+}
+
+/* Topbar compacta: entorno (≤640px) y breadcrumb (≤480px) se ocultan */
+@media (max-width: 639px) {
+  .admin-header .admin-env-badge {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header-breadcrumb {
+    display: none;
+  }
+}
+
 .admin-sidebar-item:hover .admin-sidebar-item-icon {
   opacity: 0.85;
 }
@@ -2005,6 +2116,14 @@
   gap: 0;
   border-bottom: 1px solid var(--border-default);
   padding: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.admin-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .admin-tab {

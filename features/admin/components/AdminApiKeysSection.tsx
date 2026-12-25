@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useT } from "@/hooks/useT";
-import { adminService, AdminApiKey } from "@/services/adminService";
-import { apiFetch } from "@/services/apiClient";
-import { relativeTime, SearchInput, IconBtn, Icons, Btn } from "./AdminShared";
+import { relativeTime } from "./AdminShared";
 import {
   AdminPageHeader,
   AdminStatGrid,
@@ -13,6 +10,10 @@ import {
   AdminLoadingSkeleton,
   AdminFilterChip,
 } from "./AdminShell";
+
+import { useT } from "@/hooks/useT";
+import { adminService, AdminApiKey } from "@/services/adminService";
+import { apiFetch } from "@/services/apiClient";
 
 // ── Create modal ───────────────────────────────────────────────────────────────
 
@@ -32,6 +33,7 @@ function CreateModal({
     e.preventDefault();
     if (!name.trim()) {
       setError(t("admin.apiKeyNameRequired"));
+
       return;
     }
     setLoading(true);
@@ -44,6 +46,7 @@ function CreateModal({
           body: JSON.stringify({ name: name.trim() }),
         },
       );
+
       onCreated(result);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : t("admin.apiKeyGenerateError"));
@@ -65,11 +68,14 @@ function CreateModal({
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             {t("admin.apiKeyGenerated")}
           </h3>
-          <button
-            className="ds-btn-icon"
-            onClick={onClose}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 16 16">
+          <button className="ds-btn-icon" onClick={onClose}>
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 16 16"
+            >
               <path d="M3 3l10 10M13 3L3 13" strokeLinecap="round" />
             </svg>
           </button>
@@ -77,7 +83,8 @@ function CreateModal({
         <form className="px-5 py-4 flex flex-col gap-4" onSubmit={handleSubmit}>
           <div>
             <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-              {t("admin.apiKeyName")} <span className="text-[var(--color-danger)]">*</span>
+              {t("admin.apiKeyName")}{" "}
+              <span className="text-[var(--color-danger)]">*</span>
             </label>
             <input
               autoFocus
@@ -87,7 +94,9 @@ function CreateModal({
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          {error && <p className="text-xs text-[var(--color-danger)]">{error}</p>}
+          {error && (
+            <p className="text-xs text-[var(--color-danger)]">{error}</p>
+          )}
           <div className="flex gap-2">
             <button
               className="ds-btn-secondary flex-1"
@@ -136,8 +145,18 @@ function RevealModal({
         <div className="px-5 pt-5 pb-4 border-b border-[var(--border-default)]">
           <div className="flex items-center gap-3 mb-1">
             <div className="w-8 h-8 rounded-lg bg-[var(--color-success)]/10 flex items-center justify-center text-[var(--color-success)]">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 16 16">
-                <path d="M13.5 4.5L6 12 2.5 8.5" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M13.5 4.5L6 12 2.5 8.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -161,7 +180,14 @@ function RevealModal({
             </button>
           </div>
           <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-[var(--color-warning)]/5 border border-[var(--color-warning)]/20">
-            <svg className="w-4 h-4 text-[var(--color-warning)] shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" viewBox="0 0 16 16">
+            <svg
+              className="w-4 h-4 text-[var(--color-warning)] shrink-0 mt-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.5"
+              viewBox="0 0 16 16"
+            >
               <path d="M8 1L1.5 13.5h13L8 1z" />
               <path d="M8 6v3.5M8 11v.5" />
             </svg>
@@ -191,11 +217,14 @@ export function AdminApiKeysSection() {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
 
   function toggleReveal(id: string) {
     setRevealed((prev) => {
       const next = new Set(prev);
+
       next.has(id) ? next.delete(id) : next.add(id);
+
       return next;
     });
   }
@@ -223,17 +252,21 @@ export function AdminApiKeysSection() {
     if (filter === "revoked" && k.is_active) return false;
     if (search) {
       const q = search.toLowerCase();
+
       return (
         k.name.toLowerCase().includes(q) ||
         (k.profiles?.full_name ?? "").toLowerCase().includes(q)
       );
     }
+
     return true;
   });
 
   const handleRevoke = async (id: string) => {
+    setConfirmRevokeId(null);
     try {
       const updated = await adminService.revokeApiKey(id);
+
       setKeys((ks) => ks.map((k) => (k.id === id ? { ...k, ...updated } : k)));
     } catch {}
   };
@@ -257,19 +290,13 @@ export function AdminApiKeysSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title={t("admin.apiKeysTitle")}
         description={t("admin.apiKeysCount", { total: keys.length, active })}
+        title={t("admin.apiKeysTitle")}
       />
 
       <AdminStatGrid cols={3}>
-        <AdminStat
-          label={t("admin.apiKeyFilterAll")}
-          value={keys.length}
-        />
-        <AdminStat
-          label={t("admin.apiKeyFilterActive")}
-          value={active}
-        />
+        <AdminStat label={t("admin.apiKeyFilterAll")} value={keys.length} />
+        <AdminStat label={t("admin.apiKeyFilterActive")} value={active} />
         <AdminStat
           label={t("admin.apiKeyFilterRevoked")}
           value={keys.length - active}
@@ -301,7 +328,14 @@ export function AdminApiKeysSection() {
             className="ds-btn-primary"
             onClick={() => setShowCreate(true)}
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 16 16">
+            <svg
+              className="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="2"
+              viewBox="0 0 16 16"
+            >
               <path d="M8 2v12M2 8h12" />
             </svg>
             {t("admin.apiKeyGenerate")}
@@ -325,7 +359,11 @@ export function AdminApiKeysSection() {
           <AdminLoadingSkeleton rows={5} />
         ) : filtered.length === 0 ? (
           <AdminEmptyState
-            title={search ? t("admin.apiKeyNoKeysSearch") : t("admin.apiKeyNoKeysHint")}
+            title={
+              search
+                ? t("admin.apiKeyNoKeysSearch")
+                : t("admin.apiKeyNoKeysHint")
+            }
           />
         ) : (
           <div className="divide-y divide-[var(--border-default)]">
@@ -337,7 +375,15 @@ export function AdminApiKeysSection() {
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${k.is_active ? "bg-[var(--accent)]/10 text-[var(--accent)]" : "bg-[var(--bg-hover)] text-[var(--text-muted)]"}`}
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
                     <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
                   </svg>
                 </div>
@@ -346,7 +392,9 @@ export function AdminApiKeysSection() {
                     <p className="text-sm font-medium text-[var(--text-primary)]">
                       {k.name}
                     </p>
-                    <span className={`admin-badge ${k.is_active ? "admin-badge-success" : "admin-badge-danger"}`}>
+                    <span
+                      className={`admin-badge ${k.is_active ? "admin-badge-success" : "admin-badge-danger"}`}
+                    >
                       {k.is_active
                         ? t("admin.apiKeyBadgeActive")
                         : t("admin.apiKeyBadgeRevoked")}
@@ -372,6 +420,10 @@ export function AdminApiKeysSection() {
                       {k.profiles?.full_name ?? t("admin.apiKeyOwner")}
                     </span>
                   </div>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                    {t("admin.apiKeyScope")}: {t("admin.apiKeyScopeValue")} ·{" "}
+                    {t("admin.apiKeyNoExpiry")}
+                  </p>
                 </div>
                 <div className="text-right shrink-0 hidden sm:block">
                   <p className="text-xs text-[var(--text-muted)]">
@@ -402,30 +454,67 @@ export function AdminApiKeysSection() {
                     onClick={() => toggleReveal(k.id)}
                   >
                     {revealed.has(k.id) ? (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" viewBox="0 0 14 14">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="1.5"
+                        viewBox="0 0 14 14"
+                      >
                         <path d="M1 7s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4z" />
                         <circle cx="7" cy="7" r="1.5" />
                         <path d="M1 1l12 12" />
                       </svg>
                     ) : (
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" viewBox="0 0 14 14">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="1.5"
+                        viewBox="0 0 14 14"
+                      >
                         <path d="M1 7s2-4 6-4 6 4 6 4-2 4-6 4-6-4-6-4z" />
                         <circle cx="7" cy="7" r="1.5" />
                       </svg>
                     )}
                   </button>
-                  {k.is_active && (
-                    <button
-                      className="ds-btn-icon"
-                      title={t("admin.apiKeyRevoke")}
-                      onClick={() => handleRevoke(k.id)}
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="4.93" x2="19.07" y1="4.93" y2="19.07" />
-                      </svg>
-                    </button>
-                  )}
+                  {k.is_active &&
+                    (confirmRevokeId === k.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          className="ds-btn-danger text-[10px] px-2.5 py-1"
+                          onClick={() => handleRevoke(k.id)}
+                        >
+                          {t("admin.apiKeyRevoke")}
+                        </button>
+                        <button
+                          className="ds-btn-secondary text-[10px] px-2.5 py-1"
+                          onClick={() => setConfirmRevokeId(null)}
+                        >
+                          {t("admin.cancel")}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        className="ds-btn-icon"
+                        title={t("admin.apiKeyRevoke")}
+                        onClick={() => setConfirmRevokeId(k.id)}
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeWidth="1.5"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="4.93" x2="19.07" y1="4.93" y2="19.07" />
+                        </svg>
+                      </button>
+                    ))}
                   {confirmDeleteId === k.id ? (
                     <div className="flex items-center gap-1">
                       <button
@@ -447,7 +536,14 @@ export function AdminApiKeysSection() {
                       title={t("admin.delete")}
                       onClick={() => setConfirmDeleteId(k.id)}
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" viewBox="0 0 24 24">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="1.5"
+                        viewBox="0 0 24 24"
+                      >
                         <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
                       </svg>
                     </button>

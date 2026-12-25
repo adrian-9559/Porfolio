@@ -1,8 +1,5 @@
 import { useState } from "react";
 
-import { useT } from "@/hooks/useT";
-import { allContent, ContentType, contentHref } from "@/lib/blog/registry";
-
 import {
   AdminPageHeader,
   AdminPanel,
@@ -11,9 +8,20 @@ import {
 } from "./AdminShell";
 import { SearchInput } from "./AdminShared";
 
+import { useT } from "@/hooks/useT";
+import { allContent, ContentType, contentHref } from "@/lib/blog/registry";
+
 const TYPE_ICONS: Record<ContentType, React.ReactElement> = {
   article: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
       <polyline points="14 2 14 8 20 8" />
       <line x1="16" x2="8" y1="13" y2="13" />
@@ -22,13 +30,29 @@ const TYPE_ICONS: Record<ContentType, React.ReactElement> = {
     </svg>
   ),
   tutorial: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
       <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
       <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
     </svg>
   ),
   tool: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+    <svg
+      className="w-4 h-4"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
       <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
     </svg>
   ),
@@ -75,21 +99,22 @@ export function AdminBlogSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
+        description={`${allContent.length} ${t("admin.entries")} · ${counts.articles} ${t("admin.articles").toLowerCase()} · ${counts.tutorials} ${t("admin.tutorials").toLowerCase()} · ${counts.tools} ${t("admin.tools").toLowerCase()}`}
         title={t("admin.blogTitle")}
-        description={`${allContent.length} ${t("admin.shortcutIssues").toLowerCase()} · ${counts.articles} ${t("admin.articles").toLowerCase()} · ${counts.tutorials} ${t("admin.tutorials").toLowerCase()} · ${counts.tools} ${t("admin.tools").toLowerCase()}`}
       />
 
       <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)] px-4 py-3">
         <p className="text-xs text-[var(--text-secondary)]">
-          <strong>{t("admin.blogNote").split(":")[0]}:</strong> {t("admin.blogNote").split(":").slice(1).join(":")}
+          <strong>{t("admin.blogNote").split(":")[0]}:</strong>{" "}
+          {t("admin.blogNote").split(":").slice(1).join(":")}
         </p>
       </div>
 
       <div className="flex flex-col gap-3">
         <SearchInput
+          placeholder={t("admin.searchContent")}
           value={search}
           onChange={setSearch}
-          placeholder={t("admin.searchContent")}
         />
         <div className="flex gap-1.5 flex-wrap">
           {(
@@ -114,8 +139,8 @@ export function AdminBlogSection() {
       <AdminPanel compact>
         {filtered.length === 0 ? (
           <AdminEmptyState
-            title={t("admin.noResults")}
             description={t("admin.noResultsHint")}
+            title={t("admin.noResults")}
           />
         ) : (
           <div className="flex flex-col">
@@ -159,7 +184,15 @@ export function AdminBlogSection() {
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    viewBox="0 0 24 24"
+                  >
                     <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
                     <polyline points="15 3 21 3 21 9" />
                     <line x1="10" x2="21" y1="14" y2="3" />
@@ -172,7 +205,10 @@ export function AdminBlogSection() {
       </AdminPanel>
 
       <p className="text-xs text-center text-[var(--text-muted)]">
-        {t("admin.showingCount", { filtered: filtered.length, total: allContent.length })}
+        {t("admin.showingCount", {
+          filtered: filtered.length,
+          total: allContent.length,
+        })}
       </p>
     </div>
   );

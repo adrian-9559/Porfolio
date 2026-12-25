@@ -12,11 +12,11 @@ import {
   AdminLoadingSkeleton,
   AdminFilterChip,
 } from "./AdminShell";
+import { SearchInput, IconBtn, Icons } from "./AdminShared";
 
 import { useT } from "@/hooks/useT";
 import { roleService } from "@/services/roleService";
 import { userService } from "@/services/userService";
-import { SearchInput, Badge, IconBtn, Icons } from "./AdminShared";
 
 const PER_PAGE = 10;
 
@@ -32,6 +32,11 @@ export function AdminUsers() {
     null,
   );
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [roleUndo, setRoleUndo] = useState<{
+    userId: string;
+    roleId: number;
+    roleName: string;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -99,9 +104,19 @@ export function AdminUsers() {
   };
 
   const handleRemoveRole = async (userId: string, roleId: number) => {
+    const roleName = roles.find((r) => r.id === roleId)?.name ?? "";
+
     await roleService.remove(userId, roleId);
+    setRoleUndo({ userId, roleId, roleName });
     load();
   };
+
+  useEffect(() => {
+    if (!roleUndo) return;
+    const id = setTimeout(() => setRoleUndo(null), 8000);
+
+    return () => clearTimeout(id);
+  }, [roleUndo]);
 
   const handleDelete = async (userId: string) => {
     await userService.delete(userId);
@@ -111,28 +126,58 @@ export function AdminUsers() {
 
   return (
     <div className="flex flex-col gap-6">
+      {roleUndo && (
+        <div className="fixed bottom-5 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-3 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-4 py-2.5 text-xs shadow-xl">
+          <span className="text-[var(--text-secondary)]">
+            {t("admin.roleRemoved")}: <strong>{roleUndo.roleName}</strong>
+          </span>
+          <button
+            className="font-semibold text-[var(--accent)] hover:underline"
+            type="button"
+            onClick={async () => {
+              const undo = roleUndo;
+
+              setRoleUndo(null);
+              await roleService.assign(undo.userId, undo.roleId);
+              load();
+            }}
+          >
+            {t("admin.undo")}
+          </button>
+        </div>
+      )}
       <AdminPageHeader
-        title={t("admin.users")}
-        description={t("admin.dashboardDesc")}
         actions={
           <button className="ds-btn-primary" onClick={load}>
             {t("admin.refresh")}
           </button>
         }
+        description={t("admin.dashboardDesc")}
+        title={t("admin.users")}
       />
 
       <AdminStatGrid cols={4}>
-        <AdminStat label={t("admin.userStatsTotal")} value={stats.total} accent />
+        <AdminStat
+          accent
+          label={t("admin.userStatsTotal")}
+          value={stats.total}
+        />
         <AdminStat label={t("admin.userStatsAdmins")} value={stats.admins} />
-        <AdminStat label={t("admin.userStatsConfirmed")} value={stats.confirmed} />
-        <AdminStat label={t("admin.userStatsUnconfirmed")} value={stats.unconfirmed} />
+        <AdminStat
+          label={t("admin.userStatsConfirmed")}
+          value={stats.confirmed}
+        />
+        <AdminStat
+          label={t("admin.userStatsUnconfirmed")}
+          value={stats.unconfirmed}
+        />
       </AdminStatGrid>
 
       <div className="flex flex-col gap-3">
         <SearchInput
+          placeholder={`${t("admin.tableEmail")} / ${t("admin.tableName")}...`}
           value={search}
           onChange={setSearch}
-          placeholder={`${t("admin.tableEmail")} / ${t("admin.tableName")}...`}
         />
         <div className="flex gap-1.5 flex-wrap">
           <AdminFilterChip
@@ -145,7 +190,9 @@ export function AdminUsers() {
             <AdminFilterChip
               key={r.id}
               active={roleFilter === r.name}
-              onClick={() => setRoleFilter(roleFilter === r.name ? null : r.name)}
+              onClick={() =>
+                setRoleFilter(roleFilter === r.name ? null : r.name)
+              }
             >
               {r.name}
             </AdminFilterChip>
@@ -160,8 +207,8 @@ export function AdminUsers() {
           </div>
         ) : paginated.length === 0 ? (
           <AdminEmptyState
-            title={t("admin.noUsersMatch")}
             description={t("admin.noUsersMatchHint")}
+            title={t("admin.noUsersMatch")}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -193,6 +240,16 @@ export function AdminUsers() {
                         >
                           {u.profile?.full_name ?? "—"}
                         </button>
+                        {/pruebas|test|demo|seed|ejemplo|example/i.test(
+                          u.email,
+                        ) ||
+                        /pruebas|test|demo|seed|ejemplo|example/i.test(
+                          u.profile?.full_name ?? "",
+                        ) ? (
+                          <span className="admin-badge admin-badge-warning shrink-0">
+                            {t("admin.testAccount")}
+                          </span>
+                        ) : null}
                       </div>
                     </td>
                     <td>
@@ -227,7 +284,9 @@ export function AdminUsers() {
                         >
                           <option value="">+</option>
                           {roles
-                            .filter((r) => !u.roles.some((ur) => ur.id === r.id))
+                            .filter(
+                              (r) => !u.roles.some((ur) => ur.id === r.id),
+                            )
                             .map((r) => (
                               <option key={r.id} value={r.id}>
                                 {r.name}
@@ -239,9 +298,9 @@ export function AdminUsers() {
                     <td>
                       <div className="flex items-center gap-1 justify-end">
                         <IconBtn
-                          onClick={() => setSelectedUser(u)}
-                          title={t("admin.viewUser")}
                           icon={Icons.check}
+                          title={t("admin.viewUser")}
+                          onClick={() => setSelectedUser(u)}
                         />
                         {confirmDelete === u.id ? (
                           <div className="flex items-center gap-1">
@@ -260,10 +319,10 @@ export function AdminUsers() {
                           </div>
                         ) : (
                           <IconBtn
-                            onClick={() => setConfirmDelete(u.id)}
-                            title={t("admin.delete")}
-                            icon={Icons.trash}
                             danger
+                            icon={Icons.trash}
+                            title={t("admin.delete")}
+                            onClick={() => setConfirmDelete(u.id)}
                           />
                         )}
                       </div>

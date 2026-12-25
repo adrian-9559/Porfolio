@@ -16,37 +16,44 @@ import {
   Legend,
 } from "recharts";
 
+import { useT } from "@/hooks/useT";
+
 interface BarChartProps {
   data: { date: string; visits: number }[];
   height?: number;
 }
 
 export function AdminBarChart({ data, height = 280 }: BarChartProps) {
+  const { t } = useT();
+
   if (data.length === 0) {
     return (
       <div
         className="flex items-center justify-center text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)]"
         style={{ height }}
       >
-        No data available
+        {t("admin.noData")}
       </div>
     );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
+    <ResponsiveContainer height={height} width="100%">
+      <BarChart
+        data={data}
+        margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+      >
+        <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" />
         <XAxis
+          axisLine={false}
           dataKey="date"
           tick={{ fontSize: 10, fill: "var(--text-muted)" }}
           tickLine={false}
-          axisLine={false}
         />
         <YAxis
+          axisLine={false}
           tick={{ fontSize: 10, fill: "var(--text-muted)" }}
           tickLine={false}
-          axisLine={false}
         />
         <Tooltip
           contentStyle={{
@@ -60,8 +67,8 @@ export function AdminBarChart({ data, height = 280 }: BarChartProps) {
         <Bar
           dataKey="visits"
           fill="var(--accent)"
-          radius={[4, 4, 0, 0]}
           maxBarSize={24}
+          radius={[4, 4, 0, 0]}
         />
       </BarChart>
     </ResponsiveContainer>
@@ -90,6 +97,7 @@ export function AdminDonutChart({
   colors,
   height = 200,
 }: DonutChartProps) {
+  const { t } = useT();
   const entries = Object.entries(data);
   const total = entries.reduce((a, [, v]) => a + v, 0);
 
@@ -99,7 +107,7 @@ export function AdminDonutChart({
         className="flex items-center justify-center text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)]"
         style={{ height }}
       >
-        No data available
+        {t("admin.noData")}
       </div>
     );
   }
@@ -107,21 +115,24 @@ export function AdminDonutChart({
   const chartData = entries.map(([name, value]) => ({ name, value }));
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <ResponsiveContainer height={height} width="100%">
       <PieChart>
         <Pie
-          data={chartData}
           cx="50%"
           cy="50%"
+          data={chartData}
+          dataKey="value"
           innerRadius={50}
           outerRadius={80}
           paddingAngle={3}
-          dataKey="value"
         >
           {chartData.map((entry, i) => (
             <Cell
               key={entry.name}
-              fill={colors?.[entry.name] ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
+              fill={
+                colors?.[entry.name] ??
+                DEFAULT_COLORS[i % DEFAULT_COLORS.length]
+              }
             />
           ))}
         </Pie>
@@ -134,8 +145,8 @@ export function AdminDonutChart({
           }}
         />
         <Legend
-          iconType="circle"
           iconSize={8}
+          iconType="circle"
           wrapperStyle={{ fontSize: "11px" }}
         />
       </PieChart>
@@ -152,33 +163,42 @@ export function AdminHorizontalBarChart({
   data,
   height = 200,
 }: HorizontalBarChartProps) {
+  const { t } = useT();
+
   if (data.length === 0) {
     return (
       <div
         className="flex items-center justify-center text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)]"
         style={{ height }}
       >
-        No data available
+        {t("admin.noData")}
       </div>
     );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
+    <ResponsiveContainer height={height} width="100%">
       <BarChart
         data={data}
         layout="vertical"
         margin={{ top: 5, right: 10, left: 10, bottom: 5 }}
       >
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" horizontal={false} />
-        <XAxis type="number" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+        <CartesianGrid
+          horizontal={false}
+          stroke="var(--border-default)"
+          strokeDasharray="3 3"
+        />
+        <XAxis
+          tick={{ fontSize: 10, fill: "var(--text-muted)" }}
+          type="number"
+        />
         <YAxis
-          type="category"
+          axisLine={false}
           dataKey="path"
           tick={{ fontSize: 10, fill: "var(--text-muted)" }}
-          width={120}
           tickLine={false}
-          axisLine={false}
+          type="category"
+          width={120}
         />
         <Tooltip
           contentStyle={{
@@ -188,7 +208,12 @@ export function AdminHorizontalBarChart({
             fontSize: "12px",
           }}
         />
-        <Bar dataKey="visits" fill="var(--accent)" radius={[0, 4, 4, 0]} maxBarSize={18} />
+        <Bar
+          dataKey="visits"
+          fill="var(--accent)"
+          maxBarSize={18}
+          radius={[0, 4, 4, 0]}
+        />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -207,37 +232,42 @@ export function AdminAreaChart({
   color = "#8b5cf6",
   label = "Value",
 }: AreaChartProps) {
+  const { t } = useT();
+
   if (data.length === 0) {
     return (
       <div
         className="flex items-center justify-center text-xs text-[var(--text-muted)] rounded-xl border border-[var(--border-default)] bg-[var(--bg-card)]"
         style={{ height }}
       >
-        No data available
+        {t("admin.noData")}
       </div>
     );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+    <ResponsiveContainer height={height} width="100%">
+      <AreaChart
+        data={data}
+        margin={{ top: 5, right: 10, left: -10, bottom: 5 }}
+      >
         <defs>
-          <linearGradient id={`gradient-${label}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`gradient-${label}`} x1="0" x2="0" y1="0" y2="1">
             <stop offset="5%" stopColor={color} stopOpacity={0.3} />
             <stop offset="95%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
+        <CartesianGrid stroke="var(--border-default)" strokeDasharray="3 3" />
         <XAxis
+          axisLine={false}
           dataKey="date"
           tick={{ fontSize: 10, fill: "var(--text-muted)" }}
           tickLine={false}
-          axisLine={false}
         />
         <YAxis
+          axisLine={false}
           tick={{ fontSize: 10, fill: "var(--text-muted)" }}
           tickLine={false}
-          axisLine={false}
         />
         <Tooltip
           contentStyle={{
@@ -248,11 +278,11 @@ export function AdminAreaChart({
           }}
         />
         <Area
-          type="monotone"
           dataKey="value"
+          fill={`url(#gradient-${label})`}
           stroke={color}
           strokeWidth={2}
-          fill={`url(#gradient-${label})`}
+          type="monotone"
         />
       </AreaChart>
     </ResponsiveContainer>
