@@ -1458,6 +1458,26 @@
   min-width: 0;
 }
 
+/* Navegación lateral (dentro del layout público) */
+.admin2-body {
+  display: flex;
+  gap: var(--space-5);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.admin2-side {
+  position: sticky;
+  top: 6.25rem;
+  height: calc(100vh - 7.5rem);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+}
+
+.admin2-body .admin2-content {
+  flex: 1;
+}
+
 /* Dashboard Inicio — KPIs clicables y modal (v2) */
 .admin2-kpi {
   width: 100%;

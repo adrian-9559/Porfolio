@@ -133,9 +133,18 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const { t } = useT();
-  const [area, setArea] = useState<string>(
-    () => NAV_ITEMS.find((i) => i.id === section)?.group ?? "home",
-  );
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return (
+        JSON.parse(
+          localStorage.getItem("admin_sidebar_collapsed") ?? "false",
+        ) === true
+      );
+    } catch {
+      return false;
+    }
+  });
   const [favorites, setFavorites] = useState<string[]>(() => readFavorites());
   const [badges, setBadges] = useState<Record<string, number>>({});
   const [healthOk, setHealthOk] = useState<boolean | null>(null);
@@ -149,20 +158,26 @@ export function AdminShell({
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
-  // El área visible sigue a la sección activa (⌘K, accesos de Inicio…)
-  useEffect(() => {
-    const g = NAV_ITEMS.find((i) => i.id === section)?.group;
-
-    if (g) setArea(g);
-  }, [section]);
-
   const handleNav = useCallback(
     (id: AdminSection) => {
       onNavigate(id);
       setSearchOpen(false);
+      setMobileOpen(false);
     },
     [onNavigate],
   );
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+
+      try {
+        localStorage.setItem("admin_sidebar_collapsed", JSON.stringify(next));
+      } catch {}
+
+      return next;
+    });
+  }, []);
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => {
@@ -259,54 +274,58 @@ export function AdminShell({
   }, []);
 
   const favoriteItems = NAV_ITEMS.filter((i) => favorites.includes(i.id));
-  const areaItems = NAV_ITEMS.filter((i) => i.group === area);
 
-  const renderPill = (item: NavItem) => {
+  const renderSideItem = (item: NavItem) => {
     const active = section === item.id;
     const count = badges[item.id] ?? 0;
     const isFav = favorites.includes(item.id);
 
     return (
-      <div key={item.id} className="admin2-pill-wrap">
+      <div key={item.id} className="group relative flex items-center">
         <button
           aria-current={active ? "page" : undefined}
-          className={`admin2-pill ${active ? "is-active" : ""}`}
+          className={`admin-sidebar-item ${active ? "admin-sidebar-item-active" : ""}`}
+          title={collapsed ? t(NAV_LABELS[item.id] ?? item.id) : undefined}
           type="button"
           onClick={() => handleNav(item.id)}
         >
           <span className="admin-sidebar-item-icon">{item.icon}</span>
-          <span>{t(NAV_LABELS[item.id] ?? item.id)}</span>
-          {count > 0 && (
+          <span className="admin-sidebar-item-label">
+            {t(NAV_LABELS[item.id] ?? item.id)}
+          </span>
+          {count > 0 && !collapsed && (
             <span className="admin-badge admin-badge-danger admin-nav-badge tabular-nums">
               {count}
             </span>
           )}
         </button>
-        <button
-          aria-label={t("admin.favorites")}
-          className={`admin2-fav-btn ${isFav ? "is-fav" : ""}`}
-          title={t("admin.favorites")}
-          type="button"
-          onClick={() => toggleFavorite(item.id)}
-        >
-          <svg
-            aria-hidden="true"
-            fill={isFav ? "currentColor" : "none"}
-            height="11"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            viewBox="0 0 24 24"
-            width="11"
+        {!collapsed && (
+          <button
+            aria-label={t("admin.favorites")}
+            className={`admin-sidebar-fav-btn ${isFav ? "is-fav" : ""}`}
+            title={t("admin.favorites")}
+            type="button"
+            onClick={() => toggleFavorite(item.id)}
           >
-            <path d="M12 2.5l2.85 6.15 6.65.65-5 4.35 1.5 6.5L12 16.9 6 20.15l1.5-6.5-5-4.35 6.65-.65z" />
-          </svg>
-        </button>
+            <svg
+              aria-hidden="true"
+              fill={isFav ? "currentColor" : "none"}
+              height="11"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              viewBox="0 0 24 24"
+              width="11"
+            >
+              <path d="M12 2.5l2.85 6.15 6.65.65-5 4.35 1.5 6.5L12 16.9 6 20.15l1.5-6.5-5-4.35 6.65-.65z" />
+            </svg>
+          </button>
+        )}
       </div>
     );
   };
 
   return (
-    <div className="admin2">
+    <div className={`admin2 ${collapsed ? "admin-shell-collapsed" : ""}`}>
       {/* Cabecera del panel */}
       <div className="admin2-head">
         <div className="min-w-0">
@@ -314,6 +333,25 @@ export function AdminShell({
           <p className="admin2-subtitle">{t(NAV_LABELS[section] ?? section)}</p>
         </div>
         <div className="admin2-head-actions">
+          <button
+            aria-label={t("admin.menuToggle") || "Menu"}
+            className="admin-header-menu-btn md:!hidden"
+            type="button"
+            onClick={() => setMobileOpen(true)}
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="16"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
           <button
             className="admin2-search-btn"
             type="button"
@@ -354,40 +392,82 @@ export function AdminShell({
         </div>
       </div>
 
-      {/* Favoritos */}
-      {favoriteItems.length > 0 && (
-        <div className="admin2-favs">
-          <span className="admin2-row-label">{t("admin.favorites")}</span>
-          <div className="admin2-pills">{favoriteItems.map(renderPill)}</div>
-        </div>
-      )}
-
-      {/* Áreas */}
-      <div className="admin2-areas" role="tablist">
-        {AREAS.map((a) => (
+      {/* Navegación lateral por categorías */}
+      <div className="admin2-body">
+        {mobileOpen && (
           <button
-            key={a.id}
-            aria-selected={area === a.id}
-            className={`admin2-area-btn ${area === a.id ? "is-active" : ""}`}
-            role="tab"
+            aria-label="Close"
+            className="admin-sidebar-overlay border-0 p-0"
             type="button"
-            onClick={() => setArea(a.id)}
-          >
-            {t(a.labelKey)}
-            {a.id !== "home" &&
-              NAV_ITEMS.filter((i) => i.group === a.id).some(
-                (i) => (badges[i.id] ?? 0) > 0,
-              ) && <span aria-hidden="true" className="admin2-area-dot" />}
-          </button>
-        ))}
-      </div>
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
 
-      {/* Secciones del área */}
-      <div className="admin2-pills">{areaItems.map(renderPill)}</div>
+        <aside
+          className={`admin-sidebar admin2-side ${mobileOpen ? "admin-sidebar-open" : ""}`}
+        >
+          <nav className="admin-sidebar-nav">
+            {favoriteItems.length > 0 && (
+              <div className="admin-sidebar-group">
+                <div className="admin-sidebar-group-label">
+                  {t("admin.favorites")}
+                </div>
+                {favoriteItems.map(renderSideItem)}
+              </div>
+            )}
+            {AREAS.map((a) => {
+              const items = NAV_ITEMS.filter((i) => i.group === a.id);
 
-      {/* Contenido de la sección */}
-      <div key={section} className="admin2-content">
-        {children}
+              if (items.length === 0) return null;
+
+              return (
+                <div key={a.id} className="admin-sidebar-group">
+                  <div className="admin-sidebar-group-label">
+                    {t(a.labelKey)}
+                  </div>
+                  {items.map(renderSideItem)}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="admin-sidebar-footer">
+            <button
+              aria-label={
+                collapsed
+                  ? t("admin.expandSidebar")
+                  : t("admin.collapseSidebar")
+              }
+              className="admin-sidebar-collapse-btn"
+              type="button"
+              onClick={toggleCollapsed}
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                style={{
+                  transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
+                  transition: "transform 200ms ease",
+                }}
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+              <span>{t("admin.collapseSidebar")}</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Contenido de la sección */}
+        <div key={section} className="admin2-content">
+          {children}
+        </div>
       </div>
 
       {/* ⌘K global search */}

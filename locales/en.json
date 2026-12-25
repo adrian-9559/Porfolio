@@ -590,7 +590,8 @@
 		"groupOlder": "Earlier",
 		"activitySearch": "Search activity…",
 		"activityShowMore": "Show more ({n})",
-		"activityCount": "{n} items"
+		"activityCount": "{n} items",
+		"menuToggle": "Open menu"
 	},
 	"apps": {
 		"active": "Active",
