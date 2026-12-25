@@ -1514,7 +1514,7 @@
 
 @media (max-width: 480px) {
   .admin-header-breadcrumb {
-    display: none;
+    display: none !important;
   }
 }
 
