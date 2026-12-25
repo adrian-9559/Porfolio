@@ -175,9 +175,6 @@ export default function PublicacionPage() {
                 <span>
                   {t("publications.minutesRead", { n: post.reading_minutes })}
                 </span>
-                <span>
-                  {post.views} {t("publications.viewsLabel")}
-                </span>
                 {post.pinned && (
                   <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-interactive)]">
                     {t("publications.pinned")}

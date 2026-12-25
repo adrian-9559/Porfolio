@@ -1,0 +1,21 @@
+# Adrián Escribano Pérez — Portfolio
+
+> Portfolio personal de Adrián Escribano Pérez, desarrollador Full Stack junior en Coslada (Madrid).
+> Busca empleo como desarrollador full-stack junior en modalidad híbrida o remota.
+> Formación: DAW y SMR (IES Luis Braille), 42 Madrid en curso. Prácticas: MelIT Technologies (may-jul 2024) y Caredesk Soluciones (abr-jul 2022).
+
+## Secciones principales
+
+- [Inicio](https://adrianescribano.vercel.app/): presentación y trayectoria.
+- [Proyectos](https://adrianescribano.vercel.app/projects): proyectos con ficha detallada (qué es, stack, arquitectura, rol, retos y enlaces).
+- [Publicaciones](https://adrianescribano.vercel.app/publicaciones): artículos técnicos en español e inglés.
+- [Documentación](https://adrianescribano.vercel.app/docs): guías y documentos técnicos.
+- [Sobre mí](https://adrianescribano.vercel.app/about): trayectoria y formación.
+- [CV](https://adrianescribano.vercel.app/CV): trayectoria y descarga del CV en PDF (español e inglés).
+- [Contacto](https://adrianescribano.vercel.app/contact): email, LinkedIn, GitHub y formulario.
+
+## Enlaces
+
+- GitHub: https://github.com/adrian-9559/
+- LinkedIn: https://www.linkedin.com/in/adrian-escribano-perez/
+- Email: adrian.escribano.perez@gmail.com

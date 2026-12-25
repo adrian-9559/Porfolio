@@ -2,6 +2,14 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async rewrites() {
+    return [
+      {
+        source: "/server-sitemap.xml",
+        destination: "/sitemap.xml",
+      },
+    ];
+  },
   async redirects() {
     return [
       {

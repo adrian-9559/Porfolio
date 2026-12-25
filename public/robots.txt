@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://porfolio.dev/server-sitemap.xml
+Sitemap: https://adrianescribano.vercel.app/sitemap.xml
