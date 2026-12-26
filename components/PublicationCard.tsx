@@ -84,11 +84,6 @@ export default function PublicationCard({
           <span>
             {t("publications.minutesRead", { n: post.reading_minutes })}
           </span>
-          {post.pinned && (
-            <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-interactive)]">
-              {t("publications.pinned")}
-            </span>
-          )}
           {post.status === "draft" && (
             <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
               {t("publications.statusDraft")}

@@ -6,7 +6,11 @@ import { useRouter } from "next/router";
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
-import { fetchPublications, type Publication } from "@/lib/publications";
+import {
+  fetchPublications,
+  sortByPublishedDesc,
+  type Publication,
+} from "@/lib/publications";
 import { fetchPublishedPublications } from "@/lib/publications-server";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import PublicationCard from "@/components/PublicationCard";
@@ -52,9 +56,9 @@ export default function PublicacionesPage({
     return [...set].sort();
   }, [posts]);
 
-  const visible = activeTag
-    ? posts.filter((p) => p.tags.includes(activeTag))
-    : posts;
+  const visible = sortByPublishedDesc(
+    activeTag ? posts.filter((p) => p.tags.includes(activeTag)) : posts,
+  );
 
   const chipCls = (active: boolean) =>
     `rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors no-underline ${
