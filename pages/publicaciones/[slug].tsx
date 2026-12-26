@@ -1,5 +1,6 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
+import type { GetStaticPaths, GetStaticProps } from "next";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -7,51 +8,69 @@ import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import {
+  ApiError,
   fetchPublicationBySlug,
   localizedPublication,
   registerView,
   type PublicationDetail,
 } from "@/lib/publications";
+import {
+  fetchPublicationDetail,
+  fetchPublishedPublications,
+} from "@/lib/publications-server";
 import PublicationBody, {
   cleanPublicationText,
 } from "@/components/publications/PublicationBody";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import { siteConfig } from "@/config/site";
 
-export default function PublicacionPage() {
+export default function PublicacionPage({
+  initialDetail,
+}: {
+  initialDetail: PublicationDetail | null;
+}) {
   const { t, locale } = useT();
   const router = useRouter();
   const slug = typeof router.query.slug === "string" ? router.query.slug : "";
-  const [detail, setDetail] = useState<PublicationDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [detail, setDetail] = useState<PublicationDetail | null>(initialDetail);
+  const [loading, setLoading] = useState(!initialDetail);
+  const [errorKind, setErrorKind] = useState<"notfound" | "network" | null>(
+    null,
+  );
   const viewedRef = useRef<string>("");
 
-  useEffect(() => {
-    if (!slug) return;
-    let alive = true;
-
+  const load = useCallback(async (slugToLoad: string) => {
     setLoading(true);
-    fetchPublicationBySlug(slug)
-      .then((d) => {
-        if (!alive) return;
-        setDetail(d);
-        if (viewedRef.current !== slug) {
-          viewedRef.current = slug;
-          void registerView(slug);
-        }
-      })
-      .catch(() => {
-        if (alive) setError(true);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
+    setErrorKind(null);
+    try {
+      const d = await fetchPublicationBySlug(slugToLoad);
 
-    return () => {
-      alive = false;
-    };
-  }, [slug]);
+      setDetail(d);
+      if (viewedRef.current !== slugToLoad) {
+        viewedRef.current = slugToLoad;
+        void registerView(slugToLoad);
+      }
+    } catch (err) {
+      setErrorKind(
+        err instanceof ApiError && err.status === 404 ? "notfound" : "network",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Con ISR el detalle ya viene generado de servidor; el fetch en cliente solo
+  // cubre borradores (preview) o generaciones fallidas por cold start.
+  useEffect(() => {
+    if (!slug || initialDetail) return;
+    void load(slug);
+  }, [slug, initialDetail, load]);
+
+  useEffect(() => {
+    if (!initialDetail || !slug || viewedRef.current === slug) return;
+    viewedRef.current = slug;
+    void registerView(slug);
+  }, [initialDetail, slug]);
 
   const post = detail?.publication ?? null;
   const loc = post ? localizedPublication(post, locale) : null;
@@ -109,7 +128,22 @@ export default function PublicacionPage() {
           </div>
         )}
 
-        {!loading && (error || !post) && (
+        {!loading && !post && errorKind === "network" && (
+          <div className="ds-card p-8 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
+              {t("publications.errorLoad")}
+            </p>
+            <button
+              className="ds-btn-primary mt-4 !py-2 !text-sm"
+              type="button"
+              onClick={() => void load(slug)}
+            >
+              {t("publications.retry")}
+            </button>
+          </div>
+        )}
+
+        {!loading && !post && errorKind !== "network" && (
           <div className="ds-card p-8 text-center">
             <p className="text-sm text-[var(--text-secondary)]">
               {t("publications.notFound")}
@@ -295,3 +329,26 @@ export default function PublicacionPage() {
     </DefaultLayout>
   );
 }
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await fetchPublishedPublications();
+
+  return {
+    paths: (posts ?? []).map((p) => ({ params: { slug: p.slug } })),
+    // Publicaciones futuras: se generan en la primera visita y luego se
+    // sirven desde CDN (ISR), sin depender del cold start en cada lectura.
+    fallback: "blocking",
+  };
+};
+
+export const getStaticProps: GetStaticProps<{
+  initialDetail: PublicationDetail | null;
+}> = async ({ params }) => {
+  const slug = typeof params?.slug === "string" ? params.slug : "";
+  const detail = slug ? await fetchPublicationDetail(slug) : null;
+
+  return {
+    props: { initialDetail: detail },
+    revalidate: 60,
+  };
+};

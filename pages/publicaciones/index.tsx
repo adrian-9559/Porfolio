@@ -1,4 +1,5 @@
-"use client";
+import type { GetStaticProps } from "next";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 
@@ -6,19 +7,25 @@ import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import { fetchPublications, type Publication } from "@/lib/publications";
+import { fetchPublishedPublications } from "@/lib/publications-server";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import PublicationCard from "@/components/PublicationCard";
 
-export default function PublicacionesPage() {
+export default function PublicacionesPage({
+  initialPosts,
+}: {
+  initialPosts: Publication[] | null;
+}) {
   const { t } = useT();
   const router = useRouter();
-  const [posts, setPosts] = useState<Publication[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState<Publication[]>(initialPosts ?? []);
+  const [loading, setLoading] = useState(!initialPosts);
   const [error, setError] = useState(false);
   const activeTag =
     typeof router.query.tag === "string" ? router.query.tag : "";
 
   useEffect(() => {
+    if (initialPosts) return;
     let alive = true;
 
     fetchPublications()
@@ -167,3 +174,10 @@ export default function PublicacionesPage() {
     </DefaultLayout>
   );
 }
+
+export const getStaticProps: GetStaticProps<{
+  initialPosts: Publication[] | null;
+}> = async () => ({
+  props: { initialPosts: await fetchPublishedPublications() },
+  revalidate: 60,
+});
