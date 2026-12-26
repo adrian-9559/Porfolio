@@ -169,6 +169,14 @@ async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
     : new ApiError("Error de red al cargar publicaciones");
 }
 
+/** Orden editorial del sitio: más reciente arriba, sin fijadas privilegiadas. */
+export function sortByPublishedDesc(posts: Publication[]): Publication[] {
+  return [...posts].sort(
+    (a, b) =>
+      new Date(b.published_at).getTime() - new Date(a.published_at).getTime(),
+  );
+}
+
 export async function fetchPublications(opts?: {
   tag?: string;
   series?: string;

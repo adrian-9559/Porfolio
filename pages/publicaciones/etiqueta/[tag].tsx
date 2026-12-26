@@ -7,7 +7,11 @@ import { useRouter } from "next/router";
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
-import { fetchPublications, type Publication } from "@/lib/publications";
+import {
+  fetchPublications,
+  sortByPublishedDesc,
+  type Publication,
+} from "@/lib/publications";
 import {
   fetchPublishedByTag,
   fetchPublishedPublications,
@@ -100,7 +104,7 @@ export default function EtiquetaPage({
               {t("publications.empty")}
             </p>
           )}
-          {posts.map((post, i) => (
+          {sortByPublishedDesc(posts).map((post, i) => (
             <ScrollReveal key={post.id} delay={Math.min(i * 80, 240)}>
               <PublicationCard post={post} />
             </ScrollReveal>

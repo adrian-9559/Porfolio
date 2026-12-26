@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { useT } from "@/hooks/useT";
-import { fetchPublications, type Publication } from "@/lib/publications";
+import {
+  fetchPublications,
+  sortByPublishedDesc,
+  type Publication,
+} from "@/lib/publications";
 import PublicationCard from "@/components/PublicationCard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
@@ -16,7 +20,7 @@ export default function PublicationsPreview() {
 
     fetchPublications()
       .then((data) => {
-        if (alive) setPosts(data.slice(0, 3));
+        if (alive) setPosts(sortByPublishedDesc(data).slice(0, 3));
       })
       .catch(() => {});
 
