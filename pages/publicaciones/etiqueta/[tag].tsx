@@ -1,5 +1,6 @@
-"use client";
-import { useEffect, useState } from "react";
+import type { GetStaticPaths, GetStaticProps } from "next";
+
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -7,37 +8,44 @@ import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
 import { useT } from "@/hooks/useT";
 import { fetchPublications, type Publication } from "@/lib/publications";
+import {
+  fetchPublishedByTag,
+  fetchPublishedPublications,
+} from "@/lib/publications-server";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import PublicationCard from "@/components/PublicationCard";
 
-export default function EtiquetaPage() {
+export default function EtiquetaPage({
+  initialPosts,
+  tag: tagProp,
+}: {
+  initialPosts: Publication[] | null;
+  tag: string;
+}) {
   const { t } = useT();
   const router = useRouter();
-  const tag = typeof router.query.tag === "string" ? router.query.tag : "";
-  const [posts, setPosts] = useState<Publication[]>([]);
-  const [loading, setLoading] = useState(true);
+  const tag =
+    tagProp || (typeof router.query.tag === "string" ? router.query.tag : "");
+  const [posts, setPosts] = useState<Publication[]>(initialPosts ?? []);
+  const [loading, setLoading] = useState(!initialPosts);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    if (!tag) return;
-    let alive = true;
-
+  const load = useCallback(async (tagToLoad: string) => {
     setLoading(true);
-    fetchPublications({ tag })
-      .then((data) => {
-        if (alive) setPosts(data);
-      })
-      .catch(() => {
-        if (alive) setError(true);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
+    setError(false);
+    try {
+      setPosts(await fetchPublications({ tag: tagToLoad }));
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    return () => {
-      alive = false;
-    };
-  }, [tag]);
+  useEffect(() => {
+    if (!tag || initialPosts) return;
+    void load(tag);
+  }, [tag, initialPosts, load]);
 
   return (
     <DefaultLayout>
@@ -74,9 +82,18 @@ export default function EtiquetaPage() {
             </div>
           )}
           {!loading && error && (
-            <p className="ds-card p-6 text-center text-sm text-[var(--text-secondary)]">
-              {t("publications.errorLoad")}
-            </p>
+            <div className="ds-card space-y-4 p-6 text-center">
+              <p className="text-sm text-[var(--text-secondary)]">
+                {t("publications.errorLoad")}
+              </p>
+              <button
+                className="ds-btn-primary !py-2 !text-sm"
+                type="button"
+                onClick={() => void load(tag)}
+              >
+                {t("publications.retry")}
+              </button>
+            </div>
           )}
           {!loading && !error && posts.length === 0 && (
             <p className="ds-card p-8 text-center text-sm text-[var(--text-secondary)]">
@@ -93,3 +110,28 @@ export default function EtiquetaPage() {
     </DefaultLayout>
   );
 }
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const posts = await fetchPublishedPublications();
+  const tags = [...new Set((posts ?? []).flatMap((p) => p.tags))];
+
+  return {
+    paths: tags.map((tag) => ({ params: { tag } })),
+    fallback: "blocking",
+  };
+};
+
+export const getStaticProps: GetStaticProps<{
+  initialPosts: Publication[] | null;
+  tag: string;
+}> = async ({ params }) => {
+  const tag = typeof params?.tag === "string" ? params.tag : "";
+
+  return {
+    props: {
+      initialPosts: tag ? await fetchPublishedByTag(tag) : null,
+      tag,
+    },
+    revalidate: 60,
+  };
+};

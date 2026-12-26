@@ -94,41 +94,79 @@ interface ApiEnvelope<T> {
   error: string | null;
 }
 
+export class ApiError extends Error {
+  status?: number;
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  ms: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  const onOuterAbort = () => controller.abort();
+
+  if (init.signal) {
+    if (init.signal.aborted) controller.abort();
+    else init.signal.addEventListener("abort", onOuterAbort, { once: true });
+  }
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+    init.signal?.removeEventListener("abort", onOuterAbort);
+  }
+}
+
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
-  // GETs con un reintento: si el backend (Render free) estaba dormido, el
-  // primer intento puede agotar el timeout de la función BFF (502) mientras
-  // la instancia despierta; el segundo ya la encuentra caliente y va rápido.
+  // GETs con reintentos: si el backend (Render free) estaba dormido, el primer
+  // intento puede agotar el timeout de la función BFF (502) mientras la
+  // instancia despierta; los siguientes ya la encuentran caliente. Este bucle
+  // es el que cubre a TODAS las rutas de publicaciones (presentes y futuras).
   const isGet = !init?.method || init.method === "GET";
-  const attempts = isGet ? 2 : 1;
+  const attempts = isGet ? 3 : 1;
+  const backoffs = [1500, 4000];
   let lastError: unknown;
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
-      const res = await fetch(`/api${path}`, {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        ...init,
-      });
+      const res = await fetchWithTimeout(
+        `/api${path}`,
+        {
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          ...init,
+        },
+        65_000,
+      );
       const json = (await res
         .json()
         .catch(() => null)) as ApiEnvelope<T> | null;
 
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error ?? `HTTP ${res.status}`);
+        throw new ApiError(json?.error ?? `HTTP ${res.status}`, res.status);
       }
 
       return json.data;
     } catch (err) {
       lastError = err;
+      // Un 404 es definitivo: no reintentar.
+      if (err instanceof ApiError && err.status === 404) throw err;
       if (attempt < attempts - 1) {
-        await new Promise((r) => setTimeout(r, 1500));
+        await new Promise((r) => setTimeout(r, backoffs[attempt] ?? 1500));
       }
     }
   }
 
   throw lastError instanceof Error
     ? lastError
-    : new Error("Error de red al cargar publicaciones");
+    : new ApiError("Error de red al cargar publicaciones");
 }
 
 export async function fetchPublications(opts?: {
