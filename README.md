@@ -187,6 +187,8 @@ Flujo para que una publicación de LinkedIn (u otro canal) aparezca en el portfo
 3. El alta va a `POST /api/publications` (vía proxy BFF) → backend valida rol → fila en la tabla `publications` de Supabase.
 4. Aparece al instante en `/publicaciones` y en el preview de la home (sin tocar código). Borrado desde la misma consola.
 
+**Borradores y programación**: la cuenta publicadora puede crear la publicación como borrador (`"status": "draft"`, invisible para el público) o programarla (`"status": "published"` con `"published_at"` futuro, visible al llegar la fecha). Adrián la revisa en la consola (filtro **Programadas**, con vista previa) y la publica con **Publicar ahora** o deja que salga en su fecha. El orden en home y listado es por fecha (más reciente arriba, sin fijadas). Detalle completo en [PORTFOLIO_GUIDE.md §7](./PORTFOLIO_GUIDE.md#7-sistema-de-publicaciones-linkedin) y en la guía web `/publicaciones/guia`.
+
 Piezas:
 
 | Pieza | Dónde |
