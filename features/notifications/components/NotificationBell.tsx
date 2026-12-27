@@ -90,9 +90,16 @@ export function NotificationBell() {
       if (ref.current && !ref.current.contains(e.target as Node))
         setOpen(false);
     }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
     document.addEventListener("mousedown", handle);
+    document.addEventListener("keydown", onKey);
 
-    return () => document.removeEventListener("mousedown", handle);
+    return () => {
+      document.removeEventListener("mousedown", handle);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
   useEffect(() => {
@@ -104,6 +111,8 @@ export function NotificationBell() {
   return (
     <div ref={ref} className="relative">
       <button
+        aria-expanded={open}
+        aria-haspopup="true"
         aria-label={t("notifications.title")}
         className="relative w-8 h-8 flex items-center justify-center rounded-xl hover:bg-default transition-colors"
         onClick={() => setOpen((o) => !o)}
@@ -129,7 +138,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 w-80 rounded-2xl bg-surface border border-border shadow-2xl z-50 overflow-hidden">
+        <div className="admin2-pop absolute top-10 right-0 z-50 w-[min(92vw,320px)] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl max-sm:fixed max-sm:top-[74px] max-sm:right-3 max-sm:left-3 max-sm:w-auto">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
             <span className="text-sm font-semibold text-foreground">
@@ -138,7 +147,7 @@ export function NotificationBell() {
             </span>
             {unread > 0 && (
               <button
-                className="text-xs text-accent hover:text-accent-hover font-medium"
+                className="py-1 text-xs text-accent hover:text-accent-hover font-medium"
                 onClick={markAllRead}
               >
                 {t("notifications.markAllRead")}
@@ -147,7 +156,7 @@ export function NotificationBell() {
           </div>
 
           {/* List */}
-          <div className="max-h-80 overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto max-sm:max-h-[55vh]">
             {loading && (
               <div className="flex items-center justify-center py-8">
                 <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" />
@@ -188,7 +197,7 @@ export function NotificationBell() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <p
-                        className={`text-xs font-medium truncate ${!n.read ? "text-foreground" : "text-muted"}`}
+                        className={`text-xs font-medium line-clamp-2 sm:truncate ${!n.read ? "text-foreground" : "text-muted"}`}
                       >
                         {n.title}
                       </p>
@@ -210,7 +219,7 @@ export function NotificationBell() {
           {/* Footer */}
           <div className="px-4 py-2.5 border-t border-border">
             <button
-              className="w-full text-center text-xs text-accent hover:text-accent-hover font-medium py-1"
+              className="w-full py-2.5 text-center text-xs text-accent hover:text-accent-hover font-medium"
               onClick={() => {
                 router.push("/dashboard?section=notifications");
                 setOpen(false);

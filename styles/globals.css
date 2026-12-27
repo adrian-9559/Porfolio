@@ -1535,12 +1535,17 @@
   animation: admin2-modal-in 180ms ease both;
 }
 
+.admin2-pop {
+  animation: admin2-modal-in 180ms ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin2-kpi:hover {
     transform: none;
   }
 
-  .admin2-modal {
+  .admin2-modal,
+  .admin2-pop {
     animation: none;
   }
 }
