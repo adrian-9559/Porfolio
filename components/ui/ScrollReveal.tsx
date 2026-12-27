@@ -26,21 +26,58 @@ export default function ScrollReveal({
 
     if (!el) return;
 
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      setIsVisible(true);
+    };
+
+    // Rescate inmediato: si el bloque ya está en el viewport o quedó por
+    // encima (scroll rápido/framing que el IntersectionObserver puede perder
+    // entre frames), se revela sin esperar al observer. Sin esto, bloques
+    // altos saltados durante un fling en móvil quedaban invisibles para siempre.
+    const checkPassed = () => {
+      const rect = el.getBoundingClientRect();
+
+      if (rect.bottom < window.innerHeight) reveal();
+    };
+
+    checkPassed();
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setIsVisible(true);
+          reveal();
           if (once) observer.unobserve(el);
         } else if (!once) {
           setIsVisible(false);
+          revealed = false;
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
+      // threshold 0: basta 1px visible (los bloques altos nunca alcanzan 15%).
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" },
     );
 
     observer.observe(el);
 
-    return () => observer.disconnect();
+    // Red de seguridad ante saltos bruscos de scroll.
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        checkPassed();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [once]);
 
   const transforms: Record<string, string> = {
