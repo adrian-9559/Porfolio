@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
 
-import { localizedPublication, type Publication } from "@/lib/publications";
+import {
+  localizedPublication,
+  optimizedSrcSet,
+  type Publication,
+} from "@/lib/publications";
 import { cleanPublicationText } from "@/components/publications/PublicationBody";
 import { useT } from "@/hooks/useT";
 
@@ -57,7 +61,7 @@ export default function PublicationCard({
             : "(max-width: 768px) 100vw, 400px"
         }
         src={post.image_url}
-        srcSet={post.image_srcset ?? undefined}
+        srcSet={post.image_srcset ?? optimizedSrcSet(post.image_url)}
       />
     </Link>
   ) : featured ? (

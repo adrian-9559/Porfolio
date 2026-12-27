@@ -1,5 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 
+import {
+  AdminPageHeader,
+  AdminPanel,
+  AdminEmptyState,
+  AdminLoadingSkeleton,
+} from "./AdminShell";
+import { relativeTime } from "./AdminShared";
+
 import { useT } from "@/hooks/useT";
 import {
   mobileAppService,
@@ -7,13 +15,6 @@ import {
   type MobileAppVersion,
 } from "@/services/mobileAppService";
 import { toRawGithubUrl } from "@/lib/githubUrl";
-import {
-  AdminPageHeader,
-  AdminPanel,
-  AdminEmptyState,
-  AdminLoadingSkeleton,
-} from "./AdminShell";
-import { relativeTime, Btn, Input, Textarea } from "./AdminShared";
 
 const BUILD_TYPES: Record<"android" | "ios", string[]> = {
   android: ["apk", "aab"],
@@ -102,20 +103,23 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
     >
       <div
         className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
-        style={{ background: "var(--bg-card)", border: "1px solid var(--border-default)" }}
+        style={{
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-default)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className="flex items-center justify-between px-6 pt-5 pb-4"
           style={{ borderBottom: "1px solid var(--border-default)" }}
         >
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3
+            className="text-base font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
             {initial ? t("admin.editApp") : t("admin.newApp")}
           </h3>
-          <button
-            className="ds-btn-icon"
-            onClick={onClose}
-          >
+          <button className="ds-btn-icon" onClick={onClose}>
             <svg
               className="w-4 h-4"
               fill="none"
@@ -130,8 +134,12 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
         <form className="px-6 py-5 flex flex-col gap-4" onSubmit={handleSubmit}>
           {!initial && (
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                {t("admin.appSlug")} <span style={{ color: "var(--color-danger)" }}>*</span>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {t("admin.appSlug")}{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <input
                 className="ds-input w-full"
@@ -147,8 +155,12 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
           )}
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                {t("admin.appName")} <span style={{ color: "var(--color-danger)" }}>*</span>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {t("admin.appName")}{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <input
                 className="ds-input w-full"
@@ -158,7 +170,10 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {t("admin.appEmoji")}
               </label>
               <input
@@ -169,7 +184,10 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {t("admin.appAccentColor")}
               </label>
               <div className="flex gap-2 items-center">
@@ -189,7 +207,10 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+            <label
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {t("admin.appDescription")}
             </label>
             <textarea
@@ -211,7 +232,11 @@ function AppModal({ initial, onClose, onSaved }: AppModalProps) {
               {t("admin.appPublished")}
             </span>
           </label>
-          {error && <p className="text-sm" style={{ color: "var(--color-danger)" }}>{error}</p>}
+          {error && (
+            <p className="text-sm" style={{ color: "var(--color-danger)" }}>
+              {error}
+            </p>
+          )}
           <div className="flex gap-2 pt-1">
             <button
               className="ds-btn-secondary flex-1"
@@ -320,20 +345,23 @@ function UploadModal({
     >
       <div
         className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
-        style={{ background: "var(--bg-card)", border: "1px solid var(--border-default)" }}
+        style={{
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-default)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className="flex items-center justify-between px-6 pt-5 pb-4"
           style={{ borderBottom: "1px solid var(--border-default)" }}
         >
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3
+            className="text-base font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
             {t("admin.newVersion")}
           </h3>
-          <button
-            className="ds-btn-icon"
-            onClick={onClose}
-          >
+          <button className="ds-btn-icon" onClick={onClose}>
             <svg
               className="w-4 h-4"
               fill="none"
@@ -347,8 +375,12 @@ function UploadModal({
         </div>
         <form className="px-6 py-5 flex flex-col gap-4" onSubmit={handleSubmit}>
           <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-              {t("admin.appName")} <span style={{ color: "var(--color-danger)" }}>*</span>
+            <label
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              {t("admin.appName")}{" "}
+              <span style={{ color: "var(--color-danger)" }}>*</span>
             </label>
             <select
               className="ds-input w-full"
@@ -365,7 +397,10 @@ function UploadModal({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {t("admin.platform")}
               </label>
               <select
@@ -380,7 +415,10 @@ function UploadModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {t("admin.type")}
               </label>
               <select
@@ -397,8 +435,12 @@ function UploadModal({
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
-              {t("admin.version")} <span style={{ color: "var(--color-danger)" }}>*</span>
+            <label
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              {t("admin.version")}{" "}
+              <span style={{ color: "var(--color-danger)" }}>*</span>
             </label>
             <input
               className="ds-input w-full"
@@ -408,7 +450,10 @@ function UploadModal({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+            <label
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {t("admin.uploadVersion")}
             </label>
             <div className="flex gap-2">
@@ -416,7 +461,9 @@ function UploadModal({
                 <button
                   key={st}
                   className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    sourceType === st ? "admin-filter-chip-active" : "admin-filter-chip"
+                    sourceType === st
+                      ? "admin-filter-chip-active"
+                      : "admin-filter-chip"
                   }`}
                   type="button"
                   onClick={() => setSourceType(st)}
@@ -428,7 +475,10 @@ function UploadModal({
           </div>
           {sourceType === "url" ? (
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 URL <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <input
@@ -438,7 +488,10 @@ function UploadModal({
                 onChange={(e) => setExternalUrl(e.target.value)}
               />
               {externalUrl.trim() && (
-                <p className="mt-1.5 text-xs truncate" style={{ color: "var(--text-muted)" }}>
+                <p
+                  className="mt-1.5 text-xs truncate"
+                  style={{ color: "var(--text-muted)" }}
+                >
                   →{" "}
                   <span className="font-mono">
                     {toRawGithubUrl(externalUrl)}
@@ -448,7 +501,10 @@ function UploadModal({
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+              <label
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: "var(--text-secondary)" }}
+              >
                 {t("admin.uploadVersion")}{" "}
                 <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
@@ -458,7 +514,10 @@ function UploadModal({
                 onClick={() => fileRef.current?.click()}
               >
                 {file ? (
-                  <p className="text-sm" style={{ color: "var(--text-primary)" }}>
+                  <p
+                    className="text-sm"
+                    style={{ color: "var(--text-primary)" }}
+                  >
                     {file.name}{" "}
                     <span style={{ color: "var(--text-muted)" }}>
                       ({formatSize(file.size)})
@@ -480,9 +539,15 @@ function UploadModal({
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: "var(--text-secondary)" }}>
+            <label
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {t("admin.uploadVersion")}{" "}
-              <span className="font-normal" style={{ color: "var(--text-muted)" }}>
+              <span
+                className="font-normal"
+                style={{ color: "var(--text-muted)" }}
+              >
                 {t("common.optional")}
               </span>
             </label>
@@ -494,7 +559,11 @@ function UploadModal({
               onChange={(e) => setReleaseNotes(e.target.value)}
             />
           </div>
-          {error && <p className="text-sm" style={{ color: "var(--color-danger)" }}>{error}</p>}
+          {error && (
+            <p className="text-sm" style={{ color: "var(--color-danger)" }}>
+              {error}
+            </p>
+          )}
           <div className="flex gap-2 pt-1">
             <button
               className="ds-btn-secondary flex-1"
@@ -575,19 +644,28 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
     >
       <div
         className="w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[80vh] flex flex-col"
-        style={{ background: "var(--bg-card)", border: "1px solid var(--border-default)" }}
+        style={{
+          background: "var(--bg-card)",
+          border: "1px solid var(--border-default)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className="flex items-center justify-between px-6 pt-5 pb-4"
           style={{ borderBottom: "1px solid var(--border-default)" }}
         >
-          <h3 className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>
+          <h3
+            className="text-base font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
             {app.icon_emoji && <span className="mr-2">{app.icon_emoji}</span>}
             {app.name} — {t("admin.versionsBtn")}
           </h3>
           <div className="flex items-center gap-2">
-            <button className="ds-btn-primary text-xs px-3 py-1.5" onClick={onUpload}>
+            <button
+              className="ds-btn-primary text-xs px-3 py-1.5"
+              onClick={onUpload}
+            >
               <svg
                 className="w-3 h-3"
                 fill="none"
@@ -614,19 +692,26 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
           </div>
         </div>
         <div className="overflow-auto flex-1">
-          {error && <p className="mx-6 my-3 text-sm" style={{ color: "var(--color-danger)" }}>{error}</p>}
+          {error && (
+            <p
+              className="mx-6 my-3 text-sm"
+              style={{ color: "var(--color-danger)" }}
+            >
+              {error}
+            </p>
+          )}
           {loading ? (
             <AdminLoadingSkeleton rows={4} />
           ) : versions.length === 0 ? (
             <AdminEmptyState
-              title={t("admin.noVersions")}
               description={t("admin.noVersionsHint")}
+              title={t("admin.noVersions")}
             />
           ) : (
             <table className="w-full min-w-[680px] text-sm">
               <thead>
                 <tr style={{ borderBottom: "1px solid var(--border-default)" }}>
-                    {[
+                  {[
                     t("admin.version"),
                     t("admin.platform"),
                     t("admin.type"),
@@ -652,10 +737,16 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
                     className="last:border-0"
                     style={{ borderBottom: "1px solid var(--border-default)" }}
                   >
-                    <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--text-primary)" }}>
+                    <td
+                      className="px-4 py-3 font-mono text-xs"
+                      style={{ color: "var(--text-primary)" }}
+                    >
                       v{v.version}
                     </td>
-                    <td className="px-4 py-3" style={{ color: "var(--text-primary)" }}>
+                    <td
+                      className="px-4 py-3"
+                      style={{ color: "var(--text-primary)" }}
+                    >
                       {PLATFORM_LABELS[v.platform]}
                     </td>
                     <td className="px-4 py-3">
@@ -663,7 +754,10 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
                         {BUILD_LABELS[v.build_type]}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs" style={{ color: "var(--text-muted)" }}>
+                    <td
+                      className="px-4 py-3 text-xs"
+                      style={{ color: "var(--text-muted)" }}
+                    >
                       {formatSize(v.file_size)}
                     </td>
                     <td className="px-4 py-3">
@@ -672,10 +766,18 @@ function VersionsPanel({ app, onClose, onUpload }: VersionsPanelProps) {
                           {t("admin.active")}
                         </span>
                       ) : (
-                        <span className="text-xs" style={{ color: "var(--text-muted)" }}>{t("admin.inactive")}</span>
+                        <span
+                          className="text-xs"
+                          style={{ color: "var(--text-muted)" }}
+                        >
+                          {t("admin.inactive")}
+                        </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-xs" style={{ color: "var(--text-muted)" }}>
+                    <td
+                      className="px-4 py-3 text-xs"
+                      style={{ color: "var(--text-muted)" }}
+                    >
                       {relativeTime(v.created_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -755,8 +857,6 @@ export function AdminAppsSection() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title={t("admin.appsTitle")}
-        description={t("admin.appsDesc")}
         actions={
           <button
             className="ds-btn-primary"
@@ -775,12 +875,18 @@ export function AdminAppsSection() {
             {t("admin.newApp")}
           </button>
         }
+        description={t("admin.appsDesc")}
+        title={t("admin.appsTitle")}
       />
 
       {error && (
         <div
           className="px-4 py-2.5 rounded-xl text-sm"
-          style={{ background: "var(--bg-hover)", color: "var(--color-danger)", border: "1px solid var(--color-danger)" }}
+          style={{
+            background: "var(--bg-hover)",
+            color: "var(--color-danger)",
+            border: "1px solid var(--color-danger)",
+          }}
         >
           {error}
         </div>
@@ -791,15 +897,18 @@ export function AdminAppsSection() {
           <AdminLoadingSkeleton rows={5} />
         ) : apps.length === 0 ? (
           <AdminEmptyState
-            title={t("admin.noApps")}
             description={t("admin.noAppsHint")}
+            title={t("admin.noApps")}
           />
         ) : (
-          <div className="divide-y" style={{ borderColor: "var(--border-default)" }}>
+          <div
+            className="divide-y"
+            style={{ borderColor: "var(--border-default)" }}
+          >
             {apps.map((app) => (
               <div
                 key={app.id}
-                className="flex items-center gap-4 px-5 py-4 transition-colors"
+                className="flex flex-wrap items-center gap-3 px-4 py-4 transition-colors sm:gap-4 sm:px-5"
                 style={{ borderColor: "var(--border-default)" }}
               >
                 <div
@@ -809,12 +918,12 @@ export function AdminAppsSection() {
                   {app.icon_emoji ?? (
                     <svg
                       className="w-5 h-5"
-                      style={{ color: "var(--accent)" }}
                       fill="none"
                       stroke="currentColor"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
+                      style={{ color: "var(--accent)" }}
                       viewBox="0 0 24 24"
                     >
                       <rect height="20" rx="2" ry="2" width="14" x="5" y="2" />
@@ -824,10 +933,16 @@ export function AdminAppsSection() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+                    <p
+                      className="truncate text-sm font-semibold"
+                      style={{ color: "var(--text-primary)" }}
+                    >
                       {app.name}
                     </p>
-                    <span className="text-[10px] font-mono" style={{ color: "var(--text-muted)" }}>
+                    <span
+                      className="text-[10px] font-mono"
+                      style={{ color: "var(--text-muted)" }}
+                    >
                       {app.slug}
                     </span>
                     {!app.is_published && (
@@ -837,12 +952,15 @@ export function AdminAppsSection() {
                     )}
                   </div>
                   {app.description && (
-                    <p className="text-xs mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
+                    <p
+                      className="text-xs mt-0.5 truncate"
+                      style={{ color: "var(--text-muted)" }}
+                    >
                       {app.description}
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     className="ds-btn-primary text-xs px-3 py-1.5"
                     onClick={() => {
@@ -850,7 +968,7 @@ export function AdminAppsSection() {
                       setVersionsApp(null);
                     }}
                   >
-              {t("admin.mobileNewVersion")}
+                    {t("admin.mobileNewVersion")}
                   </button>
                   <button
                     className="ds-btn-secondary text-xs px-3 py-1.5"

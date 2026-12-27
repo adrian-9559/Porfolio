@@ -3,6 +3,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 
+import { optimizedSrcSet } from "@/lib/publications";
+
 const components = {
   h2: ({ children }: { children?: React.ReactNode }) => (
     <h2 className="mt-8 mb-3 text-2xl font-black text-[var(--text-primary)]">
@@ -92,7 +94,9 @@ const components = {
         alt={alt ?? ""}
         className="my-4 w-full rounded-xl"
         loading="lazy"
+        sizes="(max-width: 768px) 92vw, 880px"
         src={src}
+        srcSet={optimizedSrcSet(src)}
       />
     ) : null,
   hr: () => <hr className="my-6 border-[var(--border-default)]" />,
