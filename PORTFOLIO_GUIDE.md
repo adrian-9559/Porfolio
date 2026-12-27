@@ -147,6 +147,19 @@ Apartado para republicar en el portfolio las publicaciones de LinkedIn, mantenid
    - Formulario (título, texto, enlace a LinkedIn, imagen opcional) → `POST /api/publications`; listado con borrado (`DELETE /api/publications/:id`).
 3. **Guardias backend**: `authenticate` + `requireAnyRole(['publisher','admin'])` (`backend/src/middlewares/auth.ts`). La lectura no exige sesión (pero sí la API key global, que inyecta el BFF).
 
+### Borradores, programación y revisión
+
+Muse/Jarvis (cuenta `publisher` o token `pat_`) puede dejar publicaciones preparadas para que Adrián las revise antes de que salgan:
+
+- **Borrador**: `status: "draft"`. Invisible para el público: el listado público filtra `status = published` **y** `published_at <= ahora`, y el detalle sin sesión publisher da 404.
+- **Programada automática**: `status: "published"` con `published_at` futuro (ISO) → no aparece hasta que llega la fecha; se publica sola.
+- **Revisión**: en la consola (`/publicaciones/nueva`) el listado tiene filtros Todas / Publicadas / Borradores / **Programadas** (con insignia y fecha), enlace **Vista previa** (detalle visible solo con sesión publisher) y botón **Publicar ahora** (`PATCH` a `status: "published"` con `published_at = ahora`) para adelantarla cuando esté aprobada. El backend devuelve borradores/futuras solo a quien tiene rol publisher/admin (`includeDrafts`).
+
+Orden y carga:
+
+- **Orden editorial**: más reciente arriba (`published_at` desc) en home, listado y etiquetas — helper `sortByPublishedDesc` en `lib/publications.ts`; el flag `pinned` ya no privilegia ninguna publicación en la web.
+- **ISR**: detalle (`fallback: "blocking"`), listado y etiquetas se generan en servidor (`lib/publications-server.ts`, con reintentos para el cold start de Render) y se revalidan cada 60 s. Una publicación nueva se genera en su primera visita y luego se sirve desde CDN; puede tardar ≤60 s en reflejarse en listados ya cacheados.
+
 ### Datos
 
 Tabla `publications` (Supabase): `id, title, body, linkedin_url, image_url, published_at, created_by → profiles, created_at, updated_at`. RLS activado con lectura pública para `anon/authenticated`; la escritura va solo por service-role desde el backend. Migración versionada en `backend/supabase/migrations/20261223_publications.sql` (ya aplicada en el proyecto `Porfolio`).
