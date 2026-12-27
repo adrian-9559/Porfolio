@@ -11,6 +11,7 @@ import {
   ApiError,
   fetchPublicationBySlug,
   localizedPublication,
+  optimizedSrcSet,
   registerView,
   type PublicationDetail,
 } from "@/lib/publications";
@@ -223,7 +224,9 @@ export default function PublicacionPage({
                     className="aspect-[21/9] w-full rounded-3xl border border-[var(--border-default)] object-cover"
                     sizes="(max-width: 768px) 100vw, 896px"
                     src={post.image_url}
-                    srcSet={post.image_srcset ?? undefined}
+                    srcSet={
+                      post.image_srcset ?? optimizedSrcSet(post.image_url)
+                    }
                   />
                 </figure>
               )}

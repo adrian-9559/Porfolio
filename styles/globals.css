@@ -1458,6 +1458,25 @@
   min-width: 0;
 }
 
+/* Cuerpo de publicaciones: enlaces largos y código no desbordan en móvil */
+.publication-body a {
+  overflow-wrap: anywhere;
+}
+
+.publication-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.publication-body img {
+  max-width: 100%;
+}
+
+/* Admin móvil: los hijos de grid no fuerzan ancho mínimo */
+.admin2-content .grid > * {
+  min-width: 0;
+}
+
 /* Navegación lateral (dentro del layout público) */
 .admin2-body {
   display: flex;

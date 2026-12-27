@@ -47,6 +47,22 @@ export interface PublicationInput {
   published_at?: string;
 }
 
+/**
+ * srcset vía el optimizador de imágenes de Next (/_next/image) para URLs
+ * externas sin variantes generadas (posts creados por API con image_url de
+ * GitHub/Supabase): en móvil se descarga la variante ~640w en vez del
+ * original de 1200px+. Devuelve undefined para URLs locales/no-https.
+ */
+export function optimizedSrcSet(
+  url: string | null | undefined,
+): string | undefined {
+  if (!url || !/^https:\/\//.test(url)) return undefined;
+
+  return [640, 1080, 1920]
+    .map((w) => `/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75 ${w}w`)
+    .join(", ");
+}
+
 /** Textos visibles según idioma: EN si existe versión en inglés, si no ES. */
 export function localizedPublication(
   post: Publication,
