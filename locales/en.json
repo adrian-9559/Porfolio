@@ -3462,7 +3462,13 @@
 		"titleEnLabel": "Title in English",
 		"excerptEnLabel": "Excerpt in English (optional)",
 		"bodyEnLabel": "Body in English",
-		"bodyEnHint": "Visitors with the site in English will see this version; if empty, they see the Spanish one. Same component syntax applies."
+		"bodyEnHint": "Visitors with the site in English will see this version; if empty, they see the Spanish one. Same component syntax applies.",
+		"scheduledLabel": "Scheduled",
+		"publishNow": "Publish now",
+		"previewPost": "Preview",
+		"allPosts": "All",
+		"scheduledPosts": "Scheduled",
+		"publishedPosts": "Published"
 	},
 	"empleo": {
 		"badge": "Jobs (private)",
