@@ -328,6 +328,26 @@ export default function GuiaPublicacionesPage() {
             versión; lo que dejes vacío cae a la española. En la consola tienes
             una sección «Versión en inglés» con los tres campos.
           </p>
+          <p className="mt-4 leading-relaxed text-[var(--text-secondary)]">
+            <strong className="text-[var(--text-primary)]">
+              Borradores y programación:
+            </strong>{" "}
+            para que la publicación se revise antes de salir, créala con{" "}
+            <code className="font-mono">
+              &quot;status&quot;: &quot;draft&quot;
+            </code>{" "}
+            (borrador, invisible para el público). Para publicarla sola en una
+            fecha, usa{" "}
+            <code className="font-mono">
+              &quot;status&quot;: &quot;published&quot;
+            </code>{" "}
+            con <code className="font-mono">&quot;published_at&quot;</code> en
+            el futuro (ISO): no aparece hasta que llega la fecha. En la consola
+            (<code className="font-mono">/publicaciones/nueva</code>) quedan en
+            «Programadas» con su fecha y se pueden previsualizar; el autor (o
+            quien revise) pulsa <strong>Publicar ahora</strong> para adelantar
+            la publicación cuando esté lista.
+          </p>
           <FieldTable rows={API_FIELDS} />
           <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
             Endpoints: <code className="font-mono">POST /publications</code>,{" "}
