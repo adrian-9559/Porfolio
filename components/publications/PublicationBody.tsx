@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 
 import PublicationMarkdown from "@/components/PublicationMarkdown";
+import { optimizedSrcSet } from "@/lib/publications";
 
 /**
  * Cuerpo de publicación = Markdown (GFM + código resaltado) + componentes
@@ -422,7 +423,9 @@ function renderComponent(
             alt={strProp(props, "alt")}
             className="max-h-[560px] w-full rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] object-contain"
             loading="lazy"
+            sizes="(max-width: 768px) 92vw, 880px"
             src={src}
+            srcSet={optimizedSrcSet(src)}
           />
           {(caption || node.children.length > 0) && (
             <figcaption className="mt-2 text-center text-xs leading-relaxed text-[var(--text-muted)]">
@@ -445,7 +448,9 @@ function renderComponent(
               alt={strProp(props, "alt")}
               className="aspect-[21/9] w-full rounded-3xl border border-[var(--border-default)] object-cover"
               loading="lazy"
+              sizes="(max-width: 768px) 100vw, 896px"
               src={src}
+              srcSet={optimizedSrcSet(src)}
             />
           )}
           {title && (
@@ -499,7 +504,9 @@ function renderComponent(
                   alt={img.alt}
                   className="aspect-[4/3] w-full rounded-2xl border border-[var(--border-default)] object-cover"
                   loading="lazy"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
                   src={img.src as string}
+                  srcSet={optimizedSrcSet(img.src as string)}
                 />
                 {img.caption && (
                   <figcaption className="mt-1.5 text-center text-xs text-[var(--text-muted)]">

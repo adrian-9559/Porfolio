@@ -2,10 +2,6 @@ import type { UserWithProfile } from "@/types/auth";
 
 import { useEffect, useState } from "react";
 
-import { useT } from "@/hooks/useT";
-import { adminService, ContactMessage } from "@/services/adminService";
-import { userService } from "@/services/userService";
-
 import {
   AdminPageHeader,
   AdminStatGrid,
@@ -16,6 +12,10 @@ import {
   AdminFilterChip,
 } from "./AdminShell";
 import { relativeTime, SearchInput, IconBtn, Icons, Btn } from "./AdminShared";
+
+import { useT } from "@/hooks/useT";
+import { adminService, ContactMessage } from "@/services/adminService";
+import { userService } from "@/services/userService";
 
 const statusBadgeClass: Record<string, string> = {
   pending: "admin-badge admin-badge-warning",
@@ -136,32 +136,19 @@ export function AdminContactSection() {
       />
 
       <AdminStatGrid cols={4}>
-        <AdminStat
-          label={t("admin.contactTotal")}
-          value={messages.length}
-        />
+        <AdminStat label={t("admin.contactTotal")} value={messages.length} />
         <AdminStat
           label={t("admin.contactPending")}
-          value={pending}
           sub={pending > 0 ? `${pending} ${t("admin.unread")}` : undefined}
+          value={pending}
         />
-        <AdminStat
-          label={t("admin.contactReviewed")}
-          value={reviewed}
-        />
-        <AdminStat
-          label={t("admin.contactReplied")}
-          value={replied}
-        />
+        <AdminStat label={t("admin.contactReviewed")} value={reviewed} />
+        <AdminStat label={t("admin.contactReplied")} value={replied} />
       </AdminStatGrid>
 
       <AdminPanel
-        title={t("admin.contactRecipientsTitle")}
         actions={
-          <Btn
-            onClick={handleSaveRecipients}
-            disabled={savingRecipients}
-          >
+          <Btn disabled={savingRecipients} onClick={handleSaveRecipients}>
             {savingRecipients
               ? "..."
               : recipientSaved
@@ -169,23 +156,24 @@ export function AdminContactSection() {
                 : t("admin.contactRecipientsSave")}
           </Btn>
         }
+        title={t("admin.contactRecipientsTitle")}
       >
         <p className="text-xs text-[var(--text-muted)] mb-3">
           {t("admin.contactRecipientsDesc")}
         </p>
 
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
           <button
             className={`ds-btn-ghost ${recipientMode === "all" ? "ds-btn-primary" : ""}`}
-            onClick={() => setRecipientMode("all")}
             type="button"
+            onClick={() => setRecipientMode("all")}
           >
             {t("admin.contactRecipientsAll")}
           </button>
           <button
             className={`ds-btn-ghost ${recipientMode === "selected" ? "ds-btn-primary" : ""}`}
-            onClick={() => setRecipientMode("selected")}
             type="button"
+            onClick={() => setRecipientMode("selected")}
           >
             {t("admin.contactRecipientsSelect")}
           </button>
@@ -233,9 +221,9 @@ export function AdminContactSection() {
 
       <div className="flex flex-col gap-3">
         <SearchInput
+          placeholder={t("admin.searchByName")}
           value={search}
           onChange={setSearch}
-          placeholder={t("admin.searchByName")}
         />
         <div className="flex gap-1.5 flex-wrap">
           {FILTERS.map((f) => (
@@ -255,7 +243,9 @@ export function AdminContactSection() {
           <AdminLoadingSkeleton rows={5} />
         ) : filtered.length === 0 ? (
           <AdminEmptyState
-            description={search ? t("admin.noMessagesSearch") : t("admin.noMessagesHint")}
+            description={
+              search ? t("admin.noMessagesSearch") : t("admin.noMessagesHint")
+            }
             icon={
               <svg
                 className="w-8 h-8"
@@ -273,12 +263,19 @@ export function AdminContactSection() {
             title={t("admin.noMessages")}
           />
         ) : (
-          <div className="divide-y" style={{ borderColor: "var(--border-default)" }}>
+          <div
+            className="divide-y"
+            style={{ borderColor: "var(--border-default)" }}
+          >
             {filtered.map((m) => (
               <div
                 key={m.id}
                 className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-[var(--bg-hover)]"
-                style={m.status === "pending" ? { borderLeft: "2px solid var(--color-warning)" } : undefined}
+                style={
+                  m.status === "pending"
+                    ? { borderLeft: "2px solid var(--color-warning)" }
+                    : undefined
+                }
               >
                 <div
                   className="w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
@@ -334,16 +331,16 @@ export function AdminContactSection() {
                 <div className="flex items-center gap-1 shrink-0">
                   {m.status !== "reviewed" && (
                     <IconBtn
-                      onClick={() => handleStatus(m.id, "reviewed")}
-                      title={t("admin.markReviewed")}
                       icon={Icons.check}
+                      title={t("admin.markReviewed")}
+                      onClick={() => handleStatus(m.id, "reviewed")}
                     />
                   )}
                   {m.status !== "replied" && (
                     <IconBtn
-                      onClick={() => handleStatus(m.id, "replied")}
-                      title={t("admin.markReplied")}
                       icon={Icons.mail}
+                      title={t("admin.markReplied")}
+                      onClick={() => handleStatus(m.id, "replied")}
                     />
                   )}
                   <a
@@ -371,16 +368,19 @@ export function AdminContactSection() {
                       <Btn variant="danger" onClick={() => handleDelete(m.id)}>
                         {t("common.delete")}
                       </Btn>
-                      <Btn variant="ghost" onClick={() => setConfirmDeleteId(null)}>
+                      <Btn
+                        variant="ghost"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
                         {t("common.cancel")}
                       </Btn>
                     </div>
                   ) : (
                     <IconBtn
-                      onClick={() => setConfirmDeleteId(m.id)}
-                      title={t("admin.delete")}
-                      icon={Icons.trash}
                       danger
+                      icon={Icons.trash}
+                      title={t("admin.delete")}
+                      onClick={() => setConfirmDeleteId(m.id)}
                     />
                   )}
                 </div>
