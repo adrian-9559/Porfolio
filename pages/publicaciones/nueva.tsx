@@ -29,6 +29,12 @@ const inputCls =
 const labelCls =
   "block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]";
 
+type ListFilter = "all" | "published" | "draft" | "scheduled";
+
+function isScheduled(post: Publication): boolean {
+  return new Date(post.published_at).getTime() > Date.now();
+}
+
 export default function NuevaPublicacionPage() {
   const { t, locale } = useT();
   const [me, setMe] = useState<MeUser | null>(null);
@@ -37,6 +43,7 @@ export default function NuevaPublicacionPage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [posts, setPosts] = useState<Publication[]>([]);
+  const [listFilter, setListFilter] = useState<ListFilter>("all");
   const [tokens, setTokens] = useState<ApiToken[]>([]);
 
   // Formulario
@@ -116,6 +123,15 @@ export default function NuevaPublicacionPage() {
   }, [me, loadTokens]);
 
   const allowed = canPublish(me);
+
+  const visiblePosts = posts.filter((post) => {
+    if (listFilter === "all") return true;
+    if (listFilter === "scheduled") return isScheduled(post);
+    if (listFilter === "draft")
+      return post.status === "draft" && !isScheduled(post);
+
+    return post.status === "published" && !isScheduled(post);
+  });
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -245,6 +261,21 @@ export default function NuevaPublicacionPage() {
       setFormError(t("publications.errorLoad"));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const onPublishNow = async (post: Publication) => {
+    setNotice("");
+    setFormError("");
+    try {
+      await updatePublication(post.id, {
+        status: "published",
+        published_at: new Date().toISOString(),
+      });
+      setNotice(`${t("publications.publishNow")}: ${post.title}`);
+      await loadPosts();
+    } catch {
+      setFormError(t("publications.errorLoad"));
     }
   };
 
@@ -674,13 +705,36 @@ export default function NuevaPublicacionPage() {
             <h2 className="mt-12 text-xl font-black text-[var(--text-primary)]">
               {t("publications.mine")}
             </h2>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["all", t("publications.allPosts")],
+                  ["published", t("publications.publishedPosts")],
+                  ["draft", t("publications.statusDraft")],
+                  ["scheduled", t("publications.scheduledPosts")],
+                ] as [ListFilter, string][]
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                    listFilter === value
+                      ? "bg-[var(--accent)] text-[var(--text-interactive)]"
+                      : "border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                  }`}
+                  type="button"
+                  onClick={() => setListFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <div className="mt-4 space-y-4">
-              {posts.length === 0 && (
+              {visiblePosts.length === 0 && (
                 <p className="text-sm text-[var(--text-secondary)]">
                   {t("publications.noneMine")}
                 </p>
               )}
-              {posts.map((post) => (
+              {visiblePosts.map((post) => (
                 <div
                   key={post.id}
                   className="ds-card flex flex-wrap items-start justify-between gap-3 p-5"
@@ -700,6 +754,20 @@ export default function NuevaPublicacionPage() {
                           {t("publications.statusDraft")}
                         </span>
                       )}
+                      {isScheduled(post) && (
+                        <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-interactive)]">
+                          {t("publications.scheduledLabel")} ·{" "}
+                          {new Date(post.published_at).toLocaleDateString(
+                            locale === "en" ? "en-GB" : "es-ES",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            },
+                          )}
+                        </span>
+                      )}
                       {post.pinned && (
                         <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-interactive)]">
                           {t("publications.pinned")}
@@ -707,7 +775,24 @@ export default function NuevaPublicacionPage() {
                       )}
                     </p>
                   </div>
-                  <div className="flex shrink-0 gap-3">
+                  <div className="flex shrink-0 flex-wrap items-center gap-3">
+                    {(post.status === "draft" || isScheduled(post)) && (
+                      <button
+                        className="ds-btn-primary !rounded-full !px-3.5 !py-1.5 !text-xs"
+                        type="button"
+                        onClick={() => void onPublishNow(post)}
+                      >
+                        {t("publications.publishNow")}
+                      </button>
+                    )}
+                    <a
+                      className="text-sm font-semibold text-[var(--accent)] hover:underline no-underline"
+                      href={`/publicaciones/${post.slug}`}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {t("publications.previewPost")}
+                    </a>
                     <button
                       className="text-sm font-semibold text-[var(--accent)] hover:underline"
                       type="button"
