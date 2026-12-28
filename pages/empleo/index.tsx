@@ -118,6 +118,7 @@ export default function EmpleoPage() {
   const [aDate, setADate] = useState("");
   const [aStatus, setAStatus] = useState<string>("enviada");
   const [aSource, setASource] = useState("");
+  const [aUrl, setAUrl] = useState("");
   const [aFollow, setAFollow] = useState("");
   const [aNotes, setANotes] = useState("");
   const [editingApp, setEditingApp] = useState<string | null>(null);
@@ -365,6 +366,7 @@ export default function EmpleoPage() {
         applied_at: aDate,
         status: aStatus,
         source: aSource.trim(),
+        url: aUrl.trim(),
         next_follow_up: aFollow,
         notes: aNotes,
       };
@@ -377,6 +379,7 @@ export default function EmpleoPage() {
       setARole("");
       setADate("");
       setASource("");
+      setAUrl("");
       setAFollow("");
       setANotes("");
       setAStatus("enviada");
@@ -1117,6 +1120,15 @@ export default function EmpleoPage() {
                       onChange={(e) => setAFollow(e.target.value)}
                     />
                   </label>
+                  <label className={labelCls}>
+                    {t("empleo.fieldUrl")}
+                    <input
+                      className={`${inputCls} mt-1 !py-2`}
+                      type="url"
+                      value={aUrl}
+                      onChange={(e) => setAUrl(e.target.value)}
+                    />
+                  </label>
                   <label className={`${labelCls} sm:col-span-2 lg:col-span-3`}>
                     {t("empleo.fieldNotes")}
                     <textarea
@@ -1207,14 +1219,28 @@ export default function EmpleoPage() {
                               {meta}
                             </span>
                           </p>
-                          {a.notes && (
+                          {(a.notes || a.url) && (
                             <details className="mt-1">
                               <summary className="cursor-pointer text-xs font-bold text-[var(--accent)] hover:underline">
                                 {t("empleo.detail")}
                               </summary>
-                              <p className="whitespace-pre-line pb-1 pt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                                {a.notes}
-                              </p>
+                              {a.notes && (
+                                <p className="whitespace-pre-line pb-1 pt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                                  {a.notes}
+                                </p>
+                              )}
+                              {a.url && (
+                                <p className="pb-1 pt-1 text-[13px]">
+                                  <a
+                                    className="font-semibold text-[var(--accent)] hover:underline"
+                                    href={a.url}
+                                    rel="noopener noreferrer"
+                                    target="_blank"
+                                  >
+                                    {t("empleo.fieldUrl")} ↗
+                                  </a>
+                                </p>
+                              )}
                             </details>
                           )}
                         </div>
@@ -1247,6 +1273,7 @@ export default function EmpleoPage() {
                               setADate(a.applied_at ?? "");
                               setAStatus(a.status);
                               setASource(a.source ?? "");
+                              setAUrl(a.url ?? "");
                               setAFollow(a.next_follow_up ?? "");
                               setANotes(a.notes);
                               setShowAppForm(true);
