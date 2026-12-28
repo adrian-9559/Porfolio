@@ -3552,8 +3552,8 @@
 		"sortCompany": "Empresa (A–Z)",
 		"detail": "Detalle",
 		"publicBadge": "Ofertas",
-		"publicTitle": "Ofertas de empleo",
-		"publicSubtitle": "Empresas y puestos que sigo, con el enlace a cada oferta.",
+		"publicTitle": "Candidaturas enviadas",
+		"publicSubtitle": "Candidaturas que he enviado, con el enlace a cada oferta.",
 		"viewOffer": "Ver oferta",
 		"appliedOn": "Aplicada el"
 	}
