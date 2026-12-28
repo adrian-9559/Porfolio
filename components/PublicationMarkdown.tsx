@@ -92,9 +92,9 @@ const components = {
     typeof src === "string" && src ? (
       <img
         alt={alt ?? ""}
-        className="my-4 w-full rounded-xl"
+        className="mx-auto my-6 block w-full max-w-2xl rounded-xl"
         loading="lazy"
-        sizes="(max-width: 768px) 92vw, 880px"
+        sizes="(max-width: 768px) 92vw, 672px"
         src={src}
         srcSet={optimizedSrcSet(src)}
       />
