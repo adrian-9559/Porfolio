@@ -11,11 +11,20 @@ import {
 import PublicationCard from "@/components/PublicationCard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
-export default function PublicationsPreview() {
+export default function PublicationsPreview({
+  initialPosts,
+}: {
+  /** Publicaciones del prerender SSR/ISR de la home; null = el servidor no
+      pudo obtenerlas y se reintentan en cliente. */
+  initialPosts?: Publication[] | null;
+}) {
   const { t } = useT();
-  const [posts, setPosts] = useState<Publication[]>([]);
+  const [posts, setPosts] = useState<Publication[]>(() =>
+    initialPosts ? sortByPublishedDesc(initialPosts).slice(0, 3) : [],
+  );
 
   useEffect(() => {
+    if (initialPosts) return;
     let alive = true;
 
     fetchPublications()
@@ -27,7 +36,7 @@ export default function PublicationsPreview() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initialPosts]);
 
   if (posts.length === 0) return null;
 

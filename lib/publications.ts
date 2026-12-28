@@ -77,6 +77,87 @@ export function localizedPublication(
   };
 }
 
+/**
+ * Cuerpo sin la primera imagen cuando es la portada: la cabecera del
+ * artículo ya la muestra, repetirla al principio del texto sobra y la
+ * imagen siguiente queda mejor en su sitio. Si la primera imagen no es
+ * la portada, el cuerpo se devuelve intacto.
+ */
+export function removeCoverFirstImage(
+  body: string,
+  coverUrl: string | null | undefined,
+): string {
+  const cover = coverUrl?.trim();
+
+  if (!cover) return body;
+
+  interface ImageSpot {
+    start: number;
+    end: number;
+    url: string;
+  }
+
+  const spots: ImageSpot[] = [];
+  const markdown = /!\[[^\]]*\]\(\s*([^\s)]+)[^)]*\)/.exec(body);
+
+  if (markdown) {
+    spots.push({
+      start: markdown.index,
+      end: markdown.index + markdown[0].length,
+      url: markdown[1],
+    });
+  }
+
+  const blockTag =
+    /<(?:HeroBlock|ImageBlock)\b(?:[^>'"]|"[^"]*"|'[^']*')*?\/?>/.exec(body);
+
+  // Solo bloques autocerrados: son la forma del catálogo y quitar la
+  // etiqueta de apertura de uno con hijos dejaría el pie huérfano.
+  if (blockTag && blockTag[0].endsWith("/>")) {
+    const src = /\b(?:src|image)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(
+      blockTag[0],
+    );
+
+    if (src) {
+      spots.push({
+        start: blockTag.index,
+        end: blockTag.index + blockTag[0].length,
+        url: src[1] ?? src[2] ?? "",
+      });
+    }
+  }
+
+  const gallery =
+    /(<Gallery\b(?:[^>'"]|"[^"]*"|'[^']*')*>)([\s\S]*?)<\/Gallery>/.exec(body);
+
+  // Galería en formato de líneas (la del catálogo); la forma JSX
+  // images={…} no se toca.
+  if (gallery && !gallery[1].includes("images=")) {
+    let offset = gallery.index + gallery[1].length;
+
+    for (const rawLine of gallery[2].split("\n")) {
+      const line = rawLine.trim();
+
+      if (line) {
+        spots.push({
+          start: offset,
+          end: offset + rawLine.length,
+          url: line.split("|")[0].trim(),
+        });
+        break;
+      }
+      offset += rawLine.length + 1;
+    }
+  }
+
+  spots.sort((a, b) => a.start - b.start);
+  const first = spots[0];
+
+  if (!first || first.url !== cover) return body;
+
+  return `${body.slice(0, first.start)}${body.slice(first.end)}`;
+}
+
 export interface PublicationDetail {
   publication: Publication;
   prev: Publication | null;

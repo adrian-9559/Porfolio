@@ -140,12 +140,25 @@ Apartado para republicar en el portfolio las publicaciones de LinkedIn, mantenid
 
 ### Flujo
 
-1. **Lectura pública**: `GET /publications` (proxy `/api/publications`) → `pages/publicaciones/index.tsx` lista y `components/publications-preview.tsx` muestra las 3 últimas en la home (si no hay, la sección no se pinta).
+1. **Lectura pública**: `GET /publications` (proxy `/api/publications`) → `pages/publicaciones/index.tsx` lista y `components/publications-preview.tsx` muestra las 3 últimas en la home (si no hay, la sección no se pinta). La home recibe las iniciales por ISR (`getStaticProps` en `pages/index.tsx`, 60 s) y solo hace fetch en cliente si el servidor no pudo obtenerlas.
 2. **Escritura**: consola en `/publicaciones/nueva` (`pages/publicaciones/nueva.tsx`):
    - Sin sesión → formulario de login (`POST /api/auth/login`, guarda cookie httpOnly vía proxy).
    - Con sesión → `GET /api/auth/me`; si los roles no incluyen `publisher|admin`, mensaje de prohibido.
    - Formulario (título, texto, enlace a LinkedIn, imagen opcional) → `POST /api/publications`; listado con borrado (`DELETE /api/publications/:id`).
 3. **Guardias backend**: `authenticate` + `requireAnyRole(['publisher','admin'])` (`backend/src/middlewares/auth.ts`). La lectura no exige sesión (pero sí la API key global, que inyecta el BFF).
+
+### Borradores, programación y revisión
+
+Muse/Jarvis (cuenta `publisher` o token `pat_`) puede dejar publicaciones preparadas para que Adrián las revise antes de que salgan:
+
+- **Borrador**: `status: "draft"`. Invisible para el público: el listado público filtra `status = published` **y** `published_at <= ahora`, y el detalle sin sesión publisher da 404.
+- **Programada automática**: `status: "published"` con `published_at` futuro (ISO) → no aparece hasta que llega la fecha; se publica sola.
+- **Revisión**: en la consola (`/publicaciones/nueva`) el listado tiene filtros Todas / Publicadas / Borradores / **Programadas** (con insignia y fecha), enlace **Vista previa** (detalle visible solo con sesión publisher) y botón **Publicar ahora** (`PATCH` a `status: "published"` con `published_at = ahora`) para adelantarla cuando esté aprobada. El backend devuelve borradores/futuras solo a quien tiene rol publisher/admin (`includeDrafts`).
+
+Orden y carga:
+
+- **Orden editorial**: más reciente arriba (`published_at` desc) en home, listado y etiquetas — helper `sortByPublishedDesc` en `lib/publications.ts`; el flag `pinned` ya no privilegia ninguna publicación en la web.
+- **ISR**: detalle (`fallback: "blocking"`), listado, etiquetas y el apartado de la home se generan en servidor (`lib/publications-server.ts`, con reintentos para el cold start de Render) y se revalidan cada 60 s. Una publicación nueva se genera en su primera visita y luego se sirve desde CDN; puede tardar ≤60 s en reflejarse en listados ya cacheados.
 
 ### Datos
 
