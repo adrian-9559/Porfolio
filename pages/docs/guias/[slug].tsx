@@ -14,11 +14,15 @@ import {
   type ContentMeta,
 } from "@/lib/blog/registry";
 import { LEVELS } from "@/lib/blog/taxonomy";
-import { IconBook, IconClock } from "@/components/blog/shared";
+import {
+  IconBook,
+  IconChevronRight,
+  IconClock,
+} from "@/components/blog/shared";
+import { DocBreadcrumb, TechChips } from "@/components/docs/DocChrome";
 import { siteConfig } from "@/config/site";
 import { useT } from "@/hooks/useT";
-import { getDocLogos, techLogo, TECH_LABELS } from "@/lib/blog/docLogos";
-import { siteShot } from "@/lib/docs/siteShots";
+import { getDocLogos } from "@/lib/blog/docLogos";
 
 type GuideMeta = ReturnType<typeof getGuides>[number];
 
@@ -50,7 +54,7 @@ export default function GuidePage({ guide, curriculum, totalMinutes }: Props) {
       });
     });
 
-    return out.slice(0, 9);
+    return out.slice(0, 5);
   }, [curriculum]);
 
   return (
@@ -87,151 +91,151 @@ export default function GuidePage({ guide, curriculum, totalMinutes }: Props) {
         />
       </Head>
 
-      <div>
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]"
-        >
-          <Link
-            className="no-underline transition-colors hover:text-[var(--text-primary)]"
-            href="/docs"
-          >
-            {t("docs.breadcrumb")}
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span
-            aria-current="page"
-            className="max-w-[280px] truncate font-medium text-[var(--text-secondary)]"
+      <DocBreadcrumb
+        items={[
+          { href: "/docs", label: t("docs.breadcrumb") },
+          { label: guide.title },
+        ]}
+      />
+
+      <div className="mx-auto w-full max-w-[56rem]">
+        <header>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+            {guide.category}
+            {guide.level ? ` · ${levelLabel(guide.level, t)}` : ""}
+          </p>
+          <h1
+            className="mt-4 text-4xl font-black leading-[1.05] text-[var(--text-primary)] md:text-[2.75rem]"
+            style={{ letterSpacing: "-0.03em" }}
           >
             {guide.title}
-          </span>
-        </nav>
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">
+            {guide.description}
+          </p>
 
-        <header className="mb-8">
-          <div className="mb-6 flex flex-col gap-8 rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm md:p-10 lg:flex-row lg:items-center">
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                {guide.category}
-                {guide.level ? ` · ${levelLabel(guide.level, t)}` : ""}
-              </p>
-              <h1
-                className="mt-3 text-4xl font-black leading-tight text-[var(--text-primary)] md:text-5xl"
-                style={{ letterSpacing: "-0.04em" }}
-              >
-                {guide.title}
-              </h1>
-              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)] md:text-lg">
-                {guide.description}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
-                <span className="flex items-center gap-1.5">
-                  <IconBook className="h-3.5 w-3.5" />
-                  {curriculum.length} {t("docs.documentsWord")}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="flex items-center gap-1.5">
-                  <IconClock className="h-3.5 w-3.5" />
-                  {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
-                </span>
-              </div>
+          {guideLogos.length > 0 && (
+            <div className="mt-6">
+              <TechChips label={t("docs.stack")} techs={guideLogos} />
             </div>
+          )}
 
-            {guideLogos.length > 0 && (
-              <div
-                aria-hidden="true"
-                className="grid shrink-0 grid-cols-3 gap-3 self-center sm:grid-cols-4 lg:grid-cols-3"
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-[var(--border-default)] py-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+              <IconBook className="h-3.5 w-3.5" />
+              {curriculum.length} {t("docs.documentsWord")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+              <IconClock className="h-3.5 w-3.5" />
+              {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m
+            </span>
+            {first && (
+              <Link
+                className="ds-btn-primary ml-auto min-h-11 no-underline"
+                href={`/docs/${first.slug}`}
               >
-                {guideLogos.map((tech, i) => {
-                  const shot = siteShot(tech);
-
-                  return (
-                    <span
-                      key={tech}
-                      className="guide-logo-float flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]"
-                      style={{ animationDelay: `${i * 0.35}s` }}
-                      title={TECH_LABELS[tech] ?? tech}
-                    >
-                      <img
-                        alt=""
-                        className={
-                          shot
-                            ? "h-full w-full object-cover"
-                            : "max-h-full max-w-full object-contain p-4"
-                        }
-                        loading="lazy"
-                        src={shot ?? techLogo(tech)}
-                      />
-                    </span>
-                  );
-                })}
-              </div>
+                {t("docs.startGuide")} →
+              </Link>
             )}
           </div>
-
-          {first && (
-            <Link
-              className="ds-btn-primary no-underline"
-              href={`/docs/${first.slug}`}
-            >
-              {t("docs.startGuide")} →
-            </Link>
-          )}
         </header>
 
-        <section aria-label={t("docs.guideContents")} className="space-y-1">
-          <h2 className="mb-4 text-lg font-bold text-[var(--text-primary)]">
-            {t("docs.guideContents")}
-          </h2>
-          {curriculum.map((step, idx) => (
-            <Link
-              key={step.slug}
-              className="group flex items-center gap-3 rounded-xl px-4 py-3 no-underline transition-colors hover:bg-[var(--bg-hover)]"
-              href={`/docs/${step.slug}`}
-            >
-              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[10px] font-bold text-[var(--text-muted)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]">
-                {idx + 1}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <section aria-label={t("docs.guideContents")} className="mt-10">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 className="text-xl font-black text-[var(--text-primary)]">
+              {t("docs.guideContents")}
+            </h2>
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {String(curriculum.length).padStart(2, "0")}{" "}
+              {t("docs.documentsWord")}
+            </span>
+          </div>
+
+          <ol className="divide-y divide-[var(--border-default)] overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+            {curriculum.map((step, idx) => (
+              <li key={step.slug}>
+                <Link
+                  className="group flex min-h-11 items-start gap-3.5 px-4 py-4 no-underline transition-colors hover:bg-[var(--bg-hover)] sm:px-5"
+                  href={`/docs/${step.slug}`}
+                >
                   <span
                     aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full ${step.categoryColor}`}
-                  />
-                  {step.category}
-                  {step.optional && (
-                    <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-600 dark:text-amber-400">
-                      {t("docs.optional")}
+                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-black transition-colors ${
+                      idx === 0
+                        ? "border-transparent bg-[var(--accent)] text-[var(--text-interactive)]"
+                        : "border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 rounded-full ${step.categoryColor}`}
+                        />
+                        {step.category} · {step.readTime}
+                      </span>
+                      {idx === 0 && (
+                        <span className="rounded-full bg-[var(--accent-light)] px-1.5 py-0.5 text-[11px] leading-none font-bold normal-case tracking-normal text-[var(--accent)]">
+                          {t("docs.startHere")}
+                        </span>
+                      )}
+                      {step.optional && (
+                        <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[11px] leading-none font-bold normal-case tracking-normal text-amber-700 dark:text-amber-400">
+                          {t("docs.optional")}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                <span className="block truncate text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
-                  {step.title}
-                </span>
-              </span>
-              <span className="flex-shrink-0 text-[10px] tabular-nums text-[var(--text-muted)]">
-                {step.readTime}
-              </span>
-            </Link>
-          ))}
+                    <span className="mt-1.5 line-clamp-2 block text-[15px] font-bold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
+                      {step.title}
+                    </span>
+                    <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {step.description}
+                    </span>
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
+                  >
+                    <IconChevronRight className="h-5 w-5" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </section>
 
         {guide.tags && guide.tags.length > 0 && (
-          <section className="mt-8 border-t border-[var(--border-default)] pt-6">
-            <h3 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-              Stack
+          <section className="mt-8">
+            <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {t("docs.stack")}
             </h3>
-            <div className="flex flex-wrap gap-1.5">
+            <ul className="flex flex-wrap gap-1.5">
               {guide.tags.map((tag) => (
-                <span
+                <li
                   key={tag}
-                  className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]"
+                  className="rounded-full bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--text-secondary)]"
                 >
-                  {tag}
-                </span>
+                  #{tag}
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
+
+        <nav
+          aria-label={t("docs.pager")}
+          className="mt-10 border-t border-[var(--border-default)] pt-6"
+        >
+          <Link
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text-primary)]"
+            href="/docs"
+          >
+            ← {t("docs.breadcrumb")}
+          </Link>
+        </nav>
       </div>
     </DocsLayout>
   );
