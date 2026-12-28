@@ -9,6 +9,15 @@ import { fetchPublicOffers, type PublicJobOffer } from "@/lib/empleo";
 
 const thCls =
   "px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]";
+const inputCls =
+  "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
+const filterCls =
+  "w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-auto";
+
+/** Minúsculas y sin acentos: «telefonica» encuentra «Telefónica». */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 // Etiqueta de cada campo: visible solo en móvil, donde la fila va apilada.
 const tdLabelCls =
   "mb-0.5 block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] sm:hidden";
@@ -121,6 +130,11 @@ export default function OfertasPage() {
   const [offers, setOffers] = useState<PublicJobOffer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [query, setQuery] = useState("");
+  const [companyFilter, setCompanyFilter] = useState("");
+  const [modalityFilter, setModalityFilter] = useState("");
+  const [techFilter, setTechFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -156,6 +170,83 @@ export default function OfertasPage() {
       : ["remoto", "hibrido", "presencial"].includes(m)
         ? t(`empleo.modality_${m}`)
         : m;
+
+  // Filtros: opciones derivadas de los datos presentes en la lista.
+  const companies = [...new Set(offers.map((o) => o.company))].sort((a, b) =>
+    a.localeCompare(b, locale),
+  );
+  const modalityValues = [
+    ...new Set(offers.flatMap((o) => [o.modality])),
+  ].filter((m): m is string => Boolean(m));
+  const modalities = [
+    ...["remoto", "hibrido", "presencial"].filter((m) =>
+      modalityValues.includes(m),
+    ),
+    ...modalityValues.filter(
+      (m) => !["remoto", "hibrido", "presencial"].includes(m),
+    ),
+  ];
+  const techOptions = [
+    ...new Set(offers.flatMap((o) => o.technologies ?? [])),
+  ].sort((a, b) => a.localeCompare(b, locale));
+  const isoDaysAgo = (days: number) => {
+    const d = new Date();
+
+    d.setDate(d.getDate() - days);
+
+    return d.toISOString().slice(0, 10);
+  };
+  const dateSince =
+    dateFilter === "7d"
+      ? isoDaysAgo(6)
+      : dateFilter === "30d"
+        ? isoDaysAgo(29)
+        : dateFilter === "90d"
+          ? isoDaysAgo(89)
+          : dateFilter === "year"
+            ? `${new Date().getFullYear()}-01-01`
+            : "";
+  const q = fold(query.trim());
+  const visible = offers.filter((o) => {
+    if (companyFilter && o.company !== companyFilter) return false;
+    if (modalityFilter && o.modality !== modalityFilter) return false;
+    if (techFilter && !(o.technologies ?? []).includes(techFilter))
+      return false;
+    if (dateSince && !(o.appliedAt && o.appliedAt.slice(0, 10) >= dateSince))
+      return false;
+    if (q) {
+      const haystack = fold(
+        [
+          o.company,
+          o.title,
+          o.location,
+          o.salary,
+          o.experience,
+          o.contractType,
+          o.modality,
+          modalityLabel(o.modality),
+          ...(o.technologies ?? []),
+          ...(o.languages ?? []),
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+
+      if (!haystack.includes(q)) return false;
+    }
+
+    return true;
+  });
+  const hasActiveFilters = Boolean(
+    query || companyFilter || modalityFilter || techFilter || dateFilter,
+  );
+  const clearFilters = () => {
+    setQuery("");
+    setCompanyFilter("");
+    setModalityFilter("");
+    setTechFilter("");
+    setDateFilter("");
+  };
 
   return (
     <DefaultLayout>
@@ -194,113 +285,218 @@ export default function OfertasPage() {
             {t("empleo.emptyList")}
           </p>
         ) : (
-          <div className="ds-card mt-8 overflow-x-auto">
-            <table className="w-full text-left text-sm sm:min-w-[720px]">
-              <thead className="hidden sm:table-header-group">
-                <tr className="border-b border-[var(--border-default)]">
-                  <th className={thCls} scope="col">
-                    {t("empleo.fieldCompany")}
-                  </th>
-                  <th className={thCls} scope="col">
-                    {t("empleo.fieldTitle")}
-                  </th>
-                  <th className={thCls} scope="col">
-                    {t("empleo.appliedOn")}
-                  </th>
-                  <th className={thCls} scope="col">
-                    {t("empleo.fieldUrl")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {offers.map((o) => {
-                  const url =
-                    o.url && /^https?:\/\//i.test(o.url) ? o.url : null;
-                  const techs = o.technologies ?? [];
-                  const meta = [
-                    o.location || "",
-                    modalityLabel(o.modality),
-                    o.salary || "",
-                    o.experience || "",
-                    o.contractType || "",
-                    o.languages?.length ? o.languages.join(", ") : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ");
-
-                  return (
-                    <tr
-                      key={o.id}
-                      className="flex flex-col gap-2.5 border-b border-[var(--border-default)] px-4 py-4 transition-colors last:border-0 hover:bg-[var(--bg-surface)] sm:table-row sm:px-0 sm:py-0"
+          <>
+            <div className="ds-card mt-6 p-3 sm:sticky sm:top-20 sm:z-10">
+              <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+                <input
+                  aria-label={t("empleo.publicSearchPlaceholder")}
+                  className={`${inputCls} flex-1 !py-2`}
+                  placeholder={t("empleo.publicSearchPlaceholder")}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                  <select
+                    aria-label={t("empleo.fieldAppliedAt")}
+                    className={filterCls}
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                  >
+                    <option value="">{t("empleo.appliedAll")}</option>
+                    <option value="7d">{t("empleo.applied7d")}</option>
+                    <option value="30d">{t("empleo.applied30d")}</option>
+                    <option value="90d">{t("empleo.applied90d")}</option>
+                    <option value="year">{t("empleo.appliedYear")}</option>
+                  </select>
+                  <select
+                    aria-label={t("empleo.fieldCompany")}
+                    className={filterCls}
+                    value={companyFilter}
+                    onChange={(e) => setCompanyFilter(e.target.value)}
+                  >
+                    <option value="">{t("empleo.allCompanies")}</option>
+                    {companies.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  {modalities.length > 0 && (
+                    <select
+                      aria-label={t("empleo.modality")}
+                      className={filterCls}
+                      value={modalityFilter}
+                      onChange={(e) => setModalityFilter(e.target.value)}
                     >
-                      <td className="text-[15px] font-bold text-[var(--text-primary)] sm:px-4 sm:py-3 sm:text-sm sm:font-semibold">
-                        <span className={tdLabelCls}>
-                          {t("empleo.fieldCompany")}
-                        </span>
-                        <span className="flex items-center gap-3">
-                          <CompanyLogo
-                            company={o.company}
-                            logoUrl={o.logoUrl ?? null}
-                            url={url}
-                          />
-                          <span className="[overflow-wrap:anywhere]">
-                            {o.company}
-                          </span>
-                        </span>
-                      </td>
-                      <td className="text-[var(--text-secondary)] [overflow-wrap:anywhere] sm:px-4 sm:py-3">
-                        <span className={tdLabelCls}>
-                          {t("empleo.fieldTitle")}
-                        </span>
-                        {o.title}
-                        {meta && (
-                          <span className="mt-1 block text-xs leading-relaxed text-[var(--text-muted)]">
-                            {meta}
-                          </span>
-                        )}
-                        {techs.length > 0 && (
-                          <span className="mt-2 flex flex-wrap gap-1.5">
-                            {techs.map((tech) => (
-                              <span
-                                key={tech}
-                                className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </span>
-                        )}
-                      </td>
-                      <td className="tabular-nums text-[var(--text-secondary)] sm:px-4 sm:py-3 sm:whitespace-nowrap">
-                        <span className={tdLabelCls}>
-                          {t("empleo.appliedOn")}
-                        </span>
-                        {fmtDate(o.appliedAt)}
-                      </td>
-                      <td className="sm:whitespace-nowrap sm:px-4 sm:py-3">
-                        <span className={tdLabelCls}>
-                          {t("empleo.fieldUrl")}
-                        </span>
-                        {url ? (
-                          <a
-                            aria-label={`${t("empleo.viewOffer")}: ${o.title} — ${o.company}`}
-                            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2.5 font-semibold text-[var(--accent)] sm:inline sm:min-h-0 sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:underline"
-                            href={url}
-                            rel="noopener noreferrer"
-                            target="_blank"
-                          >
-                            {t("empleo.viewOffer")} ↗
-                          </a>
-                        ) : (
-                          <span className="text-[var(--text-muted)]">—</span>
-                        )}
-                      </td>
+                      <option value="">{t("empleo.allModalities")}</option>
+                      {modalities.map((m) => (
+                        <option key={m} value={m}>
+                          {modalityLabel(m)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {techOptions.length > 0 && (
+                    <select
+                      aria-label={t("empleo.technologies")}
+                      className={filterCls}
+                      value={techFilter}
+                      onChange={(e) => setTechFilter(e.target.value)}
+                    >
+                      <option value="">{t("empleo.allTechnologies")}</option>
+                      {techOptions.map((tech) => (
+                        <option key={tech} value={tech}>
+                          {tech}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {hasActiveFilters && (
+                    <button
+                      className="text-xs font-bold text-[var(--accent)] hover:underline"
+                      type="button"
+                      onClick={clearFilters}
+                    >
+                      {t("empleo.clearFilters")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+            <p
+              aria-live="polite"
+              className="mt-3 text-xs font-semibold text-[var(--text-muted)]"
+            >
+              {visible.length === 1
+                ? t("empleo.publicResultsOne", { count: visible.length })
+                : t("empleo.publicResultsMany", { count: visible.length })}
+            </p>
+            {visible.length === 0 ? (
+              <div className="ds-card mt-3 space-y-3 p-6 text-center">
+                <p className="text-sm text-[var(--text-secondary)]">
+                  {t("empleo.noResults")}
+                </p>
+                <button
+                  className="ds-btn-primary rounded-full px-4 py-2 text-xs font-bold"
+                  type="button"
+                  onClick={clearFilters}
+                >
+                  {t("empleo.clearFilters")}
+                </button>
+              </div>
+            ) : (
+              <div className="ds-card mt-3 overflow-x-auto">
+                <table className="w-full text-left text-sm sm:min-w-[720px]">
+                  <thead className="hidden sm:table-header-group">
+                    <tr className="border-b border-[var(--border-default)]">
+                      <th className={thCls} scope="col">
+                        {t("empleo.fieldCompany")}
+                      </th>
+                      <th className={thCls} scope="col">
+                        {t("empleo.fieldTitle")}
+                      </th>
+                      <th className={thCls} scope="col">
+                        {t("empleo.appliedOn")}
+                      </th>
+                      <th className={thCls} scope="col">
+                        {t("empleo.fieldUrl")}
+                      </th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody>
+                    {visible.map((o) => {
+                      const url =
+                        o.url && /^https?:\/\//i.test(o.url) ? o.url : null;
+                      const techs = o.technologies ?? [];
+                      const meta = [
+                        o.location || "",
+                        modalityLabel(o.modality),
+                        o.salary || "",
+                        o.experience || "",
+                        o.contractType || "",
+                        o.languages?.length ? o.languages.join(", ") : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ");
+
+                      return (
+                        <tr
+                          key={o.id}
+                          className="flex flex-col gap-2.5 border-b border-[var(--border-default)] px-4 py-4 transition-colors last:border-0 hover:bg-[var(--bg-surface)] sm:table-row sm:px-0 sm:py-0"
+                        >
+                          <td className="text-[15px] font-bold text-[var(--text-primary)] sm:px-4 sm:py-3 sm:text-sm sm:font-semibold">
+                            <span className={tdLabelCls}>
+                              {t("empleo.fieldCompany")}
+                            </span>
+                            <span className="flex items-center gap-3">
+                              <CompanyLogo
+                                company={o.company}
+                                logoUrl={o.logoUrl ?? null}
+                                url={url}
+                              />
+                              <span className="[overflow-wrap:anywhere]">
+                                {o.company}
+                              </span>
+                            </span>
+                          </td>
+                          <td className="text-[var(--text-secondary)] [overflow-wrap:anywhere] sm:px-4 sm:py-3">
+                            <span className={tdLabelCls}>
+                              {t("empleo.fieldTitle")}
+                            </span>
+                            {o.title}
+                            {meta && (
+                              <span className="mt-1 block text-xs leading-relaxed text-[var(--text-muted)]">
+                                {meta}
+                              </span>
+                            )}
+                            {techs.length > 0 && (
+                              <span className="mt-2 flex flex-wrap gap-1.5">
+                                {techs.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </span>
+                            )}
+                          </td>
+                          <td className="tabular-nums text-[var(--text-secondary)] sm:px-4 sm:py-3 sm:whitespace-nowrap">
+                            <span className={tdLabelCls}>
+                              {t("empleo.appliedOn")}
+                            </span>
+                            {fmtDate(o.appliedAt)}
+                          </td>
+                          <td className="sm:whitespace-nowrap sm:px-4 sm:py-3">
+                            <span className={tdLabelCls}>
+                              {t("empleo.fieldUrl")}
+                            </span>
+                            {url ? (
+                              <a
+                                aria-label={`${t("empleo.viewOffer")}: ${o.title} — ${o.company}`}
+                                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2.5 font-semibold text-[var(--accent)] sm:inline sm:min-h-0 sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:hover:underline"
+                                href={url}
+                                rel="noopener noreferrer"
+                                target="_blank"
+                              >
+                                {t("empleo.viewOffer")} ↗
+                              </a>
+                            ) : (
+                              <span className="text-[var(--text-muted)]">
+                                —
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
         )}
       </div>
     </DefaultLayout>
