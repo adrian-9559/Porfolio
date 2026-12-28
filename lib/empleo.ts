@@ -103,6 +103,8 @@ export interface PublicJobOffer {
   languages?: string[];
   experience?: string | null;
   contractType?: string | null;
+  /** Logo extraído por el backend de la página de la oferta (bolsas); null si aún no está. */
+  logoUrl?: string | null;
 }
 
 export const fetchPublicOffers = () =>
