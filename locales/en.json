@@ -3554,6 +3554,7 @@
 		"publicBadge": "Jobs",
 		"publicTitle": "Job openings",
 		"publicSubtitle": "Companies and roles I'm tracking, with a link to each opening.",
-		"viewOffer": "View opening"
+		"viewOffer": "View opening",
+		"appliedOn": "Applied on"
 	}
 }

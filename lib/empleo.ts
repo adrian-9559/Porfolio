@@ -94,6 +94,15 @@ export interface PublicJobOffer {
   company: string;
   title: string;
   url: string | null;
+  /** Fecha de aplicación en YYYY-MM-DD; null si aún no he aplicado. */
+  appliedAt?: string | null;
+  location?: string | null;
+  modality?: string | null;
+  salary?: string | null;
+  technologies?: string[];
+  languages?: string[];
+  experience?: string | null;
+  contractType?: string | null;
 }
 
 export const fetchPublicOffers = () =>
