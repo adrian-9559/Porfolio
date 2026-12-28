@@ -10,10 +10,10 @@ import { useT } from "@/hooks/useT";
 import {
   ApiError,
   fetchPublicationBySlug,
+  firstBodyImageUrl,
   localizedPublication,
   optimizedSrcSet,
   registerView,
-  removeCoverFirstImage,
   type PublicationDetail,
 } from "@/lib/publications";
 import {
@@ -76,10 +76,12 @@ export default function PublicacionPage({
 
   const post = detail?.publication ?? null;
   const loc = post ? localizedPublication(post, locale) : null;
-  // La portada ya se pinta en la cabecera: si el cuerpo la repite como
-  // primera imagen, se omite y la siguiente ocupa ese lugar.
-  const renderedBody =
-    post && loc ? removeCoverFirstImage(loc.body, post.image_url) : "";
+  // Si la portada es la primera imagen del cuerpo, la cabecera no la
+  // repite: allí el recorte 21:9 la corta y en el cuerpo se ve entera.
+  const coverIsFirstBodyImage =
+    !!post?.image_url &&
+    !!loc &&
+    firstBodyImageUrl(loc.body) === post.image_url.trim();
   const lead = loc ? cleanPublicationText(loc.excerpt) : "";
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
     day: "numeric",
@@ -222,7 +224,7 @@ export default function PublicacionPage({
                 )}
               </div>
 
-              {post.image_url && (
+              {post.image_url && !coverIsFirstBodyImage && (
                 <figure className="mt-8">
                   <img
                     alt={loc?.title}
@@ -239,7 +241,7 @@ export default function PublicacionPage({
 
             <ScrollReveal delay={100}>
               <div className="mt-8">
-                <PublicationBody body={renderedBody} />
+                <PublicationBody body={loc?.body ?? post.body} />
               </div>
             </ScrollReveal>
 
