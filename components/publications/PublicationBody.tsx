@@ -36,6 +36,8 @@ const WHITELIST = new Set([
   "HeroBlock",
   "Stats",
   "Stat",
+  "Bars",
+  "Bar",
   "Steps",
   "Step",
   "Timeline",
@@ -563,6 +565,74 @@ function renderComponent(
       );
     }
 
+    case "Bars": {
+      const items = node.children.filter(
+        (c): c is Extract<BodyNode, { type: "component" }> =>
+          c.type === "component" && c.name === "Bar",
+      );
+
+      if (items.length === 0) return null;
+      const title = strProp(props, "title");
+
+      return (
+        <figure
+          key={key}
+          className="my-6 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5"
+        >
+          {title && (
+            <p className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {title}
+            </p>
+          )}
+          <ul className="space-y-4">
+            {items.map((b, i) => {
+              const label = strProp(b.props, "label");
+              const rawValue = strProp(b.props, "value");
+              const num = Number.parseFloat(rawValue.replace(",", "."));
+              const maxRaw = Number.parseFloat(
+                strProp(b.props, "max", "100").replace(",", "."),
+              );
+              const max = Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : 100;
+              const pct = Number.isFinite(num)
+                ? Math.min(100, Math.max(0, (num / max) * 100))
+                : 0;
+              const display =
+                strProp(b.props, "display") ||
+                `${rawValue}${strProp(b.props, "suffix")}`;
+              const note = strProp(b.props, "note", strProp(b.props, "sub"));
+
+              return (
+                <li key={i}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
+                      {label}
+                    </span>
+                    <span className="shrink-0 font-mono text-sm font-bold text-[var(--accent)]">
+                      {display}
+                    </span>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[var(--bg-surface)]"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[var(--accent)]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  {note && (
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {note}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </figure>
+      );
+    }
+
     case "Steps": {
       const items = node.children.filter(
         (c): c is Extract<BodyNode, { type: "component" }> =>
@@ -939,6 +1009,56 @@ export const PUBLICATION_COMPONENTS: PublicationComponentDoc[] = [
     ],
   },
   {
+    name: "Bars + Bar",
+    description:
+      "Gráfico de barras horizontales etiquetado. Cada Bar lleva label, value numérico, max opcional (defecto 100), suffix/display para el valor visible y note como pie. Los datos quedan también en texto, no solo en color.",
+    snippet:
+      '<Bars title="Rendimiento · nota sobre 100">\n  <Bar label="Modelo A" value="65,6" note="descarga ~7 GB" />\n  <Bar label="Modelo B" value="72" note="descarga ~8 GB" />\n</Bars>',
+    example:
+      '<Bars title="Ejemplo · nota sobre 100"><Bar label="Modelo A" value="65,6" note="16 GB · descarga ~7 GB" /><Bar label="Modelo B" value="72" note="16 GB · descarga ~8 GB" /><Bar label="Modelo C" value="90,3" note="24 GB VRAM · descarga ~18 GB" /></Bars>',
+    props: [
+      {
+        name: "title",
+        type: "string",
+        description: "Título del gráfico en mono (Bars).",
+      },
+      {
+        name: "label",
+        type: "string",
+        required: true,
+        description: "Nombre de la serie (Bar).",
+      },
+      {
+        name: "value",
+        type: "string numérico",
+        required: true,
+        description:
+          "Valor para el ancho de la barra (admite coma decimal). Para rangos, el punto medio.",
+      },
+      {
+        name: "max",
+        type: "string numérico",
+        description: "Escala máxima de la barra (defecto: 100).",
+      },
+      {
+        name: "display",
+        type: "string",
+        description:
+          "Texto visible del valor si difiere del numérico (p. ej. un rango). Si falta, se usa value + suffix.",
+      },
+      {
+        name: "suffix",
+        type: "string",
+        description: 'Sufijo del valor visible (p. ej. " GB" o " %").',
+      },
+      {
+        name: "note",
+        type: "string",
+        description: "Pie breve bajo la barra (alias: sub).",
+      },
+    ],
+  },
+  {
     name: "Steps + Step",
     description:
       "Lista numerada de pasos con círculos. Cada Step lleva título y su contenido en Markdown.",
@@ -1035,6 +1155,11 @@ Resume aquí la idea principal del apartado.
   <Stat value="3" label="datos" sub="ejemplo" />
   <Stat value="2" label="cifras" />
 </Stats>
+
+<Bars title="Comparativa · nota sobre 100">
+  <Bar label="Opción A" value="65" note="descarga ~7 GB" />
+  <Bar label="Opción B" value="90" note="descarga ~18 GB" />
+</Bars>
 
 ## Segunda sección
 

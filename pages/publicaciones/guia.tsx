@@ -83,7 +83,7 @@ const API_FIELDS: {
   },
   {
     name: "body",
-    type: "string ≤60.000",
+    type: "string ≤200.000",
     required: true,
     desc: "Markdown GFM + componentes del catálogo (ver abajo).",
   },
@@ -99,7 +99,7 @@ const API_FIELDS: {
   },
   {
     name: "body_en",
-    type: "string ≤60.000",
+    type: "string ≤200.000",
     desc: "Cuerpo en inglés, misma sintaxis de componentes que body.",
   },
   {
