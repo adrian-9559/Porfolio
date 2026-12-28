@@ -3,6 +3,7 @@ import type { AppProps } from "next/app";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { Analytics } from "@vercel/analytics/next";
 
 import { useAuthStore } from "@/store/authStore";
 import { useLocaleStore } from "@/store/localeStore";
@@ -160,6 +161,7 @@ export default function App({ Component, pageProps }: AppProps) {
           <Component {...pageProps} />
         </div>
       </main>
+      <Analytics />
     </NextThemesProvider>
   );
 }

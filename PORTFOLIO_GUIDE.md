@@ -140,7 +140,7 @@ Apartado para republicar en el portfolio las publicaciones de LinkedIn, mantenid
 
 ### Flujo
 
-1. **Lectura pública**: `GET /publications` (proxy `/api/publications`) → `pages/publicaciones/index.tsx` lista y `components/publications-preview.tsx` muestra las 3 últimas en la home (si no hay, la sección no se pinta).
+1. **Lectura pública**: `GET /publications` (proxy `/api/publications`) → `pages/publicaciones/index.tsx` lista y `components/publications-preview.tsx` muestra las 3 últimas en la home (si no hay, la sección no se pinta). La home recibe las iniciales por ISR (`getStaticProps` en `pages/index.tsx`, 60 s) y solo hace fetch en cliente si el servidor no pudo obtenerlas.
 2. **Escritura**: consola en `/publicaciones/nueva` (`pages/publicaciones/nueva.tsx`):
    - Sin sesión → formulario de login (`POST /api/auth/login`, guarda cookie httpOnly vía proxy).
    - Con sesión → `GET /api/auth/me`; si los roles no incluyen `publisher|admin`, mensaje de prohibido.
@@ -158,7 +158,7 @@ Muse/Jarvis (cuenta `publisher` o token `pat_`) puede dejar publicaciones prepar
 Orden y carga:
 
 - **Orden editorial**: más reciente arriba (`published_at` desc) en home, listado y etiquetas — helper `sortByPublishedDesc` en `lib/publications.ts`; el flag `pinned` ya no privilegia ninguna publicación en la web.
-- **ISR**: detalle (`fallback: "blocking"`), listado y etiquetas se generan en servidor (`lib/publications-server.ts`, con reintentos para el cold start de Render) y se revalidan cada 60 s. Una publicación nueva se genera en su primera visita y luego se sirve desde CDN; puede tardar ≤60 s en reflejarse en listados ya cacheados.
+- **ISR**: detalle (`fallback: "blocking"`), listado, etiquetas y el apartado de la home se generan en servidor (`lib/publications-server.ts`, con reintentos para el cold start de Render) y se revalidan cada 60 s. Una publicación nueva se genera en su primera visita y luego se sirve desde CDN; puede tardar ≤60 s en reflejarse en listados ya cacheados.
 
 ### Datos
 
