@@ -7,6 +7,12 @@ const nextConfig = {
       { protocol: "https", hostname: "raw.githubusercontent.com" },
       { protocol: "https", hostname: "*.supabase.co" },
       { protocol: "https", hostname: "adrianescribano.vercel.app" },
+      // Logotipos de empresa en /ofertas (respaldo: monograma)
+      {
+        protocol: "https",
+        hostname: "www.google.com",
+        pathname: "/s2/favicons",
+      },
     ],
   },
   async rewrites() {
