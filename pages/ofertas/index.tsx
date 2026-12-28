@@ -12,7 +12,7 @@ const thCls =
 const inputCls =
   "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
 const filterCls =
-  "w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-auto";
+  "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2.5 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-auto sm:px-3.5";
 
 /** Minúsculas y sin acentos: «telefonica» encuentra «Telefónica». */
 function fold(s: string): string {
@@ -290,7 +290,7 @@ export default function OfertasPage() {
               <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
                 <input
                   aria-label={t("empleo.publicSearchPlaceholder")}
-                  className={`${inputCls} flex-1 !py-2`}
+                  className={`${inputCls} flex-1`}
                   placeholder={t("empleo.publicSearchPlaceholder")}
                   type="search"
                   value={query}
