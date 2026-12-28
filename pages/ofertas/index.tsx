@@ -56,20 +56,42 @@ function companyInitials(name: string): string {
   return initials || "?";
 }
 
-/** Logo de la empresa desde el dominio de la oferta (favicon vía Google); si falla, monograma. */
+/**
+ * Logo de la empresa: primero el extraído por el backend de la propia
+ * página de la oferta (bolsas como LinkedIn); si no, favicon del dominio
+ * vía Google; si falla, monograma.
+ */
 function CompanyLogo({
   company,
   url,
+  logoUrl,
 }: {
   company: string;
   url: string | null;
+  logoUrl?: string | null;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [extractedFailed, setExtractedFailed] = useState(false);
+  const [faviconFailed, setFaviconFailed] = useState(false);
   const host = hostOf(url);
   const tileCls =
     "flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]";
 
-  if (!host || isJobBoard(host) || failed) {
+  if (logoUrl && !extractedFailed) {
+    return (
+      <span className={tileCls}>
+        {/* CDNs arbitrarios de cada empresa: sin optimizar vía next/image */}
+        <img
+          alt=""
+          className="h-full w-full object-contain p-1.5"
+          loading="lazy"
+          src={logoUrl}
+          onError={() => setExtractedFailed(true)}
+        />
+      </span>
+    );
+  }
+
+  if (!host || isJobBoard(host) || faviconFailed) {
     return (
       <span
         aria-hidden="true"
@@ -88,7 +110,7 @@ function CompanyLogo({
         height={40}
         src={`https://www.google.com/s2/favicons?domain=${host}&sz=128`}
         width={40}
-        onError={() => setFailed(true)}
+        onError={() => setFaviconFailed(true)}
       />
     </span>
   );
@@ -216,7 +238,11 @@ export default function OfertasPage() {
                           {t("empleo.fieldCompany")}
                         </span>
                         <span className="flex items-center gap-3">
-                          <CompanyLogo company={o.company} url={url} />
+                          <CompanyLogo
+                            company={o.company}
+                            logoUrl={o.logoUrl ?? null}
+                            url={url}
+                          />
                           <span className="[overflow-wrap:anywhere]">
                             {o.company}
                           </span>
