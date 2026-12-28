@@ -87,7 +87,7 @@ const RULES: [RegExp, string[]][] = [
   [/javascript/, ["javascript", "html5", "css3", "nodejs"]],
   [/python/, ["python", "django", "fastapi"]],
   [/spring/, ["java", "spring", "postgresql", "docker"]],
-  [/java/, ["java", "spring", "mysql", "git"]],
+  [/\bjava\b/, ["java", "spring", "mysql", "git"]],
   [/html-css|css-avanzado/, ["html5", "css3", "tailwindcss", "sass"]],
   [/tailwind/, ["tailwindcss", "css3", "html5", "figma"]],
   [

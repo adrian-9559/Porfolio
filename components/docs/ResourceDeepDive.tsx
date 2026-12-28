@@ -86,7 +86,7 @@ export default function ResourceDeepDive(meta: Props) {
   const cardTitle =
     "flex items-center gap-2.5 text-sm font-black uppercase tracking-wider text-[var(--text-primary)]";
   const iconTile =
-    "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--accent)]";
+    "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent)]";
 
   return (
     <section aria-label={t("docs.deepTitle")} className="mb-12 space-y-5">
@@ -120,7 +120,7 @@ export default function ResourceDeepDive(meta: Props) {
             </span>
             {TECH_SITES[heroTech] && (
               <a
-                className="inline-flex items-center gap-1 text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]"
                 href={TECH_SITES[heroTech]}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -132,7 +132,7 @@ export default function ResourceDeepDive(meta: Props) {
         </figure>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)] p-5">
           <h3 className={cardTitle}>
             <span className={iconTile}>{ICONS.when}</span>
@@ -196,7 +196,7 @@ export default function ResourceDeepDive(meta: Props) {
             {deep.resources.map((resource) => (
               <li key={resource.url}>
                 <a
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-all hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
+                  className="group flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
                   href={resource.url}
                   rel="noopener noreferrer"
                   target="_blank"

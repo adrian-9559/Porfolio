@@ -2,11 +2,7 @@
 import Link from "next/link";
 
 import { useT } from "@/hooks/useT";
-import {
-  IconCheck,
-  IconChevronRight,
-  IconClock,
-} from "@/components/blog/shared";
+import { IconCheck, IconChevronRight } from "@/components/blog/shared";
 import {
   getContentBySlug,
   contentHref,
@@ -32,7 +28,7 @@ export function LevelBadge({
   const l = getLevel(level);
   const cls =
     size === "xs"
-      ? `px-1.5 py-0.5 rounded text-[9px] font-semibold ${l.bgColor} ${l.color}`
+      ? `px-1.5 py-0.5 rounded text-[10px] leading-none font-semibold ${l.bgColor} ${l.color}`
       : `px-2 py-0.5 rounded-full text-xs font-semibold ${l.bgColor} ${l.color}`;
 
   return <span className={cls}>{t(l.labelKey)}</span>;
@@ -65,19 +61,10 @@ export function TaxonomyMetaStrip({ meta }: TaxonomyMetaProps) {
           <LevelBadge level={meta.level} />
         </span>
       )}
-      {meta.estimatedMinutes != null && meta.estimatedMinutes > 0 && (
-        <span
-          className="inline-flex items-center gap-1 text-[#aeaeb2] dark:text-[#636366]"
-          role="listitem"
-        >
-          <IconClock className="w-3 h-3" />
-          <span>{meta.readTime}</span>
-        </span>
-      )}
       {paths.map((p) => (
         <span
           key={p.id}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-black/[0.04] dark:bg-white/[0.04] text-[#6e6e73] dark:text-[#86868b]"
+          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
           role="listitem"
         >
           <span aria-hidden="true">{p.icon}</span> {t(p.titleKey)}
@@ -101,26 +88,24 @@ export function PrerequisitesBlock({ meta }: TaxonomyMetaProps) {
   if (!prereqs.length) return null;
 
   return (
-    <section
-      aria-labelledby="prereqs-heading"
-      className="rounded-2xl border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-950/20 px-5 py-4 mb-2"
-    >
+    <section aria-labelledby="prereqs-heading" className="min-w-0">
       <h2
-        className="text-xs font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-3"
+        className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]"
         id="prereqs-heading"
       >
+        <IconChevronRight className="h-3.5 w-3.5 text-[var(--accent)]" />
         {t("blog.taxonomy.prerequisites")}
       </h2>
-      <ul className="flex flex-col gap-2 ">
+      <ul className="flex flex-col gap-1">
         {prereqs.map((p) => (
           <li key={p.slug}>
             <Link
-              className="flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 transition-colors no-underline"
+              className="group -mx-2 flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-[var(--text-primary)] no-underline transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--accent)]"
               href={contentHref(p.type, p.slug)}
             >
-              <IconChevronRight className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>{p.title}</span>
+              <span className="min-w-0 flex-1">{p.title}</span>
               {p.level && <LevelBadge level={p.level} size="xs" />}
+              <IconChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </li>
         ))}
@@ -137,23 +122,21 @@ export function ObjectivesBlock({ meta }: TaxonomyMetaProps) {
   if (!meta.objectives?.length) return null;
 
   return (
-    <section
-      aria-labelledby="objectives-heading"
-      className="rounded-2xl border border-blue-200 dark:border-blue-800/40 bg-blue-50 dark:bg-blue-950/20 px-5 py-4"
-    >
+    <section aria-labelledby="objectives-heading" className="min-w-0">
       <h2
-        className="text-xs font-semibold text-blue-700 dark:text-blue-400 uppercase tracking-wider mb-3"
+        className="mb-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]"
         id="objectives-heading"
       >
+        <IconCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
         {t("blog.taxonomy.objectives")}
       </h2>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2.5">
         {meta.objectives.map((obj, i) => (
           <li
             key={i}
-            className="flex items-start gap-2 text-sm text-blue-700 dark:text-blue-300"
+            className="flex items-start gap-2 text-sm leading-relaxed text-[var(--text-secondary)]"
           >
-            <IconCheck className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-blue-500" />
+            <IconCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
             <span>{obj}</span>
           </li>
         ))}
@@ -197,32 +180,32 @@ export function RelatedContentBlock({ meta }: TaxonomyMetaProps) {
   return (
     <section
       aria-labelledby="related-heading"
-      className="rounded-2xl border border-black/8 dark:border-white/8 bg-white dark:bg-[#111116] overflow-hidden"
+      className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]"
     >
-      <div className="px-5 py-3 border-b border-black/8 dark:border-white/8">
+      <div className="border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-3">
         <h2
-          className="text-xs font-semibold text-[#6e6e73] dark:text-[#86868b] uppercase tracking-wider"
+          className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]"
           id="related-heading"
         >
           {t("blog.taxonomy.related")}
         </h2>
       </div>
-      <ul className="divide-y divide-black/[0.04] dark:divide-white/[0.04]">
+      <ul className="divide-y divide-[var(--border-default)]">
         {items.map(({ type, content }) => (
           <li key={content.slug}>
             <Link
-              className="flex items-center gap-3 px-5 py-3 hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors no-underline group"
+              className="group flex items-center gap-3 px-5 py-3.5 no-underline transition-colors hover:bg-[var(--bg-hover)]"
               href={contentHref(content.type, content.slug)}
             >
               <span
                 aria-hidden="true"
-                className={`w-1.5 h-1.5 rounded-full ${content.categoryColor} flex-shrink-0`}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${content.categoryColor}`}
               />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-[#1d1d1f] dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
                   {content.title}
                 </p>
-                <p className="text-[10px] text-[#aeaeb2] dark:text-[#636366] mt-0.5">
+                <p className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                   {content.category}
                   {content.level && (
                     <>
@@ -236,7 +219,7 @@ export function RelatedContentBlock({ meta }: TaxonomyMetaProps) {
                 </p>
               </div>
               {content.level && <LevelBadge level={content.level} size="xs" />}
-              <IconChevronRight className="w-3.5 h-3.5 text-[#aeaeb2] flex-shrink-0" />
+              <IconChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </li>
         ))}

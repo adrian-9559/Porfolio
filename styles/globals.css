@@ -41,8 +41,8 @@
 
   /* Text */
   --text-primary: #120e43;
-  --text-secondary: #6b7280;
-  --text-muted: #9ca3af;
+  --text-secondary: #4b5563;
+  --text-muted: #60697a;
   --text-inverse: #ffffff;
 
   /* Border */
@@ -147,7 +147,7 @@
   /* Text */
   --text-primary: #e0e3ff;
   --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-muted: #7d8aa0;
   --text-inverse: #03001c;
 
   /* Border */
@@ -2745,10 +2745,33 @@
   text-underline-offset: 3px;
 }
 
+/* La barra de los h2 de los tutoriales (BlogH2) usa el acento del sitio;
+   !important porque BlogH2 la pinta con una utility de Tailwind */
+.doc-prose h2 > span:first-child {
+  background-color: var(--accent) !important;
+}
+
+.doc-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
 .doc-prose a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 8px;
+}
+
+/* Varios tutoriales traen su propio h1: dentro del artículo se degrada
+   visualmente para que mande el h1 de la página (!important frente a
+   las utilities de tamaño del propio h1 del tutorial) */
+.doc-prose h1 {
+  font-size: 1.5em !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 0;
+  margin-bottom: 0.6em;
 }
 
 /* Índices internos de los tutoriales: tarjeta anclada en vez de
