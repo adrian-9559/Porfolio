@@ -3555,6 +3555,16 @@
 		"publicTitle": "Candidaturas enviadas",
 		"publicSubtitle": "Candidaturas que he enviado, con el enlace a cada oferta.",
 		"viewOffer": "Ver oferta",
-		"appliedOn": "Aplicada el"
+		"appliedOn": "Aplicada el",
+		"publicSearchPlaceholder": "Buscar por empresa, puesto, tecnología, lugar…",
+		"allTechnologies": "Tecnología: todas",
+		"appliedAll": "Fecha: todas",
+		"applied7d": "Últimos 7 días",
+		"applied30d": "Último mes",
+		"applied90d": "Últimos 3 meses",
+		"appliedYear": "Este año",
+		"noResults": "Sin resultados con estos filtros.",
+		"publicResultsOne": "{count} candidatura",
+		"publicResultsMany": "{count} candidaturas"
 	}
 }

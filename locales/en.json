@@ -3555,6 +3555,16 @@
 		"publicTitle": "Applications sent",
 		"publicSubtitle": "Applications I've sent, with a link to each opening.",
 		"viewOffer": "View opening",
-		"appliedOn": "Applied on"
+		"appliedOn": "Applied on",
+		"publicSearchPlaceholder": "Search by company, role, technology, location…",
+		"allTechnologies": "Technology: all",
+		"appliedAll": "Date: all",
+		"applied7d": "Last 7 days",
+		"applied30d": "Last month",
+		"applied90d": "Last 3 months",
+		"appliedYear": "This year",
+		"noResults": "No results for these filters.",
+		"publicResultsOne": "{count} application",
+		"publicResultsMany": "{count} applications"
 	}
 }
