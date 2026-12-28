@@ -13,6 +13,7 @@ import {
   localizedPublication,
   optimizedSrcSet,
   registerView,
+  removeCoverFirstImage,
   type PublicationDetail,
 } from "@/lib/publications";
 import {
@@ -75,6 +76,10 @@ export default function PublicacionPage({
 
   const post = detail?.publication ?? null;
   const loc = post ? localizedPublication(post, locale) : null;
+  // La portada ya se pinta en la cabecera: si el cuerpo la repite como
+  // primera imagen, se omite y la siguiente ocupa ese lugar.
+  const renderedBody =
+    post && loc ? removeCoverFirstImage(loc.body, post.image_url) : "";
   const lead = loc ? cleanPublicationText(loc.excerpt) : "";
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "es-ES", {
     day: "numeric",
@@ -234,7 +239,7 @@ export default function PublicacionPage({
 
             <ScrollReveal delay={100}>
               <div className="mt-8">
-                <PublicationBody body={loc?.body ?? post.body} />
+                <PublicationBody body={renderedBody} />
               </div>
             </ScrollReveal>
 
