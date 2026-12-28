@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import { Input, ListBox, Select } from "@heroui/react";
 
@@ -18,6 +18,9 @@ function fold(s: string): string {
 // Etiqueta de cada campo: visible solo en móvil, donde la fila va apilada.
 const tdLabelCls =
   "mb-0.5 block text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] sm:hidden";
+// Título visible sobre cada filtro/buscador.
+const filterLabelCls =
+  "block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]";
 
 // Bolsas de empleo: su favicon no es el logo de la empresa → monograma.
 const JOB_BOARDS = [
@@ -122,43 +125,50 @@ function CompanyLogo({
   );
 }
 
-/** Desplegable de filtro (HeroUI): sin selección se ve el placeholder («Todas»). */
+/** Desplegable de filtro (HeroUI) con título visible encima; sin selección se ve el placeholder («Todas»). */
 function FilterSelect({
-  ariaLabel,
+  label,
   onChange,
   options,
   placeholder,
   value,
 }: {
-  ariaLabel: string;
+  label: string;
   onChange: (v: string) => void;
   options: Array<{ label: string; value: string }>;
   placeholder: string;
   value: string;
 }) {
+  const labelId = useId();
+
   return (
-    <Select
-      aria-label={ariaLabel}
-      className="w-full min-w-0 sm:w-auto"
-      placeholder={placeholder}
-      selectedKey={value || null}
-      onSelectionChange={(key) => onChange(key ? String(key) : "")}
-    >
-      <Select.Trigger>
-        <Select.Value />
-        <Select.Indicator />
-      </Select.Trigger>
-      <Select.Popover>
-        <ListBox className="max-h-72 overflow-y-auto">
-          {options.map((o) => (
-            <ListBox.Item key={o.value} id={o.value} textValue={o.label}>
-              {o.label}
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          ))}
-        </ListBox>
-      </Select.Popover>
-    </Select>
+    <div className="flex min-w-0 flex-col gap-1.5 sm:w-auto">
+      <span className={filterLabelCls} id={labelId}>
+        {label}
+      </span>
+      <Select
+        aria-labelledby={labelId}
+        className="w-full"
+        placeholder={placeholder}
+        selectedKey={value || null}
+        onSelectionChange={(key) => onChange(key ? String(key) : "")}
+      >
+        <Select.Trigger>
+          <Select.Value />
+          <Select.Indicator />
+        </Select.Trigger>
+        <Select.Popover>
+          <ListBox className="max-h-72 overflow-y-auto">
+            {options.map((o) => (
+              <ListBox.Item key={o.value} id={o.value} textValue={o.label}>
+                {o.label}
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
+      </Select>
+    </div>
   );
 }
 
@@ -324,61 +334,66 @@ export default function OfertasPage() {
         ) : (
           <>
             <div className="ds-card mt-6 p-3 sm:sticky sm:top-20 sm:z-10">
-              <Input
-                fullWidth
-                aria-label={t("empleo.publicSearchPlaceholder")}
-                placeholder={t("empleo.publicSearchPlaceholder")}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <div className="flex flex-col gap-1.5">
+                <label className={filterLabelCls} htmlFor="ofertas-buscar">
+                  {t("empleo.searchLabel")}
+                </label>
+                <Input
+                  fullWidth
+                  id="ofertas-buscar"
+                  placeholder={t("empleo.publicSearchPlaceholder")}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-end">
                 <FilterSelect
-                  ariaLabel={t("empleo.fieldAppliedAt")}
+                  label={t("empleo.filterDate")}
                   options={[
                     { value: "7d", label: t("empleo.applied7d") },
                     { value: "30d", label: t("empleo.applied30d") },
                     { value: "90d", label: t("empleo.applied90d") },
                     { value: "year", label: t("empleo.appliedYear") },
                   ]}
-                  placeholder={t("empleo.appliedAll")}
+                  placeholder={t("empleo.filterAll")}
                   value={dateFilter}
                   onChange={setDateFilter}
                 />
                 <FilterSelect
-                  ariaLabel={t("empleo.fieldCompany")}
+                  label={t("empleo.fieldCompany")}
                   options={companies.map((c) => ({ value: c, label: c }))}
-                  placeholder={t("empleo.allCompanies")}
+                  placeholder={t("empleo.filterAll")}
                   value={companyFilter}
                   onChange={setCompanyFilter}
                 />
                 {modalities.length > 0 && (
                   <FilterSelect
-                    ariaLabel={t("empleo.modality")}
+                    label={t("empleo.modality")}
                     options={modalities.map((m) => ({
                       value: m,
                       label: modalityLabel(m),
                     }))}
-                    placeholder={t("empleo.allModalities")}
+                    placeholder={t("empleo.filterAll")}
                     value={modalityFilter}
                     onChange={setModalityFilter}
                   />
                 )}
                 {techOptions.length > 0 && (
                   <FilterSelect
-                    ariaLabel={t("empleo.technologies")}
+                    label={t("empleo.filterTech")}
                     options={techOptions.map((tech) => ({
                       value: tech,
                       label: tech,
                     }))}
-                    placeholder={t("empleo.allTechnologies")}
+                    placeholder={t("empleo.filterAll")}
                     value={techFilter}
                     onChange={setTechFilter}
                   />
                 )}
                 {hasActiveFilters && (
                   <button
-                    className="text-xs font-bold text-[var(--accent)] hover:underline"
+                    className="col-span-2 justify-self-start pb-2 text-xs font-bold text-[var(--accent)] hover:underline sm:col-span-1"
                     type="button"
                     onClick={clearFilters}
                   >
