@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { Input, ListBox, Select } from "@heroui/react";
 
 import Seo from "@/components/Seo";
 import DefaultLayout from "@/layouts/default";
@@ -9,10 +10,6 @@ import { fetchPublicOffers, type PublicJobOffer } from "@/lib/empleo";
 
 const thCls =
   "px-4 py-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]";
-const inputCls =
-  "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]";
-const filterCls =
-  "w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2.5 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--accent)] sm:w-auto sm:px-3.5";
 
 /** Minúsculas y sin acentos: «telefonica» encuentra «Telefónica». */
 function fold(s: string): string {
@@ -122,6 +119,46 @@ function CompanyLogo({
         onError={() => setFaviconFailed(true)}
       />
     </span>
+  );
+}
+
+/** Desplegable de filtro (HeroUI): sin selección se ve el placeholder («Todas»). */
+function FilterSelect({
+  ariaLabel,
+  onChange,
+  options,
+  placeholder,
+  value,
+}: {
+  ariaLabel: string;
+  onChange: (v: string) => void;
+  options: Array<{ label: string; value: string }>;
+  placeholder: string;
+  value: string;
+}) {
+  return (
+    <Select
+      aria-label={ariaLabel}
+      className="w-full min-w-0 sm:w-auto"
+      placeholder={placeholder}
+      selectedKey={value || null}
+      onSelectionChange={(key) => onChange(key ? String(key) : "")}
+    >
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox className="max-h-72 overflow-y-auto">
+          {options.map((o) => (
+            <ListBox.Item key={o.value} id={o.value} textValue={o.label}>
+              {o.label}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }
 
@@ -287,81 +324,67 @@ export default function OfertasPage() {
         ) : (
           <>
             <div className="ds-card mt-6 p-3 sm:sticky sm:top-20 sm:z-10">
-              <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-                <input
-                  aria-label={t("empleo.publicSearchPlaceholder")}
-                  className={`${inputCls} flex-1`}
-                  placeholder={t("empleo.publicSearchPlaceholder")}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+              <Input
+                fullWidth
+                aria-label={t("empleo.publicSearchPlaceholder")}
+                placeholder={t("empleo.publicSearchPlaceholder")}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                <FilterSelect
+                  ariaLabel={t("empleo.fieldAppliedAt")}
+                  options={[
+                    { value: "7d", label: t("empleo.applied7d") },
+                    { value: "30d", label: t("empleo.applied30d") },
+                    { value: "90d", label: t("empleo.applied90d") },
+                    { value: "year", label: t("empleo.appliedYear") },
+                  ]}
+                  placeholder={t("empleo.appliedAll")}
+                  value={dateFilter}
+                  onChange={setDateFilter}
                 />
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                  <select
-                    aria-label={t("empleo.fieldAppliedAt")}
-                    className={filterCls}
-                    value={dateFilter}
-                    onChange={(e) => setDateFilter(e.target.value)}
+                <FilterSelect
+                  ariaLabel={t("empleo.fieldCompany")}
+                  options={companies.map((c) => ({ value: c, label: c }))}
+                  placeholder={t("empleo.allCompanies")}
+                  value={companyFilter}
+                  onChange={setCompanyFilter}
+                />
+                {modalities.length > 0 && (
+                  <FilterSelect
+                    ariaLabel={t("empleo.modality")}
+                    options={modalities.map((m) => ({
+                      value: m,
+                      label: modalityLabel(m),
+                    }))}
+                    placeholder={t("empleo.allModalities")}
+                    value={modalityFilter}
+                    onChange={setModalityFilter}
+                  />
+                )}
+                {techOptions.length > 0 && (
+                  <FilterSelect
+                    ariaLabel={t("empleo.technologies")}
+                    options={techOptions.map((tech) => ({
+                      value: tech,
+                      label: tech,
+                    }))}
+                    placeholder={t("empleo.allTechnologies")}
+                    value={techFilter}
+                    onChange={setTechFilter}
+                  />
+                )}
+                {hasActiveFilters && (
+                  <button
+                    className="text-xs font-bold text-[var(--accent)] hover:underline"
+                    type="button"
+                    onClick={clearFilters}
                   >
-                    <option value="">{t("empleo.appliedAll")}</option>
-                    <option value="7d">{t("empleo.applied7d")}</option>
-                    <option value="30d">{t("empleo.applied30d")}</option>
-                    <option value="90d">{t("empleo.applied90d")}</option>
-                    <option value="year">{t("empleo.appliedYear")}</option>
-                  </select>
-                  <select
-                    aria-label={t("empleo.fieldCompany")}
-                    className={filterCls}
-                    value={companyFilter}
-                    onChange={(e) => setCompanyFilter(e.target.value)}
-                  >
-                    <option value="">{t("empleo.allCompanies")}</option>
-                    {companies.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                  {modalities.length > 0 && (
-                    <select
-                      aria-label={t("empleo.modality")}
-                      className={filterCls}
-                      value={modalityFilter}
-                      onChange={(e) => setModalityFilter(e.target.value)}
-                    >
-                      <option value="">{t("empleo.allModalities")}</option>
-                      {modalities.map((m) => (
-                        <option key={m} value={m}>
-                          {modalityLabel(m)}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {techOptions.length > 0 && (
-                    <select
-                      aria-label={t("empleo.technologies")}
-                      className={filterCls}
-                      value={techFilter}
-                      onChange={(e) => setTechFilter(e.target.value)}
-                    >
-                      <option value="">{t("empleo.allTechnologies")}</option>
-                      {techOptions.map((tech) => (
-                        <option key={tech} value={tech}>
-                          {tech}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  {hasActiveFilters && (
-                    <button
-                      className="text-xs font-bold text-[var(--accent)] hover:underline"
-                      type="button"
-                      onClick={clearFilters}
-                    >
-                      {t("empleo.clearFilters")}
-                    </button>
-                  )}
-                </div>
+                    {t("empleo.clearFilters")}
+                  </button>
+                )}
               </div>
             </div>
             <p
