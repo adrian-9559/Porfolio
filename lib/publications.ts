@@ -78,22 +78,15 @@ export function localizedPublication(
 }
 
 /**
- * Cuerpo sin la primera imagen cuando es la portada: la cabecera del
- * artículo ya la muestra, repetirla al principio del texto sobra y la
- * imagen siguiente queda mejor en su sitio. Si la primera imagen no es
- * la portada, el cuerpo se devuelve intacto.
+ * URL de la primera imagen del cuerpo (Markdown, bloque autocerrado
+ * ImageBlock/HeroBlock o primera línea de una Gallery), o null si no
+ * hay. Sirve para no repetir la portada en la cabecera del artículo
+ * cuando el cuerpo ya la trae primero: en el cuerpo se ve entera y
+ * en la cabecera (21:9, object-cover) queda recortada.
  */
-export function removeCoverFirstImage(
-  body: string,
-  coverUrl: string | null | undefined,
-): string {
-  const cover = coverUrl?.trim();
-
-  if (!cover) return body;
-
+export function firstBodyImageUrl(body: string): string | null {
   interface ImageSpot {
     start: number;
-    end: number;
     url: string;
   }
 
@@ -101,18 +94,15 @@ export function removeCoverFirstImage(
   const markdown = /!\[[^\]]*\]\(\s*([^\s)]+)[^)]*\)/.exec(body);
 
   if (markdown) {
-    spots.push({
-      start: markdown.index,
-      end: markdown.index + markdown[0].length,
-      url: markdown[1],
-    });
+    spots.push({ start: markdown.index, url: markdown[1] });
   }
 
   const blockTag =
     /<(?:HeroBlock|ImageBlock)\b(?:[^>'"]|"[^"]*"|'[^']*')*?\/?>/.exec(body);
 
-  // Solo bloques autocerrados: son la forma del catálogo y quitar la
-  // etiqueta de apertura de uno con hijos dejaría el pie huérfano.
+  // Solo bloques autocerrados: son la forma del catálogo y un bloque
+  // con hijos se renderiza como componente completo, no como imagen
+  // suelta a estos efectos.
   if (blockTag && blockTag[0].endsWith("/>")) {
     const src = /\b(?:src|image)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(
       blockTag[0],
@@ -121,7 +111,6 @@ export function removeCoverFirstImage(
     if (src) {
       spots.push({
         start: blockTag.index,
-        end: blockTag.index + blockTag[0].length,
         url: src[1] ?? src[2] ?? "",
       });
     }
@@ -141,7 +130,6 @@ export function removeCoverFirstImage(
       if (line) {
         spots.push({
           start: offset,
-          end: offset + rawLine.length,
           url: line.split("|")[0].trim(),
         });
         break;
@@ -151,11 +139,8 @@ export function removeCoverFirstImage(
   }
 
   spots.sort((a, b) => a.start - b.start);
-  const first = spots[0];
 
-  if (!first || first.url !== cover) return body;
-
-  return `${body.slice(0, first.start)}${body.slice(first.end)}`;
+  return spots[0]?.url ?? null;
 }
 
 export interface PublicationDetail {
