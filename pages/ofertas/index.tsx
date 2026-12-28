@@ -181,7 +181,16 @@ export default function OfertasPage() {
   const [companyFilter, setCompanyFilter] = useState("");
   const [modalityFilter, setModalityFilter] = useState("");
   const [techFilter, setTechFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState("");
+  // Por defecto se ven los últimos 3 meses: «Desde» arranca en el mes de
+  // hace 3 meses («Limpiar filtros» lo quita y enseña todo).
+  const [dateFrom, setDateFrom] = useState(() => {
+    const d = new Date();
+
+    d.setMonth(d.getMonth() - 3);
+
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
+  const [dateTo, setDateTo] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -236,30 +245,43 @@ export default function OfertasPage() {
   const techOptions = [
     ...new Set(offers.flatMap((o) => o.technologies ?? [])),
   ].sort((a, b) => a.localeCompare(b, locale));
-  const isoDaysAgo = (days: number) => {
-    const d = new Date();
-
-    d.setDate(d.getDate() - days);
-
-    return d.toISOString().slice(0, 10);
+  // Rangos por mes+año: opciones = meses presentes en las candidaturas.
+  const monthFmt = new Intl.DateTimeFormat(
+    locale === "en" ? "en-GB" : "es-ES",
+    {
+      month: "long",
+      year: "numeric",
+    },
+  );
+  const monthOptions = [
+    ...new Set([
+      // El mes por defecto puede no tener candidaturas y debe salir igual.
+      ...(dateFrom ? [dateFrom] : []),
+      ...offers.flatMap((o) => (o.appliedAt ? [o.appliedAt.slice(0, 7)] : [])),
+    ]),
+  ]
+    .sort()
+    .map((v) => ({
+      value: v,
+      label: monthFmt.format(new Date(`${v}-15T12:00:00`)),
+    }));
+  const pickFromMonth = (v: string) => {
+    setDateFrom(v);
+    if (v && dateTo && v > dateTo) setDateTo(v);
   };
-  const dateSince =
-    dateFilter === "7d"
-      ? isoDaysAgo(6)
-      : dateFilter === "30d"
-        ? isoDaysAgo(29)
-        : dateFilter === "90d"
-          ? isoDaysAgo(89)
-          : dateFilter === "year"
-            ? `${new Date().getFullYear()}-01-01`
-            : "";
+  const pickToMonth = (v: string) => {
+    setDateTo(v);
+    if (v && dateFrom && dateFrom > v) setDateFrom(v);
+  };
   const q = fold(query.trim());
   const visible = offers.filter((o) => {
     if (companyFilter && o.company !== companyFilter) return false;
     if (modalityFilter && o.modality !== modalityFilter) return false;
     if (techFilter && !(o.technologies ?? []).includes(techFilter))
       return false;
-    if (dateSince && !(o.appliedAt && o.appliedAt.slice(0, 10) >= dateSince))
+    if (dateFrom && !(o.appliedAt && o.appliedAt.slice(0, 7) >= dateFrom))
+      return false;
+    if (dateTo && !(o.appliedAt && o.appliedAt.slice(0, 7) <= dateTo))
       return false;
     if (q) {
       const haystack = fold(
@@ -285,14 +307,20 @@ export default function OfertasPage() {
     return true;
   });
   const hasActiveFilters = Boolean(
-    query || companyFilter || modalityFilter || techFilter || dateFilter,
+    query ||
+      companyFilter ||
+      modalityFilter ||
+      techFilter ||
+      dateFrom ||
+      dateTo,
   );
   const clearFilters = () => {
     setQuery("");
     setCompanyFilter("");
     setModalityFilter("");
     setTechFilter("");
-    setDateFilter("");
+    setDateFrom("");
+    setDateTo("");
   };
 
   return (
@@ -349,16 +377,18 @@ export default function OfertasPage() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-end">
                 <FilterSelect
-                  label={t("empleo.filterDate")}
-                  options={[
-                    { value: "7d", label: t("empleo.applied7d") },
-                    { value: "30d", label: t("empleo.applied30d") },
-                    { value: "90d", label: t("empleo.applied90d") },
-                    { value: "year", label: t("empleo.appliedYear") },
-                  ]}
+                  label={t("empleo.filterFrom")}
+                  options={monthOptions}
                   placeholder={t("empleo.filterAll")}
-                  value={dateFilter}
-                  onChange={setDateFilter}
+                  value={dateFrom}
+                  onChange={pickFromMonth}
+                />
+                <FilterSelect
+                  label={t("empleo.filterTo")}
+                  options={monthOptions}
+                  placeholder={t("empleo.filterAll")}
+                  value={dateTo}
+                  onChange={pickToMonth}
                 />
                 <FilterSelect
                   label={t("empleo.fieldCompany")}
