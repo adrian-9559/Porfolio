@@ -34,6 +34,7 @@ export interface JobApplication {
     | "rechazada"
     | "sin_respuesta";
   source: string | null;
+  url: string | null;
   next_follow_up: string | null;
   notes: string;
   created_at: string;
