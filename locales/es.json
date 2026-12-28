@@ -3550,6 +3550,10 @@
 		"sortDateDesc": "Fecha reciente primero",
 		"sortDateAsc": "Fecha antigua primero",
 		"sortCompany": "Empresa (A–Z)",
-		"detail": "Detalle"
+		"detail": "Detalle",
+		"publicBadge": "Ofertas",
+		"publicTitle": "Ofertas de empleo",
+		"publicSubtitle": "Empresas y puestos que sigo, con el enlace a cada oferta.",
+		"viewOffer": "Ver oferta"
 	}
 }

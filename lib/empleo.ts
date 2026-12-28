@@ -89,6 +89,15 @@ const patch = (path: string, body: unknown) =>
 const del = (path: string) =>
   apiJson<{ deleted: boolean }>(path, { method: "DELETE" });
 
+export interface PublicJobOffer {
+  id: string;
+  company: string;
+  title: string;
+  url: string | null;
+}
+
+export const fetchPublicOffers = () =>
+  apiJson<PublicJobOffer[]>("/empleo/ofertas-publicas");
 export const fetchOffers = () => apiJson<JobOffer[]>("/empleo/ofertas");
 export const createOffer = (input: Record<string, unknown>) =>
   post("/empleo/ofertas", input) as Promise<JobOffer>;

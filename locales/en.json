@@ -3550,6 +3550,10 @@
 		"sortDateDesc": "Newest first",
 		"sortDateAsc": "Oldest first",
 		"sortCompany": "Company (A–Z)",
-		"detail": "Details"
+		"detail": "Details",
+		"publicBadge": "Jobs",
+		"publicTitle": "Job openings",
+		"publicSubtitle": "Companies and roles I'm tracking, with a link to each opening.",
+		"viewOffer": "View opening"
 	}
 }
