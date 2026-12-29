@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import ContactForm from "@/components/contact/contactForm";
@@ -8,103 +9,144 @@ import { useT } from "@/hooks/useT";
 import { siteConfig } from "@/config/site";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
-const contactMethods = (t: (k: string) => string) => [
-  {
-    label: t("contact.emailMethod"),
-    value: siteConfig.contact.email,
-    description: t("contact.emailMethodDesc"),
-    href: `mailto:${siteConfig.contact.email}`,
-    gradient: "from-blue-500 to-cyan-400",
-    icon: (
-      <svg
-        className="w-5 h-5 text-white"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-        />
-      </svg>
-    ),
-  },
-  {
-    label: "LinkedIn",
-    value: "adrián-escribano-pérez",
-    description: t("contact.linkedinMethodDesc"),
-    href: siteConfig.links.linkedin,
-    gradient: "from-blue-600 to-blue-500",
-    icon: (
-      <svg
-        className="w-5 h-5 text-white"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-      </svg>
-    ),
-  },
-  {
-    label: t("contact.locationMethod"),
-    value: t("contact.locationMethodValue"),
-    description: t("contact.locationMethodDesc"),
-    href: siteConfig.links.maps,
-    gradient: "from-emerald-500 to-teal-400",
-    icon: (
-      <svg
-        className="w-5 h-5 text-white"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-        />
-        <path
-          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-        />
-      </svg>
-    ),
-  },
-];
+const EMAIL = siteConfig.contact.email;
+
+function ArrowUpRight({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M7 17L17 7M8 7h9v9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+      />
+    </svg>
+  );
+}
+
+function CopyEmailButton() {
+  const { t } = useT();
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Sin acceso al portapapeles: el enlace mailto de la fila sigue visible.
+    }
+  };
+
+  return (
+    <button
+      className="mt-3 inline-flex min-h-[2.75rem] items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-bold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      type="button"
+      onClick={copyEmail}
+    >
+      {copied ? (
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5 text-[var(--accent)]"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M5 13l4 4L19 7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2.5}
+          />
+        </svg>
+      ) : (
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M8 7v-2a2 2 0 012-2h6a2 2 0 012 2v6h-2M5 9h9a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-9a2 2 0 012-2z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+          />
+        </svg>
+      )}
+      {copied ? t("contact.copiedEmail") : t("contact.copyEmail")}
+      <span aria-live="polite" className="sr-only">
+        {copied ? t("contact.copiedEmail") : ""}
+      </span>
+    </button>
+  );
+}
+
+interface ChannelRowProps {
+  index: string;
+  label: string;
+  value: string;
+  description: string;
+  href: string;
+  external?: boolean;
+  children?: React.ReactNode;
+}
+
+function ChannelRow({
+  index,
+  label,
+  value,
+  description,
+  href,
+  external = false,
+  children,
+}: ChannelRowProps) {
+  return (
+    <li className="border-t border-[var(--border-default)]">
+      <div className="group flex items-start gap-4 px-1 py-5 transition-colors sm:px-3 sm:-mx-3 rounded-[var(--radius-lg)] hover:bg-[var(--bg-hover)]">
+        <span className="pt-1 font-mono text-xs font-bold text-[var(--accent)]">
+          {index}
+        </span>
+        <div className="min-w-0 flex-1">
+          <Link
+            className="flex items-start justify-between gap-3 no-underline"
+            href={href}
+            rel={external ? "noopener noreferrer" : undefined}
+            target={external ? "_blank" : undefined}
+          >
+            <span className="min-w-0">
+              <span className="block font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                {label}
+              </span>
+              <span className="mt-1 block break-all text-base font-bold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
+                {value}
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-[var(--text-secondary)]">
+                {description}
+              </span>
+            </span>
+            <ArrowUpRight className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--text-muted)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+          </Link>
+          {children}
+        </div>
+      </div>
+    </li>
+  );
+}
 
 const socials = [
-  {
-    name: "GitHub",
-    href: siteConfig.links.github,
-    icon: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-      </svg>
-    ),
-  },
-  {
-    name: "LinkedIn",
-    href: siteConfig.links.linkedin,
-    icon: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Instagram",
-    href: siteConfig.links.instagram,
-    icon: (
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-      </svg>
-    ),
-  },
+  { name: "GitHub", href: siteConfig.links.github },
+  { name: "Instagram", href: siteConfig.links.instagram },
 ];
 
 export default function ContactPage() {
@@ -116,96 +158,106 @@ export default function ContactPage() {
         description="Contacta con Adrián Escribano: email, LinkedIn, GitHub e Instagram. Busca empleo junior full-stack, híbrido/remoto desde Coslada (Madrid)."
         title="Contacto"
       />
-      <div>
-        <div className="space-y-16">
-          {/* Header */}
-          <ScrollReveal>
-            <div className="space-y-4">
+      <div className="space-y-12 md:space-y-16">
+        {/* Cabecera editorial */}
+        <ScrollReveal>
+          <header>
+            <div className="flex items-baseline justify-between gap-4">
               <span className="ds-section-label">{t("contact.title")}</span>
-              <h1 className="text-4xl md:text-5xl font-bold text-[var(--text-primary)]">
-                {t("contact.header")}
-              </h1>
-              <p className="text-lg text-[var(--text-secondary)] max-w-xl">
-                {t("contact.intro")}
-              </p>
+              <span
+                aria-hidden="true"
+                className="hidden font-mono text-xs text-[var(--text-muted)] sm:block"
+              >
+                /contact
+              </span>
             </div>
-          </ScrollReveal>
+            <h1 className="mt-4 text-[clamp(2.75rem,6vw,4.5rem)] font-black leading-[0.95] tracking-[-0.04em] text-[var(--text-primary)]">
+              {t("contact.header")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--text-secondary)]">
+              {t("contact.intro")}
+            </p>
+          </header>
+        </ScrollReveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Contact methods */}
-            <div className="lg:col-span-4 space-y-4">
-              <ScrollReveal direction="left">
-                <h2 className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest mb-5">
-                  {t("contact.findMe")}
-                </h2>
-              </ScrollReveal>
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Canales directos — índice, sin tarjetas */}
+          <aside className="order-2 lg:order-1 lg:col-span-5 lg:sticky lg:top-24">
+            <ScrollReveal direction="left">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                {t("contact.findMe")}
+              </h2>
+            </ScrollReveal>
 
-              {contactMethods(t).map((method, idx) => (
-                <ScrollReveal key={idx} delay={idx * 100} direction="left">
+            <ScrollReveal delay={100} direction="left">
+              <ul className="mt-2">
+                <ChannelRow
+                  description={t("contact.emailMethodDesc")}
+                  href={`mailto:${EMAIL}`}
+                  index="01"
+                  label={t("contact.emailMethod")}
+                  value={EMAIL}
+                >
+                  <CopyEmailButton />
+                </ChannelRow>
+                <ChannelRow
+                  external
+                  description={t("contact.linkedinMethodDesc")}
+                  href={siteConfig.links.linkedin}
+                  index="02"
+                  label="LinkedIn"
+                  value="adrián-escribano-pérez"
+                />
+                <ChannelRow
+                  external
+                  description={t("contact.locationMethodDesc")}
+                  href={siteConfig.links.maps}
+                  index="03"
+                  label={t("contact.locationMethod")}
+                  value={t("contact.locationMethodValue")}
+                />
+              </ul>
+            </ScrollReveal>
+
+            <ScrollReveal delay={200} direction="left">
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-default)] pt-5">
+                <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  {t("contact.socialLabel")}
+                </span>
+                {socials.map((s) => (
                   <Link
-                    className="group block relative p-5 rounded-2xl ds-card no-underline overflow-hidden mb-4"
-                    href={method.href}
-                    rel={
-                      method.href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    target={
-                      method.href.startsWith("http") ? "_blank" : undefined
-                    }
+                    key={s.name}
+                    className="group inline-flex items-center gap-1 text-sm font-semibold text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+                    href={s.href}
+                    rel="noopener noreferrer"
+                    target="_blank"
                   >
-                    <div className="relative flex items-start gap-4">
-                      <div
-                        className={`w-12 h-12 rounded-xl bg-gradient-to-br ${method.gradient} flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}
-                      >
-                        {method.icon}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
-                          {method.label}
-                        </p>
-                        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                          {method.value}
-                        </p>
-                        <p className="text-xs text-[var(--text-muted)] mt-1">
-                          {method.description}
-                        </p>
-                      </div>
-                    </div>
+                    {s.name}
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
-                </ScrollReveal>
-              ))}
+                ))}
+              </div>
 
-              {/* Social links */}
-              <ScrollReveal delay={400} direction="left">
-                <div className="pt-6 border-t border-[var(--border-default)]">
-                  <p className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-widest mb-4">
-                    {t("contact.socialLabel")}
-                  </p>
-                  <div className="flex gap-3">
-                    {socials.map((s, i) => (
-                      <Link
-                        key={i}
-                        className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all duration-300 no-underline"
-                        href={s.href}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        title={s.name}
-                      >
-                        {s.icon}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
+              <div className="mt-8 rounded-[var(--radius-xl)] border border-[var(--border-default)] bg-[var(--accent-light)] p-5">
+                <p className="flex items-start gap-2.5 text-sm font-bold leading-snug text-[var(--text-primary)]">
+                  <span className="relative mt-1 flex h-2.5 w-2.5 flex-shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60 motion-reduce:animate-none" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+                  </span>
+                  {t("contact.availabilityValue")}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {t("contact.responseTime")}
+                </p>
+              </div>
+            </ScrollReveal>
+          </aside>
 
-            {/* Form */}
-            <div className="lg:col-span-8">
-              <ScrollReveal direction="right">
-                <ContactForm />
-              </ScrollReveal>
-            </div>
+          {/* Formulario como carta en tres pasos */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <ScrollReveal direction="right">
+              <ContactForm />
+            </ScrollReveal>
           </div>
         </div>
       </div>

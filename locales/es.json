@@ -2374,7 +2374,14 @@
 		"subtitle": "Cuéntame la oferta",
 		"success": "Mensaje enviado correctamente",
 		"title": "Contacto",
-		"subjectJob": "Oferta de empleo"
+		"subjectJob": "Oferta de empleo",
+		"availabilityValue": "Disponible para ofertas junior full-stack, en modalidad híbrida o remota",
+		"copiedEmail": "Correo copiado",
+		"copyEmail": "Copiar correo",
+		"messageHint": "Entre 10 y 2000 caracteres",
+		"orWriteDirect": "¿Prefieres el correo directo? Escríbeme a",
+		"requiredNote": "* Todos los campos son obligatorios",
+		"stepData": "Tus datos"
 	},
 	"cookie": {
 		"acceptAll": "Aceptar todas",
