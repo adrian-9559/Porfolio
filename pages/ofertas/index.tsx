@@ -142,7 +142,7 @@ function FilterSelect({
   const labelId = useId();
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 sm:w-auto">
+    <div className="flex min-w-0 flex-col gap-2 sm:w-auto">
       <span className={filterLabelCls} id={labelId}>
         {label}
       </span>
@@ -245,11 +245,13 @@ export default function OfertasPage() {
   const techOptions = [
     ...new Set(offers.flatMap((o) => o.technologies ?? [])),
   ].sort((a, b) => a.localeCompare(b, locale));
-  // Rangos por mes+año: opciones = meses presentes en las candidaturas.
+  // Rangos por mes+año: opciones = meses presentes en las candidaturas,
+  // los más recientes primero. Etiqueta corta («sept 2026») para que no se
+  // parta en dos líneas en los desplegables estrechos.
   const monthFmt = new Intl.DateTimeFormat(
     locale === "en" ? "en-GB" : "es-ES",
     {
-      month: "long",
+      month: "short",
       year: "numeric",
     },
   );
@@ -260,7 +262,7 @@ export default function OfertasPage() {
       ...offers.flatMap((o) => (o.appliedAt ? [o.appliedAt.slice(0, 7)] : [])),
     ]),
   ]
-    .sort()
+    .sort((a, b) => b.localeCompare(a))
     .map((v) => ({
       value: v,
       label: monthFmt.format(new Date(`${v}-15T12:00:00`)),
@@ -361,8 +363,8 @@ export default function OfertasPage() {
           </p>
         ) : (
           <>
-            <div className="ds-card mt-6 p-3 sm:sticky sm:top-20 sm:z-10">
-              <div className="flex flex-col gap-1.5">
+            <div className="ds-card mt-6 p-4 sm:sticky sm:top-20 sm:z-10">
+              <div className="flex flex-col gap-2">
                 <label className={filterLabelCls} htmlFor="ofertas-buscar">
                   {t("empleo.searchLabel")}
                 </label>
@@ -375,7 +377,7 @@ export default function OfertasPage() {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-end">
+              <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 sm:flex sm:flex-wrap sm:items-end">
                 <FilterSelect
                   label={t("empleo.filterFrom")}
                   options={monthOptions}
