@@ -2374,7 +2374,14 @@
 		"subtitle": "Tell me about the opening",
 		"success": "Message sent successfully",
 		"title": "Contact",
-		"subjectJob": "Job offer"
+		"subjectJob": "Job offer",
+		"availabilityValue": "Available for junior full-stack roles, hybrid or remote",
+		"copiedEmail": "Email copied",
+		"copyEmail": "Copy email",
+		"messageHint": "Between 10 and 2000 characters",
+		"orWriteDirect": "Prefer email? Write me directly at",
+		"requiredNote": "* All fields are required",
+		"stepData": "Your details"
 	},
 	"cookie": {
 		"acceptAll": "Accept all",

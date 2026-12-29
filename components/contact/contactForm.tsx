@@ -21,19 +21,24 @@ interface FieldErrors {
   message?: string;
 }
 
+type FieldValues = Record<keyof FieldErrors, string>;
+
 const inputClass = (hasError: boolean) =>
-  `w-full rounded-xl border bg-[var(--bg-elevated)] px-4 py-3 text-sm text-[var(--text-primary)] shadow-sm transition-all placeholder:text-[var(--text-muted)] focus:outline-none ${
+  `min-h-[3rem] w-full rounded-[var(--radius-lg)] border bg-[var(--bg-elevated)] px-4 py-3 text-[0.9375rem] text-[var(--text-primary)] shadow-sm transition-all placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-60 ${
     hasError
       ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/25"
       : "border-[var(--border-default)] hover:border-[var(--border-hover)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25"
   }`;
+
+const SHEET_CLASS =
+  "rounded-[var(--radius-2xl)] border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm sm:p-9";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
 
   return (
     <p
-      className="flex items-center gap-1.5 text-xs font-medium text-red-600 dark:text-red-400"
+      className="flex items-center gap-1.5 text-xs font-semibold text-[var(--state-danger-fg)]"
       id={id}
       role="alert"
     >
@@ -55,6 +60,26 @@ function FieldError({ id, message }: { id: string; message?: string }) {
     </p>
   );
 }
+
+/** Cabecera numerada de cada paso del formulario (leyenda del fieldset). */
+function StepLegend({
+  step,
+  children,
+}: {
+  step: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <legend className="mb-4 text-base font-black tracking-[-0.01em] text-[var(--text-primary)]">
+      <span className="mr-2.5 font-mono text-sm font-bold text-[var(--accent)]">
+        {step}
+      </span>
+      {children}
+    </legend>
+  );
+}
+
+const labelClass = "mb-1.5 block text-sm font-bold text-[var(--text-primary)]";
 
 export default function ContactForm() {
   const { t } = useT();
@@ -82,14 +107,18 @@ export default function ContactForm() {
   const subjectLabel =
     subjectOptions.find((o) => o.value === subject)?.label ?? subject;
 
-  const validateField = (field: keyof FieldErrors): string | undefined => {
-    if (field === "name" && name.trim().length < NAME_MIN)
+  const validateField = (
+    field: keyof FieldErrors,
+    values: FieldValues,
+  ): string | undefined => {
+    if (field === "name" && values.name.trim().length < NAME_MIN)
       return t("contact.errName");
-    if (field === "email" && !EMAIL_RE.test(email.trim()))
+    if (field === "email" && !EMAIL_RE.test(values.email.trim()))
       return t("contact.errEmail");
     if (
       field === "message" &&
-      (message.trim().length < MESSAGE_MIN || message.length > MESSAGE_MAX)
+      (values.message.trim().length < MESSAGE_MIN ||
+        values.message.length > MESSAGE_MAX)
     )
       return t("contact.errMessage");
 
@@ -97,10 +126,11 @@ export default function ContactForm() {
   };
 
   const validateAll = (): FieldErrors => {
+    const values: FieldValues = { name, email, message };
     const next: FieldErrors = {};
 
     (["name", "email", "message"] as const).forEach((field) => {
-      const error = validateField(field);
+      const error = validateField(field, values);
 
       if (error) next[field] = error;
     });
@@ -109,7 +139,19 @@ export default function ContactForm() {
   };
 
   const handleBlur = (field: keyof FieldErrors) => {
-    setErrors((prev) => ({ ...prev, [field]: validateField(field) }));
+    setErrors((prev) => ({
+      ...prev,
+      [field]: validateField(field, { name, email, message }),
+    }));
+  };
+
+  /** Tras mostrar un error, revalidar al corregir (sin esperar al blur). */
+  const revalidateAfterError = (field: keyof FieldErrors, value: string) => {
+    if (!errors[field]) return;
+    setErrors((prev) => ({
+      ...prev,
+      [field]: validateField(field, { name, email, message, [field]: value }),
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -132,19 +174,26 @@ export default function ContactForm() {
     setStatus("sending");
     setErrorMsg("");
 
-    try {
-      const request = contactService.submit({
-        name: name.trim(),
-        email: email.trim(),
-        message: message.trim(),
-        subject: subjectLabel,
-        website,
-      });
-      const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("timeout")), SUBMIT_TIMEOUT_MS),
-      );
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-      await Promise.race([request, timeout]);
+    try {
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(
+          () => reject(new Error("timeout")),
+          SUBMIT_TIMEOUT_MS,
+        );
+      });
+
+      await Promise.race([
+        contactService.submit({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          subject: subjectLabel,
+          website,
+        }),
+        timeout,
+      ]);
       setSentSubject(subjectLabel);
       setStatus("success");
       setName("");
@@ -154,6 +203,7 @@ export default function ContactForm() {
       setWebsite("");
       setErrors({});
     } catch (err) {
+      // El formulario conserva lo escrito: nunca se borra tras un error.
       setStatus("error");
       setErrorMsg(
         err instanceof ApiError &&
@@ -163,6 +213,8 @@ export default function ContactForm() {
           ? err.message
           : t("contact.errNetwork"),
       );
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   };
 
@@ -173,9 +225,9 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-8 shadow-sm sm:p-10">
+      <div className={SHEET_CLASS}>
         <div
-          className="flex flex-col items-center space-y-4 py-6 text-center"
+          className="flex flex-col items-center space-y-4 py-8 text-center"
           role="status"
         >
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent-light)]">
@@ -194,10 +246,7 @@ export default function ContactForm() {
               />
             </svg>
           </span>
-          <h2
-            className="text-2xl font-black text-[var(--text-primary)]"
-            style={{ letterSpacing: "-0.02em" }}
-          >
+          <h2 className="text-2xl font-black tracking-[-0.02em] text-[var(--text-primary)]">
             {t("contact.successTitle")}
           </h2>
           <p className="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -205,14 +254,14 @@ export default function ContactForm() {
           </p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
             <button
-              className="ds-btn-primary"
+              className="ds-btn-primary min-h-[3rem] px-6"
               type="button"
               onClick={() => setStatus("idle")}
             >
               {t("contact.sendAnother")}
             </button>
             <a
-              className="inline-flex items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-card)] px-6 py-3 text-sm font-bold text-[var(--text-primary)] no-underline transition-colors hover:border-[var(--border-hover)]"
+              className="inline-flex min-h-[3rem] items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-card)] px-6 text-sm font-bold text-[var(--text-primary)] no-underline transition-colors hover:border-[var(--border-hover)] hover:text-[var(--accent)]"
               href={mailtoLink()}
             >
               {t("contact.openEmailBtn")}
@@ -223,41 +272,27 @@ export default function ContactForm() {
     );
   }
 
+  const sending = status === "sending";
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--bg-card)] p-6 shadow-sm sm:p-8">
-      <div className="mb-7 flex items-start gap-4">
-        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-light)]">
-          <svg
-            aria-hidden="true"
-            className="h-6 w-6 text-[var(--accent)]"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-            />
-          </svg>
-        </span>
+    <div className={SHEET_CLASS}>
+      <div className="mb-8 flex items-start justify-between gap-4 border-b border-[var(--border-default)] pb-5">
         <div>
-          <h2
-            className="text-xl font-black text-[var(--text-primary)]"
-            style={{ letterSpacing: "-0.02em" }}
-          >
+          <h2 className="text-2xl font-black tracking-[-0.02em] text-[var(--text-primary)]">
             {t("contact.formTitle")}
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
             {t("contact.formSubtitle")}
           </p>
         </div>
+        <span className="hidden flex-shrink-0 pt-1 text-right text-xs leading-snug text-[var(--text-muted)] md:block">
+          {t("contact.requiredNote")}
+        </span>
       </div>
 
       {status === "error" && (
         <div
-          className="mb-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700 dark:border-red-800/50 dark:bg-red-950/30 dark:text-red-400"
+          className="mb-6 flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-[var(--state-danger-border)] bg-[var(--state-danger-bg)] p-4 text-sm font-semibold leading-relaxed text-[var(--state-danger-fg)]"
           role="alert"
         >
           <svg
@@ -278,7 +313,7 @@ export default function ContactForm() {
         </div>
       )}
 
-      <form noValidate className="space-y-5" onSubmit={handleSubmit}>
+      <form noValidate className="space-y-8" onSubmit={handleSubmit}>
         {/* Honeypot: invisible para humanos, trampa para bots */}
         <div
           aria-hidden="true"
@@ -296,148 +331,148 @@ export default function ContactForm() {
           </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-              htmlFor="contact-name"
-            >
+        <fieldset disabled={sending}>
+          <StepLegend step="01">{t("contact.subject")}</StepLegend>
+          <div className="flex flex-wrap gap-2">
+            {subjectOptions.map((option) => (
+              <label key={option.value} className="cursor-pointer">
+                <input
+                  checked={subject === option.value}
+                  className="peer sr-only"
+                  name="contact-subject"
+                  type="radio"
+                  value={option.value}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+                <span className="inline-flex min-h-[2.75rem] items-center rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-all hover:border-[var(--border-hover)] peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:text-[var(--text-interactive)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-card)] peer-disabled:opacity-50">
+                  {option.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-5" disabled={sending}>
+          <StepLegend step="02">{t("contact.stepData")}</StepLegend>
+
+          <div>
+            <label className={labelClass} htmlFor="contact-name">
               {t("contact.name")} *
             </label>
             <input
               ref={nameRef}
+              required
               aria-describedby={errors.name ? "contact-name-error" : undefined}
               aria-invalid={Boolean(errors.name)}
+              aria-required="true"
               autoComplete="name"
               className={inputClass(Boolean(errors.name))}
-              disabled={status === "sending"}
               id="contact-name"
+              name="name"
               placeholder={t("contact.namePlaceholder")}
               type="text"
               value={name}
               onBlur={() => handleBlur("name")}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                revalidateAfterError("name", e.target.value);
+              }}
             />
-            <FieldError id="contact-name-error" message={errors.name} />
+            <div className="mt-1.5">
+              <FieldError id="contact-name-error" message={errors.name} />
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-              htmlFor="contact-email"
-            >
+          <div>
+            <label className={labelClass} htmlFor="contact-email">
               {t("contact.email")} *
             </label>
             <input
               ref={emailRef}
+              required
               aria-describedby={
                 errors.email ? "contact-email-error" : undefined
               }
               aria-invalid={Boolean(errors.email)}
+              aria-required="true"
               autoComplete="email"
               className={inputClass(Boolean(errors.email))}
-              disabled={status === "sending"}
               id="contact-email"
+              inputMode="email"
+              name="email"
               placeholder={t("contact.emailPlaceholder")}
               type="email"
               value={email}
               onBlur={() => handleBlur("email")}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                revalidateAfterError("email", e.target.value);
+              }}
             />
-            <FieldError id="contact-email-error" message={errors.email} />
+            <div className="mt-1.5">
+              <FieldError id="contact-email-error" message={errors.email} />
+            </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div className="space-y-1.5">
-          <label
-            className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-            htmlFor="contact-subject"
-          >
-            {t("contact.subject")} *
-          </label>
-          <div className="relative">
-            <select
-              aria-label={t("contact.subject")}
-              className={`${inputClass(false)} appearance-none pr-10 font-medium [color-scheme:light_dark]`}
-              disabled={status === "sending"}
-              id="contact-subject"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-            >
-              {subjectOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M6 9l6 6 6-6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]"
-            htmlFor="contact-message"
-          >
+        <fieldset disabled={sending}>
+          <StepLegend step="03">{t("contact.message")}</StepLegend>
+          <label className="sr-only" htmlFor="contact-message">
             {t("contact.message")} *
           </label>
           <textarea
             ref={messageRef}
+            required
             aria-describedby={
-              errors.message ? "contact-message-error" : "contact-message-hint"
+              errors.message
+                ? "contact-message-error contact-message-hint"
+                : "contact-message-hint"
             }
             aria-invalid={Boolean(errors.message)}
-            className={`${inputClass(Boolean(errors.message))} min-h-[140px] resize-y leading-relaxed`}
-            disabled={status === "sending"}
+            aria-required="true"
+            className={`${inputClass(Boolean(errors.message))} min-h-[9rem] resize-y leading-relaxed`}
             id="contact-message"
+            name="message"
             placeholder={t("contact.messagePlaceholder")}
+            rows={6}
             value={message}
             onBlur={() => handleBlur("message")}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              revalidateAfterError("message", e.target.value);
+            }}
           />
-          <div className="flex items-start justify-between gap-3">
-            <FieldError id="contact-message-error" message={errors.message} />
-            {!errors.message && (
+          <div className="mt-1.5 flex items-start justify-between gap-3">
+            <span className="min-w-0 space-y-1">
+              <FieldError id="contact-message-error" message={errors.message} />
               <span
-                className="text-xs text-[var(--text-muted)]"
+                className="block text-xs text-[var(--text-muted)]"
                 id="contact-message-hint"
               >
-                {t("contact.errMessage")}
+                {t("contact.messageHint")}
               </span>
-            )}
+            </span>
             <span
               aria-live="polite"
-              className={`ml-auto flex-shrink-0 text-xs tabular-nums ${
+              className={`flex-shrink-0 text-xs tabular-nums ${
                 message.length > MESSAGE_MAX
-                  ? "font-bold text-red-600 dark:text-red-400"
+                  ? "font-bold text-[var(--state-danger-fg)]"
                   : "text-[var(--text-muted)]"
               }`}
             >
               {message.length}/{MESSAGE_MAX}
             </span>
           </div>
-        </div>
+        </fieldset>
 
-        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+        <div className="space-y-4 border-t border-[var(--border-default)] pt-6">
           <button
-            className="ds-btn-primary justify-center disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={status === "sending"}
+            aria-busy={sending}
+            className="ds-btn-primary min-h-[3rem] w-full justify-center px-7 text-[0.9375rem] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            disabled={sending}
             type="submit"
           >
-            {status === "sending" ? (
+            {sending ? (
               <span className="flex items-center gap-2">
                 <svg
                   aria-hidden="true"
@@ -463,6 +498,7 @@ export default function ContactForm() {
               </span>
             ) : (
               <span className="flex items-center gap-2">
+                {t("contact.sendBtn")}
                 <svg
                   aria-hidden="true"
                   className="h-4 w-4"
@@ -471,41 +507,44 @@ export default function ContactForm() {
                   viewBox="0 0 24 24"
                 >
                   <path
-                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                    d="M5 12h14M13 6l6 6-6 6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
                   />
                 </svg>
-                {t("contact.sendBtn")}
               </span>
             )}
           </button>
-          <a
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border-default)] bg-transparent px-6 py-3 text-sm font-bold text-[var(--text-secondary)] no-underline transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
-            href={mailtoLink()}
-          >
+
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            {t("contact.orWriteDirect")}{" "}
+            <a
+              className="break-all font-bold text-[var(--accent)] underline decoration-[var(--border-hover)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)] hover:decoration-[var(--accent)]"
+              href={mailtoLink()}
+            >
+              {siteConfig.contact.email}
+            </a>
+          </p>
+
+          <p className="flex items-start gap-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
             <svg
               aria-hidden="true"
-              className="h-4 w-4"
+              className="mt-0.5 h-3.5 w-3.5 flex-shrink-0"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
               <path
-                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
               />
             </svg>
-            {t("contact.openEmailBtn")}
-          </a>
+            <span>{t("contact.privacyNote")}</span>
+          </p>
         </div>
-
-        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-          {t("contact.privacyNote")}
-        </p>
       </form>
     </div>
   );
